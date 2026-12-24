@@ -34,6 +34,7 @@ struct World {
   std::vector<uint8_t> clean, dirty, floor;   // pictures; empty for procedural scenes
   std::vector<uint8_t> mask;                  // 0 clean, 1 crumbs, 2 spill, per 5 mm cell
   std::vector<uint8_t> dried;                 // 1 where the spill has dried on
+  std::vector<uint8_t> lifted;                // 1 where a tissue has been taken away
   int nx = 0, ny = 0;
 };
 struct Result { double cover = 0, t = 0, margin = 9, t95 = 1e9, dirt = 0, dirt1 = -1, t1 = 0; bool fell = false; State st = State::Idle; Fault f = Fault::None;
@@ -102,6 +103,7 @@ struct Camera {
             for (int j = 0; j < 3; ++j) o[j] = part ? top[j] : t.side[j] * float(1 + .2 * max(-1., min(1., across))); }
           else if (px < 0 || py < 0 || px >= w.W || py >= w.H) { const int a_ = int(floor(px * 320)) & 127, b_ = int(floor(py * 320)) & 127; for (int j = 0; j < 3; ++j) o[j] = w.floor[3 * (b_ * 128 + a_) + j]; }
           else { const int a_ = min(int(px * w.ppm), w.w - 1), b_ = min(int(py * w.ppm), w.h - 1), i5 = min(int(px / .005), w.nx - 1), j5 = min(int(py / .005), w.ny - 1);
+            if (!w.lifted.empty() && w.lifted[j5 * w.nx + i5] && !w.mask[j5 * w.nx + i5]) { const int c2 = (a_ + int(.14 * w.ppm)) % w.w; const uint8_t* p2 = w.clean.data() + 3 * (b_ * w.w + c2); for (int j = 0; j < 3; ++j) sum[j] += p2[j] * .25f; continue; }  // bare table: borrowed from 14 cm further on
             const uint8_t* p = ((!w.mask[j5 * w.nx + i5] || left[j5 * w.nx + i5]) ? w.dirty : w.clean).data() + 3 * (b_ * w.w + a_); for (int j = 0; j < 3; ++j) o[j] = p[j]; }
           for (int j = 0; j < 3; ++j) sum[j] += o[j] * .25f; }
         for (int j = 0; j < 3; ++j) rgb[3 * (r * 96 + k) + j] = (uint8_t)max(0.f, min(255.f, sum[j] + N(g))); } }
@@ -148,7 +150,7 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
   std::normal_distribution<double> N(0, 1);
   const bool bounce = mode == "bounce", cam = mode == "camera" || mode == "labels";
   static Controller c; c = Controller(); c.cfg.tool = vac ? Tool::Vacuum : Tool::Wiper;
-  c.touchupEnabled = mode != "rows"; c.useSideCliffs = mode != "noside"; c.relocaliseEnabled = mode != "noreloc"; c.dockEnabled = Body::kDock && mode != "nodock";
+  c.touchupEnabled = mode != "rows"; c.useSideCliffs = mode != "noside"; c.relocaliseEnabled = mode != "noreloc"; c.selfTest = envd("ATSS_SELFTEST", 1) > 0; c.dockEnabled = mode != "nodock";
   const bool dock = c.dockEnabled && !bounce;
   World wd; Result res;
   if (scene == "worlds") { if (!load(wd, seed % 100000)) { fprintf(stderr, "no painted table %u: run python ml/worlds.py\n", seed % 100000); exit(2); } }
@@ -169,31 +171,33 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
   const double m0 = c.cfg.safeMargin, track = c.cfg.track;
   double x = m0 + sl * U(-.02, .02), y = m0 + sl * U(-.02, .02), th = sl * U(-.05, .05);
   x = max(x, Body::kWheelY + .02); y = max(y, Body::kWheelY + .02);  // nobody lets go of it with a wheel over the edge
-  if (dock) x = max(double(Body::kDockX) - sl * U(0, .015), -Body::kCasterX + .005);  // container just clear of the edge behind
+  if (dock) { x = Body::kDockX; U(0, 1); }  // in the cradle of its container, which someone has pushed onto the edge
   double ex[kCliffs], ey[kCliffs]; for (int i = 0; i < kCliffs; ++i) { ex[i] = kCliffPos[i].x + .0015 * N(g); ey[i] = kCliffPos[i].y + .0015 * N(g); }  // sensors are not exactly where they should be
-  // Container: rides on the robot, is clamped at (0, podY) once pushed onto the edge.
+  // Container: clamped at (0, podY), behind the robot.
   // Assumed: its guides take the robot in within 12 mm sideways and 6 degrees.
   bool latched = dock, clamped = false; double podY = 0, prank = envd("ATSS_PRANK", 0);  // 1: someone takes the container after a minute. Otherwise: moved by this many metres
   const double click = max(.0005, .002 + .001 * N(g));
   const double scL = 1 + .01 * N(g), scR = 1 + .01 * N(g);  // wheel diameter error
-  const double bias = .003 * envd("ATSS_GYRO", 1) * N(g), slip = .015 * envd("ATSS_SLIP", 1), eyeDies = envd("ATSS_EYE_DIES", 1e9); const int dead = (int)envd("ATSS_DEAD", -1);
+  const double bias = .003 * envd("ATSS_GYRO", 1) * N(g), gscale = 1 + .012 * envd("ATSS_GYRO", 1) * N(g), slip = .015 * envd("ATSS_SLIP", 1), eyeDies = envd("ATSS_EYE_DIES", 1e9), encDies = envd("ATSS_ENCODER_DIES", 1e9), gyroDies = envd("ATSS_GYRO_DIES", 1e9); const int dead = (int)envd("ATSS_DEAD", -1);
   // Sunlight on the table that blinds the edge sensors: they report an edge there. A guest puts a cup down after a minute.
   std::mt19937 g2(seed ^ 77); auto U2 = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(g2); };
+  static const int noEdge = (int)envd("ATSS_NO_EDGE", 0);  // sides where the sensors see no edge, because another table stands there: 1 near, 2 far short, 4 far long
   const double sun = envd("ATSS_SUN", 0), sunX = U2(.35, W - .15), sunY = U2(.35, H - .1); bool guest = envd("ATSS_GUEST", 0) > 0;                          // gyro bias left after calibration, rad/s
   const double dt = .001, tau = .06, brakeTau = .015, tick = 2 * kPi * .03 / Config{}.ticksPerRev, period = envd("ATSS_FRAME", .3);  // assumed: picture to map on the Raspberry Pi. ESP32-CAM: ATSS_FRAME=.8
  
-  double vl = 0, vr = 0, encL = 0, encR = 0, repL = 0, repR = 0, slipL = 1, slipR = 1, t = 0;
+  double wound = 0, vl = 0, vr = 0, encL = 0, encR = 0, repL = 0, repR = 0, slipL = 1, slipR = 1, t = 0;
   const int nx = wd.nx, ny = wd.ny;
   std::vector<uint8_t> grid(nx * ny, 0), left(nx * ny); std::vector<float> last(nx * ny, -9); std::vector<uint8_t> pass(nx * ny, 0);
   for (int i = 0; i < nx * ny; ++i) left[i] = wd.mask[i] != 0;
   Camera eye(wd, left, g); uint8_t shown[144]; double readyAt = -1; const unsigned salt = g();
+  uint16_t feels = 0, felt = 0; const bool feel = envd("ATSS_FEELERS", 1) > 0;  // read every 20 ms
   uint8_t hist = 0, deb = 0, bump = 0; bool brake = true, on[8] = {};
   const int half = int(c.cfg.rollerWidth / 2 / .005 + .5); long nCov = 0; Outputs out; double beepFrom = -1;
   // Battery: 32 Wh. Assumed draw 6 W standing, 16 W driving, 10 W more for the fan; 32 W into the battery on the container if it has power.
   double wh = 32 * envd("ATSS_BATTERY", .9); const bool plug = dock && envd("ATSS_CHARGER", 1) > 0; State was = State::Idle; double bTimer = 0, bTurn = 0; int bMode = 0;
   if (trace == 1) { printf("# W=%.4f H=%.4f\n", W, H); for (auto& q : wd.things) printf("# item %d %.4f %.4f %.4f\n", q.kind, q.x, q.y, q.r); }
   auto takes = [&](int i) { return vac ? wd.mask[i] == 1 : wd.mask[i] != 0; };  // dirt this version is meant for
-  std::vector<uint8_t> wet(nx * ny, 0); long wetAll = 0; for (auto q : wd.mask) wetAll += q == 2;
+  std::vector<uint8_t> wet(nx * ny, 0); long wetAll = 0; for (int i = 0; i < nx * ny; ++i) wetAll += wd.mask[i] == 2 && !wd.dried[i];  // a dried stain does a vacuum no harm
   auto tally = [&] {  // state of the table when the robot first reports it is finished
     long all = 0, rest = 0; for (int i = 0; i < nx * ny; ++i) { all += takes(i); rest += takes(i) && left[i]; }
     res.dirt1 = all ? 1 - double(rest) / all : 1; res.wipes = c.touchups(); res.looks = c.looks(); res.items = (int)wd.things.size();
@@ -202,21 +206,27 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
       for (size_t j = 0; j < wd.things.size() && !ok; ++j) if (!used[j] && hypot(q.x - wd.things[j].x, q.y - wd.things[j].y) < .08 + wd.things[j].r) used[j] = ok = true;
       if (ok || q.kind() != 2) ++(ok ? res.found : res.wrong); }
   };
+  auto lift = [&](const Thing& q) { wd.lifted.resize(nx * ny, 0); for (int j = 0; j < ny; ++j) for (int i = 0; i < nx; ++i) if (hypot((i + .5) * .005 - q.x, (j + .5) * .005 - q.y) < 1.5 * q.r + .01) wd.lifted[j * nx + i] = 1; };
   for (long k = 0; t < (res.t1 > 0 ? 840 : 420) + 1500 * res.charges && !res.fell; ++k, t += dt) {
     const double ct = cos(th), st = sin(th);
     uint8_t raw = 0;
     for (int i = 0; i < kCliffs; ++i) {  // the robot's edge sensors
       const double px = x + ex[i] * ct - ey[i] * st, py = y + ex[i] * st + ey[i] * ct;
       if (clamped && px > -.03 && px < .017 && fabs(py - podY) < .055) continue;  // the clamp plate looks like table
-      if (px < 0 || py < 0 || px > W || py > H) raw |= 1 << i;
-      if (sun > 0 && hypot(px - sunX, py - sunY) < sun) raw |= 1 << i;
+      if (px < 0 || (py < 0 && !(noEdge & 1)) || (px > W && !(noEdge & 2)) || (py > H && !(noEdge & 4))) raw |= 1 << i;
+      if (sun > 0 && hypot(px - sunX, py - sunY) < sun) raw |= 1 << i;  // light that is not the sensor's own counts as no table
     }
-    if (dead >= 0) raw &= ~(1 << dead);  // a sensor that always sees table
+    static const double deadFrom = envd("ATSS_DEAD_FROM", 0);
+    if (dead >= 0 && t >= deadFrom) raw &= ~(1 << dead);  // a sensor that always sees table
     if (U(0, 1) < 2e-5) raw ^= 1 << (g() % kCliffs);  // single-sample glitch
-    deb = raw & hist; hist = raw;                     // two consecutive 1 ms samples
+    if (k & 1) deb = raw & hist;                      // two samples, every other ms: the sensors' LEDs flash
+    hist = raw;
     if (!bounce && c.safetyTrip(deb)) brake = true;
     if (guest && t > 60) for (int tries = 0; tries < 50 && guest; ++tries) { const double a = U2(.05, W - .05), b = U2(.05, H - .05); bool ok = hypot(a - x, b - y) > .22 && hypot(a, b - podY) > .35 && wd.things.size() < 8;
       for (auto& q : wd.things) ok &= hypot(a - q.x, b - q.y) > .16; if (ok) { wd.things.push_back({0, a, b, .036, .1, {200, 60, 50}, {60, 35, 20}}); guest = false; } }
+    if (vac && feel) { feels = 0;  // steel strips that touch the table: fresh liquid only, dried stains do not conduct
+      for (int i = 0; i < kFeelers; ++i) { const double px = x + kFeelerPos[i].x * ct - kFeelerPos[i].y * st, py = y + kFeelerPos[i].x * st + kFeelerPos[i].y * ct; const int a = int(floor(px / .005)), b = int(floor(py / .005));
+        if (a >= 0 && b >= 0 && a < nx && b < ny && wd.mask[b * nx + a] == 2 && left[b * nx + a] && !wd.dried[b * nx + a]) feels |= 1 << i; } }
     bump = 0;
     for (size_t i = 0; i < wd.things.size(); ++i) { const Thing& q = wd.things[i];
       const double fx = (q.x - x) * ct + (q.y - y) * st, fy = -(q.x - x) * st + (q.y - y) * ct;
@@ -227,8 +237,8 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
     if (k % 10 == 0) {
       if (k % 200 == 0) { slipL = 1 - fabs(slip * N(g)); slipR = 1 - fabs(slip * N(g)); }
       const double ql = floor(encL / tick) * tick, qr = floor(encR / tick) * tick;
-      Inputs in; in.dLeft = float(ql - repL); in.dRight = float(qr - repR); repL = ql; repR = qr;
-      in.gyroZ = float((vr * slipR - vl * slipL) / track + bias + .004 * N(g)); in.cliff = deb; in.bumper = bump; in.docked = latched; in.battery = float(wh / 32); in.power = latched && clamped && plug;
+      Inputs in; in.dLeft = float(ql - repL); in.dRight = float(qr - repR); repL = ql; repR = qr; if (t >= encDies) (seed & 1 ? in.dLeft : in.dRight) = 0;
+      in.gyroZ = float((vr * slipR - vl * slipL) / track * gscale + bias + .004 * N(g)); if (t >= gyroDies) in.gyroZ = 0; in.cliff = deb; in.bumper = bump; if (k % 20 == 0) felt = feels; in.wet = felt; in.docked = latched; in.battery = float(wh / 32); in.power = latched && clamped && plug;
       wh = min(32., max(0., wh - (out.fan ? 10 * .01 / 3600 : 0) + (in.power ? 32. : fabs(vl) + fabs(vr) > .01 ? -16. : -6.) * .01 / 3600));
       if (c.state() == State::Charge && was != State::Charge) ++res.charges;
       was = c.state(); if (trace == 1 && k % 1000 == 0) printf("B,%.1f,%.4f,%d\n", t, wh / 32, in.power);
@@ -246,7 +256,7 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
         if (t >= 180) break;
       } else { out = c.step(in, .01f); if (c.state() == State::Fault) break;
         if (c.state() == State::Done && trace && beepFrom < 0) beepFrom = t;  // let the replay show it calling for a few seconds
-        if (c.state() == State::Done && !(trace && t < beepFrom + 5)) { beepFrom = -1; if (res.t1 > 0) break; tally(); res.t1 = t; if (dock) { res.docked = latched; res.landings = c.landings(); } if (!c.itemsRemoved()) break; wd.things.clear(); if (vac) for (int i = 0; i < nx * ny; ++i) if (wd.mask[i] == 2 && left[i]) { left[i] = 0; if (trace == 1) printf("W,%d,%d,%.1f\n", i % nx, i / nx, t); }
+        if (c.state() == State::Done && !(trace && t < beepFrom + 5)) { beepFrom = -1; if (res.t1 > 0) break; tally(); res.t1 = t; if (dock) { res.docked = latched; res.landings = c.landings(); } if (!c.itemsRemoved()) break; for (auto& q : wd.things) if (q.kind == 2) lift(q); wd.things.clear(); if (vac) felt = 0; if (vac) for (int i = 0; i < nx * ny; ++i) if (wd.mask[i] == 2 && left[i]) { left[i] = 0; if (trace == 1) printf("W,%d,%d,%.1f\n", i % nx, i / nx, t); }
           if (trace == 1) printf("H,%.1f\n", t); } }  // a person lifts the listed items, and for the vacuum version wipes the spills, once
       brake = out.brake;
       if (trace == 1 && k % 100 == 0) { int d = 0; for (auto q : left) d += q; printf("T,%.2f,%.4f,%.4f,%.4f,%d,%d,", t, x, y, th, (int)c.state(), d);
@@ -255,14 +265,15 @@ static Result run(unsigned seed, const std::string& mode_, const std::string& sc
         const double lx = c.cfg.rollerX + a * .005, ly = b * .005, px = x + lx * ct - ly * st, py = y + lx * st + ly * ct;
         const int i = int(floor(px / .005)), j = int(floor(py / .005)); if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
         const int q = j * nx + i; if (!grid[q]) { grid[q] = 1; ++nCov; }
-        if (vac && wd.mask[q] == 2 && left[q] && !wet[q]) { wet[q] = 1; res.wet += 1. / wetAll; }  // sucking up liquid
+        if (vac && wd.mask[q] == 2 && !wd.dried[q] && left[q] && !wet[q]) { wet[q] = 1; res.wet += 1. / wetAll; }  // sucking up liquid
         if (left[q] && t - last[q] > 1.5 && takes(q)) {  // assumed: one pass lifts 90% of crumbs (vacuum: 97%), 60% of a fresh spill and 30% of a dried one, in 15 mm patches
           const unsigned h = (salt ^ (unsigned)(i / 3 * 73856093) ^ (unsigned)(j / 3 * 19349663) ^ (unsigned)(++pass[q] * 83492791)) * 2654435761u;
           if (h / 4294967296.0 < (wd.mask[q] == 2 ? (wd.dried[q] ? .3 : .6) : vac ? .97 : .9)) { left[q] = 0; if (trace == 1) printf("W,%d,%d,%.1f\n", i, j, t); } }
         last[q] = (float)t; }
       if (res.t95 > 1e8 && double(nCov) / (nx * ny) >= .95) res.t95 = t;
     }
-    const double tl = brake ? 0 : out.wheels.l, tr = brake ? 0 : out.wheels.r, tc = brake ? brakeTau : tau;
+    double tl = brake ? 0 : out.wheels.l, tr = brake ? 0 : out.wheels.r; const double tc = brake ? brakeTau : tau;
+    if (t >= encDies) { double& q = seed & 1 ? tl : tr; wound = brake ? 0 : wound + q * dt; q = max(-.41, min(.41, q + .41 * (1.5 * q + 6 * wound))); }  // the firmware's speed control sees no movement and gives this wheel more and more
     vl += (tl - vl) * dt / tc; vr += (tr - vr) * dt / tc;
     encL += vl * dt * scL; encR += vr * dt * scR;
     const double gl = vl * slipL, gr = vr * slipR, v = (gl + gr) / 2;

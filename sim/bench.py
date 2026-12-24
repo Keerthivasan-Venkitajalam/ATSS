@@ -1,11 +1,11 @@
 """Run the simulator over many tables in parallel and merge the results.
 
-    python ml/worlds.py 700           paint the tables for the camera runs
+    python ml/worlds.py 300           paint the tables for the camera runs
     python sim/bench.py               writes sim/results.json
     python sim/bench.py --check       quick safety check without painted tables; writes nothing
 
-Seeds from 300000 (and painted tables from 300) were not used while tuning, except
-that seed 300750 showed a fall, which led to the rolling() rule in controller.hpp."""
+Tuning used other seeds, except that seed 300750 once showed a fall, which led to the
+rolling() rule in controller.hpp. The runs on painted tables use tables 100 to 299."""
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,19 +14,19 @@ import numpy as np
 D = Path(__file__).resolve().parent
 EXE = str(D / ("sim.exe" if os.name == "nt" else "sim"))
 CHECK = "--check" in sys.argv
-#        mode, scene, placement error multiplier, runs. "nodock": without the container
+#        mode, scene, placement error multiplier, runs.
 CASES = [("full", "clear", 1, 800), ("rows", "clear", 1, 800), ("bounce", "clear", 1, 800),
          ("full", "clear", 3, 800), ("noside", "clear", 3, 800),
          ("full", "cup", 1, 800), ("labels", "cup", 1, 800), ("bounce", "cup", 1, 800),
          ("labels", "mess", 3, 800), ("vacuum-labels", "mess", 1, 800),
-         ("full", "worlds", 1, 200), ("camera", "worlds", 1, 200), ("labels", "worlds", 1, 200), ("vacuum", "worlds", 1, 200), ("bounce", "worlds", 1, 200)]
+         ("full", "worlds", 1, 200), ("camera", "worlds", 1, 200), ("labels", "worlds", 1, 200), ("vacuum", "worlds", 1, 200), ("vacuum-labels", "worlds", 1, 200), ("bounce", "worlds", 1, 200)]
 if CHECK: CASES = [c[:3] + (100,) for c in CASES if c[1] != "worlds" and c[0] in ("full", "labels", "vacuum-labels")]
 STEP = 10
 
 
 def job(a):
     (mode, scene, sl, _), k = a
-    env = dict(os.environ, ATSS_SEED=str((300 if scene == "worlds" else 300000) + k * STEP), ATSS_SLOPPY=str(sl))
+    env = dict(os.environ, ATSS_SEED=str((100 if scene == "worlds" else 300000) + k * STEP), ATSS_SLOPPY=str(sl))
     o = subprocess.run([EXE, str(STEP), mode, scene], env=env, capture_output=True, text=True, check=True, cwd=D.parent).stdout.split()
     return o[0].split(","), [list(map(float, l.split(","))) for l in o[1:]]
 

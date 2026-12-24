@@ -1,4 +1,4 @@
-// The phone app, served by the robot itself. Try it without a robot: python tools/phone_preview.py
+// The phone app, served by the robot itself.
 #pragma once
 static const char kPage[] = R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>ATSS</title><style>
@@ -23,14 +23,14 @@ footer{position:fixed;inset:auto 0 0;padding:12px 16px max(14px,env(safe-area-in
 <div id="mapbox" class="group" hidden><canvas id="m" width="760" height="0"></canvas><div class="key"><span><i style="background:#8fd3a3"></i>cleaned</span><span><i style="background:#ff9f0a"></i>still dirty</span><span><i style="background:#ff453a"></i>in the way</span></div></div>
 <div id="setup"><h2>Table</h2><div class="seg" role="group" aria-label="Table size"><button data-s="120,75">4 seats</button><button data-s="160,80">6 seats</button><button data-s="">Custom</button></div>
 <div class="group"><div class="row"><label for="w">Length</label><input id="w" type="number" inputmode="numeric" min="50" max="250" value="120"><small>cm</small></div><div class="row"><label for="h">Width</label><input id="h" type="number" inputmode="numeric" min="50" max="150" value="75"><small>cm</small></div></div>
-<p class="note">Hold the robot near a corner, facing along the length, with its container just off the short edge behind it. The middle of the robot is about 14 cm from the long edge. Press start and let go.</p></div></main>
+<p class="note">Push the container onto a short edge until it snaps, with its middle about 14 cm from the long edge. Set the robot on it, facing along the table, and press start. Leave a hand&rsquo;s width to other tables.</p></div></main>
 <footer><div><button id="go" class="go" hidden>Start cleaning</button><button id="stop" class="go">Stop</button></div></footer><script>
 const $=i=>document.getElementById(i),seg=[...document.querySelectorAll('[data-s]')],css=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
 function pick(k){seg.forEach((b,i)=>b.setAttribute('aria-pressed',i==k));seg[0].parentNode.style.setProperty('--i',k);const v=seg[k].dataset.s.split(',');if(v[1]){$('w').value=v[0];$('h').value=v[1]}}
 seg.forEach((b,i)=>b.onclick=()=>pick(i));pick(0);$('w').oninput=$('h').oninput=()=>pick(2);
 const say=t=>{$('s').textContent=t;hold=Date.now()+4000};let hold=0,fin=false;
 const post=(u,b)=>fetch(u,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.text()).then(t=>{if(t!='ok')say(t)}).catch(()=>say('No reply from the robot'));
-$('go').onclick=()=>post('/start',{w:$('w').value,h:$('h').value});$('stop').onclick=()=>post('/stop',{});$('more').onclick=()=>post('/continue',{});
+$('go').onclick=()=>post('/start',{w:$('w').value,h:$('h').value});$('stop').onclick=()=>post('http://'+location.hostname+':81/',{});$('more').onclick=()=>post('/continue',{});
 function draw(t){const[p,c,q]=t.split('|'),[nx,ny,x,y,th]=p.split(' ').map(Number);$('mapbox').hidden=!nx;if(!nx)return;const v=$('m'),g=v.getContext('2d'),S=760/nx,M=S/.05;v.height=ny*S;
 const C=[css('--wood'),css('--wiped'),'#ff9f0a'];g.fillStyle=C[0];g.fillRect(0,0,760,v.height);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=c[j*nx+i];if(k!='0'){g.fillStyle=C[k];g.fillRect(i*S,(ny-1-j)*S,S+.6,S+.6)}}
 const it=q.split(';').filter(Boolean).map(s=>s.split(' ').map(Number));for(const[a,b,r]of it){g.fillStyle='#ff453a';g.beginPath();g.arc(a*M,v.height-b*M,Math.max(r*M,8),0,7);g.fill()}

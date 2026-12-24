@@ -31,13 +31,13 @@ struct Item {
   uint8_t asObject = 0, asTissue = 0, asWet = 0;
   bool touched = false, known = false;  // known: has been confirmed at least once
   bool confirmed() const { return score >= 2; }
-  bool tissue() const { return kind() == 1; }
   int kind() const { return asWet > asObject && asWet > asTissue ? 2 : asTissue > asObject ? 1 : 0; }  // 0 cup or plate, 1 tissue, 2 spill (vacuum version)
 };
 
 class ItemList {
  public:
   static constexpr int kMax = 16;
+  static constexpr float kMaxR = 0.155f;  // a 30 cm thali
   Item item[kMax];
   int n = 0;
   bool avoidWet = false;  // vacuum version: a spill is something to keep away from
@@ -103,7 +103,38 @@ class ItemList {
           const float q = hypotf(ViewGeometry::x(cells[i] / G) - sx, ViewGeometry::y(cells[i] % G) - sy);
           lo = fminf(lo, -q); hi = fmaxf(hi, q);
         }
-      const float rad = clampf((hi - lo + ViewGeometry::kCell) * 0.5f - 0.005f, 0.03f, 0.12f);
+      float rad = (hi - lo + ViewGeometry::kCell) * 0.5f - 0.005f;
+      if (!wet) {
+        // A tall thing leaves a long smear behind it. One that is as wide as it is
+        // long is flat, a plate: then all of it counts, not only the near rim.
+        bool flat = false;
+        if (!partial && cells[0] >= G && count >= 9) {
+          float l2 = 9, h2 = -9, f2 = 9, b2 = -9;
+          for (int i = 0; i < count; ++i) {
+            const float t = (ViewGeometry::x(cells[i] / G) - sx) * nx + (ViewGeometry::y(cells[i] % G) - sy) * ny, u = along(cells[i], nx, ny);
+            l2 = fminf(l2, t); h2 = fmaxf(h2, t); f2 = fminf(f2, u); b2 = fmaxf(b2, u);
+          }
+          flat = b2 - f2 < 1.35f * (h2 - l2);
+          if (flat) { lo = l2; hi = h2; rad = (hi - lo + ViewGeometry::kCell) * 0.5f - 0.005f; }
+        }
+        // We see the near rim of something round. Take the smallest circle that
+        // touches the nearest point and holds all of the rim. Its middle is one
+        // radius behind that point.
+        const float mid = (lo + hi) * 0.5f;
+        float front = 9;
+        for (int i = 0; i < count; ++i)
+          if (range(cells[i] / G, cells[i] % G) < dMin + foot) front = fminf(front, along(cells[i], nx, ny) - ViewGeometry::kCell * 0.5f);
+        for (int i = 0; i < count && !flat; ++i) {
+          const int r = cells[i] / G, c = cells[i] % G;
+          if (range(r, c) >= dMin + foot) continue;
+          const float t = fabsf((ViewGeometry::x(r) - sx) * nx + (ViewGeometry::y(c) - sy) * ny - mid) + ViewGeometry::kCell * 0.5f - 0.005f, deep = along(cells[i], nx, ny) - front;
+          rad = fmaxf(rad, deep < t ? (t * t + deep * deep) / (2 * deep) : t);
+        }
+        rad = fminf(rad, kMaxR);
+        const float side = sx * nx + sy * ny - ViewGeometry::kCameraX * nx + mid, to = front + rad;
+        sx = ViewGeometry::kCameraX + ny * to + nx * side; sy = -nx * to + ny * side;
+      }
+      rad = clampf(rad, 0.03f, wet ? 0.12f : kMaxR);
       const float x = p.x + sx * ct - sy * st, y = p.y + sx * st + sy * ct;
       if (x < -0.02f || y < -0.02f || x > W + 0.02f || y > H + 0.02f) continue;
       int k = nearest(x, y, 0.09f + rad);
@@ -116,6 +147,15 @@ class ItemList {
       } else if (!partial) {
         item[k].x += 0.4f * (x - item[k].x); item[k].y += 0.4f * (y - item[k].y);
         item[k].r += 0.4f * (rad - item[k].r);
+      } else if (!wet) {  // only a part of it is in view: it is at least so big that this part belongs to it
+        for (int i = 0; i < count; ++i) {
+          const int r = cells[i] / G, c = cells[i] % G;
+          if (range(r, c) >= dMin + foot) continue;
+          const float ex = p.x + ViewGeometry::x(r) * ct - ViewGeometry::y(c) * st - item[k].x, ey = p.y + ViewGeometry::x(r) * st + ViewGeometry::y(c) * ct - item[k].y;
+          const float e = hypotf(ex, ey), more = 0.5f * fminf((e - item[k].r) * 0.5f, kMaxR - item[k].r);
+          if (more <= 0.002f) continue;
+          item[k].r += more; item[k].x += more * ex / e; item[k].y += more * ey / e;
+        }
       }
       const bool before = item[k].confirmed();
       item[k].score = (int8_t)(item[k].score + weight > 8 ? 8 : item[k].score + weight);
@@ -148,6 +188,8 @@ class ItemList {
   }
 
  private:
+  // How far a cell lies from the lens in the direction (ny, -nx).
+  static float along(int k, float nx, float ny) { return (ViewGeometry::x(k / ViewGeometry::kGrid) - ViewGeometry::kCameraX) * ny - ViewGeometry::y(k % ViewGeometry::kGrid) * nx; }
   static float range(int r, int c) { return hypotf(ViewGeometry::x(r) - ViewGeometry::kCameraX, ViewGeometry::y(c)); }
   int nearest(float x, float y, float within) const {
     int k = -1;

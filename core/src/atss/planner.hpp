@@ -2,8 +2,7 @@
 //
 // The planner searches position x 4 headings, checks the body's real outline for
 // every move and turn, and returns the wiping stroke that cleans most per second
-// including the time needed to get there. For the box body "is there room"
-// depends on heading; the round one can always turn where it can stand.
+// including the time needed to get there.
 #pragma once
 #include <initializer_list>
 #include <math.h>
@@ -28,6 +27,10 @@ struct Waypoint {
 class Planner {
  public:
   static constexpr int kMaxRoute = 40;
+  // Liquid: roller, wheels and caster must stay out of it. Standing is judged by
+  // the box they fill, turning by the circle that box sweeps.
+  static constexpr float kWetFront = Body::kRollerX + 0.030f, kWetRear = 0.010f - Body::kCasterX, kWetHalf = Body::kWheelY + 0.012f, kWetTurn = 0.140f;
+  static constexpr float kSpare = 0.012f;  // plan a little wider than the check while driving
   Waypoint route[kMaxRoute];
   int length = 0;
 
@@ -40,7 +43,8 @@ class Planner {
   // Work out where the robot can get to. False if it is boxed in. squeeze is the
   // last resort: it may brush past an item it is already touching.
   // rearX, rearY: how close to an edge behind it the axle may get while reversing.
-  bool explore(const Pose& p, const ItemList& items, float W, float H, const Config& c, float rearX, float rearY, bool squeeze = false) {
+  bool explore(const Pose& p, const ItemList& items, float W, float H, const Config& c, float rearX, float rearY, bool squeeze = false, const CoverageMap* wet = nullptr) {
+    wet_ = wet && wet->anyWet() ? wet : nullptr;
     rear_[0] = rearX; rear_[1] = rearY;
     W_ = W; H_ = H; m_ = c.safeMargin;
     nx_ = steps(W - 2 * m_, kPx); ny_ = steps(H - 2 * m_, kPy);
@@ -78,7 +82,7 @@ class Planner {
         float gain = 0; int end = -1, last = nA; bool edge = false;
         for (int k = N - 1; k >= 0; --k) {
           const int a = fwd ? k : N - 1 - k, i = ax ? a : b, j = ax ? b : a;
-          if (!bit(free_, h, i, j)) { end = -1; gain = 0; continue; }
+          if (!hasBit(free_, h, i, j)) { end = -1; gain = 0; continue; }
           int col = (int)((m_ + k * dA + c.rollerX) / cell);
           if (end < 0) { end = k; edge = k == N - 1; last = edge ? nA : col + 1; }
           for (; last > col; --last) {
@@ -164,7 +168,8 @@ class Planner {
   float px(int i) const { return m_ + i * dx_; }
   float py(int j) const { return m_ + j * dy_; }
   static int id(int h, int i, int j) { return (h * kPy + j) * kPx + i; }
-  static bool bit(const uint8_t* b, int h, int i, int j) { const int k = id(h, i, j); return b[k >> 3] & (1 << (k & 7)); }
+  static bool hasBit(const uint8_t* b, int h, int i, int j) { const int k = id(h, i, j); return b[k >> 3] & (1 << (k & 7)); }
+  static void drop(uint8_t* b, int h, int i, int j) { const int k = id(h, i, j); b[k >> 3] &= (uint8_t)~(1 << (k & 7)); }
   static void put(uint8_t* b, int h, int i, int j) { const int k = id(h, i, j); b[k >> 3] |= (uint8_t)(1 << (k & 7)); }
 
   void mark(const ItemList& items, float slack) {
@@ -179,7 +184,7 @@ class Planner {
           const float cx = here ? x0_ : px(i), cy = here ? y0_ : py(j);
           for (int k = 0; k < items.n && ok; ++k) {
             const Item& it = items.item[k];
-            if (!it.confirmed() || hypotf(it.x - cx, it.y - cy) > 0.36f + it.r) continue;
+            if (!it.confirmed() || it.kind() == 2 || hypotf(it.x - cx, it.y - cy) > 0.36f + it.r) continue;
             const float need = fminf(slack, now_[k]);
             for (int q = 0; q < 10 && (q == 0 || spin); ++q) {
               const float a = C[q], b = C[9 - q];
@@ -190,6 +195,29 @@ class Planner {
           if (ok) put(free_, h, i, j);
           if (ok && spin) put(turn_, h, i, j);
         }
+    soak();
+  }
+
+  void soak() {
+    if (!wet_) return;
+    constexpr float cell = CoverageMap::kCell;
+    for (int b = 0; b < wet_->ny; ++b)
+      for (int a = 0; a < wet_->nx; ++a) {
+        if (!wet_->wet(a, b)) continue;
+        const float x = (a + 0.5f) * cell, y = (b + 0.5f) * cell;
+        const int i0 = clampi(dx_ > 0 ? (int)((x - kWetTurn - 0.01f - m_) / dx_) : 0, nx_), i1 = clampi(dx_ > 0 ? (int)((x + kWetTurn + 0.01f - m_) / dx_) + 1 : 0, nx_);
+        const int j0 = clampi(dy_ > 0 ? (int)((y - kWetTurn - 0.01f - m_) / dy_) : 0, ny_), j1 = clampi(dy_ > 0 ? (int)((y + kWetTurn + 0.01f - m_) / dy_) + 1 : 0, ny_);
+        for (int j = j0; j <= j1; ++j)
+          for (int i = i0; i <= i1; ++i) {
+            const float ex = x - px(i), ey = y - py(j);
+            const bool turns = hypotf(ex, ey) < kWetTurn;
+            for (int h = 0; h < 4; ++h) {
+              const float u = h == 0 ? ex : h == 1 ? ey : h == 2 ? -ex : -ey, v = h % 2 == 0 ? ey : ex;
+              if (turns) drop(turn_, h, i, j);
+              if (u < kWetFront + kSpare && u > -kWetRear && fabsf(v) < kWetHalf + kSpare) { drop(free_, h, i, j); drop(turn_, h, i, j); }
+            }
+          }
+      }
   }
 
   // Cheapest way from the robot to every pose, by repeated sweeps. Needs no queue.
@@ -202,7 +230,7 @@ class Planner {
       for (int q = 0; q < 4 * ny_ * nx_; ++q) {
         const int k = pass & 1 ? 4 * ny_ * nx_ - 1 - q : q;
         const int h = k / (ny_ * nx_), j = k / nx_ % ny_, i = k % nx_;
-        if (!bit(free_, h, i, j)) continue;
+        if (!hasBit(free_, h, i, j)) continue;
         int bh, bi, bj;
         const int c = reach(h, i, j, bh, bi, bj);
         if (c < cost_[h][j][i]) { cost_[h][j][i] = (uint16_t)c; again = true; }
@@ -225,8 +253,8 @@ class Planner {
     const float behind = h == 0 ? px(i) : h == 1 ? py(j) : h == 2 ? W_ - px(i) : H_ - py(j);
     if (behind >= rear_[h % 2]) via(h, i + X[h], j + Y[h], kBack);
     const int l = (h + 1) % 4, r = (h + 3) % 4;
-    if (bit(turn_, r, i, j)) via(r, i, j, kTurn);  // turned left from r
-    if (bit(turn_, h, i, j)) via(l, i, j, kTurn);  // turned right from l
+    if (hasBit(turn_, r, i, j)) via(r, i, j, kTurn);  // turned left from r
+    if (hasBit(turn_, h, i, j)) via(l, i, j, kTurn);  // turned right from l
     return best;
   }
   void trace(int h, int i, int j) {
@@ -246,6 +274,7 @@ class Planner {
     while (n > 0 && length < kMaxRoute - 1) route[length++] = rev[--n];
   }
 
+  const CoverageMap* wet_ = nullptr;
   float rear_[2] = {0, 0}, now_[ItemList::kMax], x0_ = 0, y0_ = 0;
   int lastKey_ = -1, repeats_ = 0;
   float W_ = 0, H_ = 0, m_ = 0, dx_ = 0, dy_ = 0, slack_ = 0.03f;

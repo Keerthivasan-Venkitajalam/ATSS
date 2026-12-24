@@ -11,6 +11,7 @@ import numpy as np
 import tabletop as T
 
 OUT = T.ROOT / "data/worlds"
+T.FREE = True  # sim/replay.html shows these tables
 
 
 def world(k):
@@ -51,6 +52,9 @@ def world(k):
         kind = int(r.integers(1, 3)); x0, y0 = r.integers(0, w - T.S), r.integers(0, h - T.S)
         m = np.zeros((6, T.S, T.S), np.float32); c = ((T.crumbs, T.dry, T.dry) if kind == 1 else (T.spill, T.wet, T.wet))[r.integers(3)](r, dirty[y0:y0 + T.S, x0:x0 + T.S], m)
         dirty[y0:y0 + T.S, x0:x0 + T.S] = c; q = mask[y0:y0 + T.S, x0:x0 + T.S]; q[m[kind] > .25] = kind + 2 * (kind == 2 and r.random() < .3)  # 4: a spill that has dried on
+    # Dirt is only drawn where the simulator's 5 mm grid knows of it, or a halo nobody can wipe would stay for ever.
+    ny, nx = int(H / .005), int(W / .005); j, i = (np.arange(h) / T.PX / .005).astype(int)[:, None], (np.arange(w) / T.PX / .005).astype(int)[None]
+    known = np.zeros((ny + 9, nx + 9), bool); np.logical_or.at(known, (j, i), mask > 0); dirty = np.where(known[np.minimum(j, ny - 1), np.minimum(i, nx - 1)][..., None], dirty, tab)
     yy, xx = np.mgrid[-1:1:h * 1j, -1:1:w * 1j].astype(np.float32); g = r.normal(0, .15, 2); lit = 1 + g[0] * xx + g[1] * yy
     lit = lit * (1 - r.uniform(0, .35) * np.clip(cv2.resize(r.random((3, 4)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC) * 1.8 - .6, 0, 1)) * r.uniform(.65, 1.2)
     u8 = lambda a: np.clip(a * lit[..., None], 0, 255).astype(np.uint8)

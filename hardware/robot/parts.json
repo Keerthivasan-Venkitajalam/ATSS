@@ -11,8 +11,8 @@
    257.0,
    45.0
   ],
-  "volume_cm3": 203.9,
-  "grams_solid": 259.0
+  "volume_cm3": 203.6,
+  "grams_solid": 258.5
  },
  {
   "name": "motor_bracket_left",
@@ -56,8 +56,8 @@
    21.0,
    54.0
   ],
-  "volume_cm3": 33.0,
-  "grams_solid": 41.9
+  "volume_cm3": 32.8,
+  "grams_solid": 41.6
  },
  {
   "name": "tyre_left",
@@ -71,8 +71,8 @@
    14.0,
    60.0
   ],
-  "volume_cm3": 7.4,
-  "grams_solid": 9.0
+  "volume_cm3": 8.7,
+  "grams_solid": 10.5
  },
  {
   "name": "motor_left",
@@ -93,15 +93,15 @@
   "name": "axle_left",
   "material": "bought",
   "colour": "#d4d8da",
-  "what": "M4 x 30 bolt",
+  "what": "M4 x 30 bolt and nut",
   "pieces": 1,
   "valid": true,
   "size_mm": [
    7.2,
-   32.1,
+   33.0,
    7.2
   ],
-  "volume_cm3": 0.5,
+  "volume_cm3": 0.6,
   "grams_solid": null
  },
  {
@@ -161,8 +161,8 @@
    21.0,
    54.0
   ],
-  "volume_cm3": 33.0,
-  "grams_solid": 41.9
+  "volume_cm3": 32.8,
+  "grams_solid": 41.6
  },
  {
   "name": "tyre_right",
@@ -176,8 +176,8 @@
    14.0,
    60.0
   ],
-  "volume_cm3": 7.4,
-  "grams_solid": 9.0
+  "volume_cm3": 8.7,
+  "grams_solid": 10.5
  },
  {
   "name": "motor_right",
@@ -198,15 +198,15 @@
   "name": "axle_right",
   "material": "bought",
   "colour": "#d4d8da",
-  "what": "M4 x 30 bolt",
+  "what": "M4 x 30 bolt and nut",
   "pieces": 1,
   "valid": true,
   "size_mm": [
    7.2,
-   32.1,
+   33.0,
    7.2
   ],
-  "volume_cm3": 0.5,
+  "volume_cm3": 0.6,
   "grams_solid": null
  },
  {
@@ -223,6 +223,21 @@
   ],
   "volume_cm3": 1.2,
   "grams_solid": null
+ },
+ {
+  "name": "wheel_spacers",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Per wheel a ring and a tube, so the nut clamps the bearings and the wheel still turns",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   6.2,
+   194.0,
+   6.2
+  ],
+  "volume_cm3": 0.4,
+  "grams_solid": 0.5
  },
  {
   "name": "roller_core",
@@ -266,8 +281,8 @@
    160.0,
    25.8
   ],
-  "volume_cm3": 13.7,
-  "grams_solid": 16.6
+  "volume_cm3": 17.2,
+  "grams_solid": 20.8
  },
  {
   "name": "roller_pin",
@@ -356,7 +371,7 @@
    124.0,
    28.9
   ],
-  "volume_cm3": 57.6,
+  "volume_cm3": 57.5,
   "grams_solid": 73.1
  },
  {
@@ -429,10 +444,25 @@
   "size_mm": [
    251.4,
    251.4,
-   9.7
+   24.3
   ],
-  "volume_cm3": 105.1,
-  "grams_solid": 133.5
+  "volume_cm3": 105.7,
+  "grams_solid": 134.2
+ },
+ {
+  "name": "main_switch",
+  "material": "bought",
+  "colour": "#c5302a",
+  "what": "Rocker switch KCD1: cuts the battery off. Reached through the window in the lid",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   26.5,
+   29.4,
+   15.0
+  ],
+  "volume_cm3": 4.9,
+  "grams_solid": null
  },
  {
   "name": "raspberry_pi",
@@ -452,38 +482,113 @@
  {
   "name": "main_board",
   "material": "bought",
-  "colour": "#22262a",
-  "what": "50 x 70 mm board: ESP32, edge comparators, MOSFETs",
-  "pieces": 1,
+  "colour": "#1f6b45",
+  "what": "Circuit board, 75 x 50 mm: ESP32, motor drivers, edge comparators, battery monitor, all plugs",
+  "pieces": 2,
   "valid": true,
   "size_mm": [
-   70.0,
+   75.0,
    50.0,
-   8.0
+   18.0
   ],
-  "volume_cm3": 13.6,
+  "volume_cm3": 22.1,
   "grams_solid": null
  },
  {
-  "name": "motor_driver",
+  "name": "regulator_5v",
   "material": "bought",
-  "colour": "#7b3fa0",
-  "what": "Room for the dual DRV8871 board and 5 V regulator",
+  "colour": "#2f7d45",
+  "what": "5 V, 5 A regulator for the Raspberry Pi, ESP32, servo and pump. On 2 mm foam tape",
   "pieces": 1,
   "valid": true,
   "size_mm": [
-   50.0,
-   26.0,
-   11.0
+   45.5,
+   30.6,
+   21.6
   ],
-  "volume_cm3": 14.3,
+  "volume_cm3": 8.8,
+  "grams_solid": null
+ },
+ {
+  "name": "regulator_12v",
+  "material": "bought",
+  "colour": "#2b4f9e",
+  "what": "XL4005 regulator set to 12.0 V, for the motors. On 1 mm foam tape",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   43.2,
+   20.8,
+   14.0
+  ],
+  "volume_cm3": 4.6,
+  "grams_solid": null
+ },
+ {
+  "name": "gyro_board",
+  "material": "bought",
+  "colour": "#2b4f9e",
+  "what": "MPU6050 board, flat, chip up. On 1 mm foam tape",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   21.0,
+   15.6,
+   10.0
+  ],
+  "volume_cm3": 1.0,
+  "grams_solid": null
+ },
+ {
+  "name": "protection_board",
+  "material": "bought",
+  "colour": "#a03a3a",
+  "what": "4S protection and balancing board, on top of the left cells",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   56.0,
+   45.0,
+   4.0
+  ],
+  "volume_cm3": 10.1,
+  "grams_solid": null
+ },
+ {
+  "name": "fuse_holder",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "5 A fuse in a cable holder, in the groove between the right cells, on foam tape",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   45.0,
+   10.0,
+   10.0
+  ],
+  "volume_cm3": 3.5,
+  "grams_solid": null
+ },
+ {
+  "name": "buzzer",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "Calls someone. On foam tape in front of the circuit board",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   12.0,
+   12.0,
+   10.0
+  ],
+  "volume_cm3": 1.1,
   "grams_solid": null
  },
  {
   "name": "batteries",
   "material": "bought",
   "colour": "#8fa3ad",
-  "what": "4 x 18650 cells; the protection board sits between them",
+  "what": "4 x 18650 cells, wired in series",
   "pieces": 4,
   "valid": true,
   "size_mm": [
@@ -510,34 +615,49 @@
   "grams_solid": null
  },
  {
+  "name": "water_hose",
+  "material": "bought",
+  "colour": "#e8e6df",
+  "what": "Wiper: silicone hose 6 mm inside, 8 mm outside, from the pump to the nozzle on the scoop",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   170.0,
+   8.0,
+   50.0
+  ],
+  "volume_cm3": 3.9,
+  "grams_solid": null
+ },
+ {
   "name": "water_tank",
   "material": "PETG",
   "colour": "#9fd0e6",
-  "what": "Wiper: about 80 ml",
+  "what": "Wiper: about 50 ml of water around the pump",
   "pieces": 1,
   "valid": true,
   "size_mm": [
    52.0,
-   68.0,
+   85.0,
    31.8
   ],
-  "volume_cm3": 20.3,
-  "grams_solid": 25.8
+  "volume_cm3": 23.4,
+  "grams_solid": 29.7
  },
  {
   "name": "tank_cap",
   "material": "PETG",
   "colour": "#9fd0e6",
-  "what": "Wiper: filler hole, hose and cable of the pump",
+  "what": "Wiper: filler hole and cable of the pump; keeps the water from splashing out",
   "pieces": 1,
   "valid": true,
   "size_mm": [
    52.0,
-   68.0,
+   85.0,
    6.0
   ],
-  "volume_cm3": 8.1,
-  "grams_solid": 10.3
+  "volume_cm3": 9.2,
+  "grams_solid": 11.7
  },
  {
   "name": "pump",
@@ -555,6 +675,36 @@
   "grams_solid": null
  },
  {
+  "name": "liquid_feelers",
+  "material": "bought",
+  "colour": "#d9dee2",
+  "what": "Vacuum: ten spring steel strips 0.1 x 3 mm that feel a puddle before the roller does",
+  "pieces": 10,
+  "valid": true,
+  "size_mm": [
+   27.0,
+   123.0,
+   9.9
+  ],
+  "volume_cm3": 0.1,
+  "grams_solid": null
+ },
+ {
+  "name": "touch_board",
+  "material": "bought",
+  "colour": "#7b2f3a",
+  "what": "Vacuum: MPR121 touch sensor board, taped to the front wall",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   3.0,
+   30.6,
+   20.4
+  ],
+  "volume_cm3": 1.0,
+  "grams_solid": null
+ },
+ {
   "name": "fan",
   "material": "bought",
   "colour": "#22262a",
@@ -568,6 +718,21 @@
   ],
   "volume_cm3": 39.0,
   "grams_solid": null
+ },
+ {
+  "name": "filler_plug",
+  "material": "TPU",
+  "colour": "#c5302a",
+  "what": "Closes the filler hole in the lid and in the tank",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   22.0,
+   22.0,
+   7.2
+  ],
+  "volume_cm3": 1.1,
+  "grams_solid": 1.3
  },
  {
   "name": "lid_posts",
@@ -596,8 +761,8 @@
    257.0,
    37.8
   ],
-  "volume_cm3": 154.9,
-  "grams_solid": 196.7
+  "volume_cm3": 153.7,
+  "grams_solid": 195.2
  },
  {
   "name": "bumper",
@@ -618,7 +783,7 @@
   "name": "bumper_switches",
   "material": "bought",
   "colour": "#22262a",
-  "what": "2 x micro switch KW10",
+  "what": "2 x micro switch, 20 x 10 x 6.4 mm",
   "pieces": 2,
   "valid": true,
   "size_mm": [
@@ -633,7 +798,7 @@
   "name": "latch_switch",
   "material": "bought",
   "colour": "#22262a",
-  "what": "Micro switch KW10: the robot is on its container",
+  "what": "Micro switch, 20 x 10 x 6.4 mm: the robot is on its container",
   "pieces": 1,
   "valid": true,
   "size_mm": [
@@ -693,15 +858,15 @@
   "name": "cliff_sensors",
   "material": "bought",
   "colour": "#1a1a1c",
-  "what": "8 x TCRT5000",
-  "pieces": 8,
+  "what": "6 x TCRT5000",
+  "pieces": 6,
   "valid": true,
   "size_mm": [
    225.2,
    235.8,
    7.0
   ],
-  "volume_cm3": 3.3,
+  "volume_cm3": 2.5,
   "grams_solid": null
  },
  {
@@ -757,12 +922,12 @@
   "pieces": 1,
   "valid": true,
   "size_mm": [
-   104.0,
+   119.0,
    204.0,
    106.0
   ],
-  "volume_cm3": 262.7,
-  "grams_solid": 333.6
+  "volume_cm3": 274.7,
+  "grams_solid": 348.9
  },
  {
   "name": "container_lid",
@@ -780,55 +945,100 @@
   "grams_solid": 25.5
  },
  {
-  "name": "clamp_jaw",
+  "name": "clamp_cam",
   "material": "PETG",
   "colour": "#c5302a",
-  "what": "Grips tables from 15 to 28 mm thick",
+  "what": "Snaps up against the underside of the table; tables from 14 to 28 mm",
   "pieces": 1,
   "valid": true,
   "size_mm": [
-   33.7,
-   60.0,
-   28.0
+   48.4,
+   40.0,
+   45.8
   ],
-  "volume_cm3": 16.1,
-  "grams_solid": 20.4
+  "volume_cm3": 38.4,
+  "grams_solid": 48.8
  },
  {
-  "name": "clamp_screw",
-  "material": "bought",
-  "colour": "#d4d8da",
-  "what": "M5 x 30 hexagon bolt",
+  "name": "clamp_grip",
+  "material": "TPU",
+  "colour": "#141416",
+  "what": "Two rubber strips glued onto the cam",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   19.3,
+   28.0,
+   47.2
+  ],
+  "volume_cm3": 1.6,
+  "grams_solid": 1.9
+ },
+ {
+  "name": "clamp_trigger",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "The table edge pushes it and lets the cam go",
   "pieces": 1,
   "valid": true,
   "size_mm": [
-   29.8,
-   9.0,
-   7.8
+   19.0,
+   8.0,
+   73.2
   ],
-  "volume_cm3": 0.7,
+  "volume_cm3": 3.4,
+  "grams_solid": 4.4
+ },
+ {
+  "name": "clamp_springs",
+  "material": "bought",
+  "colour": "#aeb4b8",
+  "what": "2 x tension spring 5 x 15 mm, 0.5 mm wire",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   6.9,
+   62.6,
+   39.1
+  ],
+  "volume_cm3": 0.5,
   "grams_solid": null
  },
  {
-  "name": "clamp_knob",
-  "material": "PETG",
-  "colour": "#efe04a",
-  "what": "Clamp knob with an M5 nut",
+  "name": "clamp_screws",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "2 x M2 x 16 in the cam and 2 x M3 x 12 in the brackets; the springs hang on them",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   6.6,
+   66.6,
+   43.5
+  ],
+  "volume_cm3": 0.3,
+  "grams_solid": null
+ },
+ {
+  "name": "clamp_axle",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "4 mm steel rod, 51 mm",
   "pieces": 1,
   "valid": true,
   "size_mm": [
-   9.0,
-   21.6,
-   21.6
+   4.0,
+   51.0,
+   4.0
   ],
-  "volume_cm3": 2.9,
-  "grams_solid": 3.7
+  "volume_cm3": 0.6,
+  "grams_solid": null
  },
  {
   "name": "dock_switch",
   "material": "bought",
   "colour": "#22262a",
-  "what": "Micro switch KW10 in the container: power only while the robot is there",
+  "what": "Micro switch, 20 x 10 x 6.4 mm, in the container: power only while the robot is there",
   "pieces": 1,
   "valid": true,
   "size_mm": [

@@ -4,7 +4,7 @@
     python hardware/robot/check_fit.py blade lid  only those
 
 Every line is a real motion or a real screw. A collision counts from 1 cubic millimetre."""
-import math, os, sys, tempfile
+import math, multiprocessing, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import cadquery as cq
@@ -45,13 +45,34 @@ def blade():
             v = hit(b, s)
             if v > LIMIT: out.append(f"blade hits {n} after {-d:.0f} mm: {v:.0f} mm3")
     return out
-def tray_out(): return slide(TRAY, ["tub", "pusher", "cord_drum", "cord_pulleys", "pulley_screws", "scoop", "caster_cup", "deck"], line(0, 0, -175, 10))
-def scoop_in(): return slide(["scoop", "roller_motor", "roller_motor_clamp", "roller_motor_gear"], ["tub", "crumb_tray"], line(2, 0, -50, 9))
+def tray_out():
+    """It must stay in by itself, and come out when its back end is lifted by a millimetre. The blade lies in it and is lifted too."""
+    out = [] if slide(TRAY, ["tub"], [(-2, 0, 0)]) else ["nothing keeps the tray in"]; up = (0, 0, 1)
+    out += slide(TRAY, ["tub", "cord_drum", "cord_pulleys", "pulley_screws", "scoop", "caster_cup", "deck"], [up] + [(x, 0, 1) for x, _, _ in line(0, 0, -175, 10)])
+    return out + slide(["pusher"], ["tub", "deck", "cord_drum", "cord_pulleys", "pulley_screws", "scoop", "servo"], [up])
+def scoop_in(): return slide(["scoop", "roller_motor", "roller_motor_clamp", "roller_motor_gear"], ["tub", "crumb_tray", "deck", "water_hose"], line(2, 0, -50, 9))   # the nozzle goes into the end of the hose
 def roller_in(): return slide(["roller_core", "roller_sleeve", "brush_sleeve"], ["tub", "scoop"], line(2, 0, -40, 7))
 def rod_in(): return slide(["roller_pin"], ["tub", "scoop", "roller_core", "wheel_left", "bumper"], line(1, 0, 180, 9))
 def drive_in(): return slide([f"{p}_{s}" for s in ("left", "right") for p in ("motor_bracket", "wheel", "tyre", "motor", "motor_gear", "axle")], ["tub", "deck", "cord_drum", "cord_pulleys", "servo", "crumb_tray"], line(2, 0, 70, 7))
 def deck_on(): return slide(["deck", "cord_pulleys", "pulley_screws", "servo", "cord_drum"], ["tub", "crumb_tray", "pusher", "scoop", "roller_motor", "roller_motor_clamp"], line(2, 0, 40, 6))   # before the drive modules
-def lid_on(): return slide(["lid"], ["camera_mast", "tank_cap", "water_tank", "batteries", "servo", "motor_left", "motor_right", "main_board", "raspberry_pi", "motor_driver", "fan"], line(2, 0, 90, 7))
+def cord_screws():
+    """A screwdriver from above on the two screws that hold the cord, deck in place, before the 5 V regulator is taped on."""
+    out = []
+    for y in (5, -5):
+        tool = cq.Workplane().circle(3).extrude(150).translate((54, y, 43.5))
+        out += [f"screwdriver at y = {y} hits {n}" for n in ("deck", "pulley_screws", "cord_pulleys", "servo", "motor_left", "motor_right", "main_board", "raspberry_pi", "camera_mast", "water_hose") if hit(tool, load(n)) > LIMIT]
+        if hit(tool.translate((0, 0, -4)), load("pusher")) < 1: out.append(f"no screw under the hole at y = {y}")
+    return out
+def wheel_bolt():
+    """Bracket, ring, bearing, tube, bearing, nut: one stack without a gap, clamped by the bolt. The wheel must not be part of it."""
+    out = []; ring = cq.Workplane("XZ").circle(3).circle(2.6).extrude(-26).translate((0, 76, 30)); full = math.pi * (9 - 6.76) * 26
+    got = sum(hit(ring, load(n)) for n in ("motor_bracket_left", "bearings_left", "wheel_spacers"))
+    if abs(got - full) > .01 * full: out.append(f"the stack on the bolt has a gap: {got:.0f} of {full:.0f} mm3")
+    if hit(ring, load("wheel_left")) > .01: out.append("the nut clamps the wheel")
+    b = load("axle_left").val().BoundingBox()
+    if b.ymax < 76 + 26 + 3.2: out.append("the bolt is too short for its nut")
+    return out + slide(["wheel_spacers"], ["wheel_left", "wheel_right", "tyre_left", "tyre_right"], [(0, 0, 0)])
+def lid_on(): return slide(["lid", "filler_plug"], ["water_hose", "main_switch", "fuse_holder", "buzzer", "pump", "camera_mast", "tank_cap", "water_tank", "batteries", "servo", "motor_left", "motor_right", "main_board", "raspberry_pi", "regulator_5v", "regulator_12v", "gyro_board", "protection_board", "fan"], line(2, 0, 90, 7))
 def bumper_moves():
     out = []
     for a in (0, 37, -37): out += slide(["bumper"], ["tub"], [(-1.3 * math.cos(math.radians(a)), -1.3 * math.sin(math.radians(a)), 0)])
@@ -62,16 +83,16 @@ def bumper_moves():
         if v > 40: out.append(f"bumper crushes its switch at {a} degrees: {v:.0f} mm3")
     return out
 def undock():
-    out = slide(ROBOT, ["container", "charging_pads", "clamp_jaw"], [(d, 0, 0) for d in (0, 1, 3, 8, 15, 30)]); T, C = load("tub"), load("container")
+    out = slide(ROBOT, ["container", "charging_pads", "clamp_cam", "clamp_trigger"], [(d, 0, 0) for d in (0, 1, 3, 8, 15, 30)]); T, C = load("tub"), load("container")
     for y in (12, -12):                                                                             # sloppy arrival: it must get close enough for the cradle to turn the push sideways
         if hit(T.translate((11, y, 0)), C) > LIMIT: out.append(f"cradle blocks the robot at {y} mm to the side, 11 mm before the end")
     return out
 def lid_opens():
     """The tail pushes the lever: at each distance there must be an angle where nothing touches."""
-    out, last = [], None; F, T, C, Y, K = (load(n) for n in ("container_lid", "tub", "container", "crumb_tray", "clamp_knob")); AX = ((-127.4, 0, 1.6), (-127.4, 1, 1.6))
+    out, last = [], None; F, T, C, Y, K = (load(n) for n in ("container_lid", "tub", "container", "crumb_tray", "clamp_trigger")); AX = ((-127.4, 0, 1.6), (-127.4, 1, 1.6))
     for q in range(0, 71, 10):                                                                      # F is drawn open, 70 degrees; q closes it
         f = F.rotate(*AX, q)
-        for n, b in (("container", C), ("knob, 28 mm table", K), ("knob, 15 mm table", K.translate((0, 0, 13)))):
+        for n, b in (("container", C), ("trigger", K)):
             v = hit(f, b)
             if v > LIMIT: out.append(f"lid hits {n} at {70 - q} degrees: {v:.0f} mm3")
     for d in (0, 2, 4, 6, 8, 10, 12):
@@ -81,6 +102,34 @@ def lid_opens():
         last = a if a is not None else last
         print(f"    robot {d:2d} mm before the end: lid open {a} degrees")
     if last != 0: out.append(f"lid not shut when the robot is 12 mm away: {last} degrees")
+    return out
+def clamp_shuts():
+    """Push it onto tables of every thickness: the trigger holds until the edge arrives, then the cam swings up and meets the underside."""
+    import clamp as c
+    out = []; W, Y = load("container"), load("container_lid"); both = c.cam().union(c.grip()); wait, pressed = c.trigger(5), c.trigger(0)
+    if hit(both, wait) > .3 or hit(c.turn(both, 3), wait) < 2: out.append("the trigger does not hold the cam")
+    for a in range(0, c.CS + 1, 13):
+        for n, b in (("container", W), ("trigger", pressed), ("lid", Y)):
+            v = hit(c.turn(both, a), b)
+            if v > .3: out.append(f"cam hits {n} after {a} degrees: {v:.1f} mm3")
+    axle = load("clamp_axle")
+    for a in range(0, c.CS + 1, 13):                                                                # springs and their pins, all the way round
+        pin, screw = c.pins(a); w = c.springs(a)
+        for n, b in (("bracket", W), ("axle", axle), ("cam", c.turn(c.cam(), a))):
+            for m, q in (("spring", w),) + ((("spring pin", pin),) if n != "cam" else ()):
+                v = hit(q, b)
+                if v > .3: out.append(f"{m} hits {n} after {a} degrees: {v:.1f} mm3")
+        if hit(pin, screw) > .3: out.append(f"spring pin hits the anchor screw after {a} degrees")
+    for t in (14, 18, 22, 28):
+        slab = lambda gap: cq.Workplane().box(110, 104, t, centered=(False, True, False)).translate((-118 + gap, 0, -t))
+        for gap in (20, 6):
+            if hit(slab(gap), both) + hit(slab(gap), wait) + hit(slab(gap), W) > .3: out.append(f"a {t} mm table is stopped {gap} mm before the end")
+        if hit(slab(2), wait) < .1: out.append(f"the edge of a {t} mm table misses the trigger")
+        a = c.closed(t)
+        if hit(slab(0), W) > .3 or hit(slab(0), pressed) > .3: out.append(f"a {t} mm table does not go in fully")
+        if hit(c.turn(both, a - 2), slab(0)) > .3 or hit(c.turn(both, a + 2), slab(0)) < 1: out.append(f"the cam does not meet a {t} mm table at {a:.0f} degrees")
+    m = [q for _, q in c.forces()]; print("    springs turn the cam with", ", ".join(f"{q:.0f}" for q in m), "N mm, open to shut")
+    if min(m[:-1]) < 5: out.append("the springs do not carry the cam all the way")
     return out
 def gears():
     out = []
@@ -138,7 +187,7 @@ def files():
     print("    need a bed of 265 x 265 mm:", ", ".join(big)); return out
 
 
-CHECKS = dict(blade=blade, tray_out=tray_out, scoop_in=scoop_in, roller_in=roller_in, rod_in=rod_in, drive_in=drive_in, deck_on=deck_on, lid_on=lid_on, bumper=bumper_moves, undock=undock, lid_opens=lid_opens, gears=gears, screws=screws, files=files)
+CHECKS = dict(blade=blade, tray_out=tray_out, scoop_in=scoop_in, roller_in=roller_in, rod_in=rod_in, drive_in=drive_in, deck_on=deck_on, cord_screws=cord_screws, wheel_bolt=wheel_bolt, lid_on=lid_on, bumper=bumper_moves, undock=undock, lid_opens=lid_opens, clamp=clamp_shuts, gears=gears, screws=screws, files=files)
 def one(n):
     try: return n, CHECKS[n]()
     except Exception as e: return n, [f"check failed to run: {type(e).__name__}: {e}"]
@@ -146,13 +195,19 @@ def one(n):
 
 if __name__ == "__main__":
     want = [n for n in CHECKS if not sys.argv[1:] or any(a in n for a in sys.argv[1:])]
-    stamp = CACHE / "stamp"; now = str((D / "build.py").stat().st_mtime_ns)
+    stamp = CACHE / "stamp"; now = " ".join(str((D / f).stat().st_mtime_ns) for f in ("build.py", "shapes.py", "clamp.py"))
     if not stamp.exists() or stamp.read_text() != now:
         sys.path.insert(0, str(D)); import build
         CACHE.mkdir(exist_ok=True)
         for n, v in build.P.items(): cq.exporters.export(cq.Workplane(obj=cq.Compound.makeCompound(v[0].solids().vals())), str(CACHE / f"{n}.brep"), exportType="BREP")
         stamp.write_text(now)
-    bad = 0
-    with ProcessPoolExecutor(int(os.environ.get("JOBS", 4))) as ex:
-        for n, o in ex.map(one, want): print(("ok   " if not o else "FAIL ") + n, *o[:12], sep="\n       " if o else " ", flush=True); bad += len(o)
+    bad = 0                                                                                         # fresh processes: a fork of this one hangs on Linux, because OpenCascade has threads running
+    ex = ProcessPoolExecutor(int(os.environ.get("JOBS", 3)), mp_context=multiprocessing.get_context("spawn"))
+    try:
+        for n, o in ex.map(one, want, timeout=900): print(("ok   " if not o else "FAIL ") + n, *o[:12], sep="\n       " if o else " ", flush=True); bad += len(o)
+    except Exception as e:                                                                          # a worker died, or 15 minutes are over: stop, do not wait for the others
+        print(f"FAIL: {type(e).__name__}: {e}", flush=True)
+        for q in multiprocessing.active_children(): q.kill()
+        os._exit(1)
+    ex.shutdown()
     print("everything goes together and moves" if not bad else f"{bad} problems"); sys.exit(bool(bad))

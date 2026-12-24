@@ -8,6 +8,8 @@ z = 0 is the table, the origin is under the middle of the drive axle."""
 import base64, json, math, struct, sys
 from pathlib import Path
 import cadquery as cq
+import clamp
+from shapes import *
 
 D = Path(__file__).resolve().parent
 P = {}  # name -> (solid, material, colour, what it is)
@@ -17,31 +19,16 @@ MZ = 63                                    # drive motors sit above the wheels, 
 RX, RZ, RR, RW = 82, 13, 13, 160           # roller: axis, radius, width
 TX0, TX1, TW, TZ = 40, -131, 62, 16.5      # crumb tray: front, back, half width, floor
 EDGE = -118                                # table edge when latched to the container (Body::kDockX)
+SWITCH = (19.2, 13.2, -55)                 # main switch: cut-out of a KCD1 rocker, and where it looks. Sellers' drawings differ: measure yours before you print the deck
 
 
-def box(x0, x1, y0, y1, z0, z1): return cq.Workplane().box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
-def cyl(r, z0, z1, x=0, y=0): return cq.Workplane().circle(r).extrude(z1 - z0).translate((x, y, z0))
-def ycyl(r, y0, y1, x=0, z=0): return cq.Workplane("XZ").circle(r).extrude(-(y1 - y0)).translate((x, y0, z))
-def tube(ro, ri, z0, z1): return cq.Workplane().circle(ro).circle(ri).extrude(z1 - z0).translate((0, 0, z0))
 def add(name, s, mat, col, what): P[name] = (s, mat, col, what)
 def mirror(s): return s.mirror("XZ")
 
 
-def gear(n, w, bore, m=1.0, slack=.12):
-    """Involute spur gear, 20 degree pressure angle, axis along y from y = 0. slack: backlash per flank."""
-    a = math.radians(20); rp = m * n / 2; rb = rp * math.cos(a); ra = rp + m; rf = rp - 1.25 * m; inv = lambda t: math.tan(t) - t
-    half = math.pi / (2 * n) - slack / rp + inv(a); pts = []
-    prof = [(r, half - inv(math.acos(min(1, rb / r)))) for r in [max(rb, rf) + (ra - max(rb, rf)) * k / 6 for k in range(7)]]
-    for i in range(n):
-        c = 2 * math.pi * i / n
-        for r, q in [(rf, prof[0][1])] + prof: pts.append((r * math.cos(c - q), r * math.sin(c - q)))
-        for r, q in prof[::-1] + [(rf, prof[0][1])]: pts.append((r * math.cos(c + q), r * math.sin(c + q)))
-    s = cq.Workplane("XZ").polyline(pts).close().extrude(-w)
-    return s.cut(ycyl(bore / 2, -1, w + 1)) if bore else s
-
 
 # ---- tub ----------------------------------------------------------------------------
-CLIFF = [(102, 70), (102, 35), (102, 0), (102, -35), (102, -70), (-115, 0), (35, 115), (35, -115)]
+CLIFF = [(102, 70), (102, 0), (102, -70), (-115, 0), (35, 115), (35, -115)]
 tub = cyl(R, 7, 50).cut(cyl(R - SKIN, 10, 51))
 tub = tub.union(cq.Workplane("XZ").polyline([(R - 2, 39.5), (R - 2, 47), (R - SKIN - 4, 47), (R - SKIN - 4, 43.7)]).close().revolve(360, (0, 0), (0, 1)))                                          # ledge under the deck
 tub = tub.cut(box(-33, 33, 80, 105, 0, 60)).cut(box(-33, 33, -105, -80, 0, 60))                     # wheel wells
@@ -67,10 +54,12 @@ for s in (1, -1):
     tub = tub.cut(cyl(2.6, 0, 20, -108, s * 40))                                                    # spring contacts
 tub = tub.cut(box(57, RX - 14, 70, 86, 0, 28))                                                      # so the roller motor comes in with the scoop
 for s in (1, -1): tub = tub.union(box(-98, 34, s * 56 - 1.5, s * 56 + 1.5, 9.9, TZ - 2.2).cut(box(-34, -26, -90, 90, 0, 9)))   # rails that carry the tray
+CATCH = -90                                                                                         # a step on each rail near the back drops into the tray: lift the tray 1 mm to pull it out
+for s in (1, -1): tub = tub.union(xz([(CATCH, TZ - 2.3), (CATCH, TZ - 1.4), (CATCH - .8, TZ - 1.4), (CATCH - 3, TZ - 2.3)], s * 56 - 1.5, s * 56 + 1.5))
 def rot(q, a): return q.rotate((0, 0, 0), (0, 0, 1), a)
 BUMP = (37, -37, 0, 135, -135); LATCH = 139                                                         # bumper hooks; latch switch
 for a in BUMP: tub = tub.cut(rot(box(120, 140, -5.6, 5.6, 37.6, 45), a))
-def switch(r1, z): return box(r1 - 10, r1, -10, 10, z, z + 6.4).union(box(r1, r1 + 1.6, 2, 6, z + 1.7, z + 4.7))   # KW10: 20 x 10 x 6.4 mm, button outwards
+def switch(r1, z): return box(r1 - 10, r1, -10, 10, z, z + 6.4).union(box(r1, r1 + 1.6, 2, 6, z + 1.7, z + 4.7))   # micro switch 20 x 10 x 6.4 mm without lever, button outwards
 def shelf(r1, z):                                                                                   # two 2.0 mm holes, 9.5 mm apart, for M2.3 screws
     q = box(r1 - 11, R - 1, -12, 12, z - 2.6, z - .1).intersect(cyl(R - .5, 0, 80))
     for y in (-4.75, 4.75): q = q.cut(cyl(1.0, z - 5, z + 1, r1 - 7.1, y))
@@ -78,6 +67,11 @@ def shelf(r1, z):                                                               
 for a in (37, -37): tub = tub.union(rot(shelf(120.4, 38.1), a)).cut(rot(box(120.5, 126.2, -5.7, 5.7, 34, 45), a))   # room for the hook
 tub = tub.cut(rot(box(122, 140, .5, 7.5, 10.6, 17.2), LATCH))
 for y in (-4.75, 4.75): tub = tub.cut(rot(cyl(1.0, 6, 12, 118.2, y), LATCH))
+FEEL = [(97, 60), (105, 47), (112, 24), (114, 12), (103, 52)]; FEEL += [(x, -y) for x, y in FEEL]     # where the strips touch the table: kFeelerPos in config.hpp
+strips = None
+for x, y in FEEL:                                                                                   # slots end 0.4 mm above the underside: cut the skin open for the vacuum version only
+    tub = tub.cut(box(x + 1.2, x + 3.8, y - 2, y + 2, 7.4, 12)).cut(box(x + 3, x + 10.4, y - 1.8, y + 1.8, 9.7, 12))
+    q = xz([(x, 0), (x + .12, 0), (x + 2.95, 9.75), (x + 10, 9.75), (x + 10, 9.87), (x + 2.86, 9.87)], y - 1.5, y + 1.5); strips = q if strips is None else strips.union(q)
 add("tub", tub, "PETG", "#1c2024", "Lower body")
 
 # ---- drive modules ------------------------------------------------------------------
@@ -92,10 +86,11 @@ hub = gear(NG, 5.4, 0, slack=.15).rotate((0, 0, 0), (0, 1, 0), 180 / NG).transla
 hub = hub.union(ycyl(14, 86.4, 88, 0, WR)).union(ycyl(27, 88, 102, 0, WR))
 for k in range(5):
     a = k * 2 * math.pi / 5; hub = hub.cut(ycyl(5.2, 95, 103, 19 * math.cos(a), WR + 19 * math.sin(a)))
-hub = hub.cut(ycyl(2.3, 70, 110, 0, WR)).cut(ycyl(6.55, 80, 86, 0, WR)).cut(ycyl(6.55, 97, 103, 0, WR))
-tyre = ycyl(WR, 88, 102, 0, WR).cut(ycyl(27.05, 87, 103, 0, WR))
+hub = hub.cut(ycyl(3.3, 70, 110, 0, WR)).cut(ycyl(6.55, 80, 86, 0, WR)).cut(ycyl(6.55, 97, 103, 0, WR))
+tyre = ycyl(WR, 88, 102, 0, WR).cut(ycyl(26.5, 87, 103, 0, WR))                                     # 1 mm smaller than the hub: it is stretched on
 mot = ycyl(12.5, 24, 76, 0, MZ).union(ycyl(2, 76, 86, 0, MZ).cut(box(1.5, 5, 78, 90, MZ - 5, MZ + 5))).union(ycyl(11.5, 12, 24, 0, MZ))
-bolt = ycyl(2, 72.5, 104, 0, WR).union(ycyl(3.6, 73, 76, 0, WR)).cut(ycyl(9, 60, 72.9, 0, WR)).union(ycyl(3.4, 102.4, 105, 0, WR))
+bolt = ycyl(2, 73, 106, 0, WR).union(ycyl(3.6, 73, 76, 0, WR)).union(ycyl(3.5, 102, 105.2, 0, WR))
+gaps = ycyl(3.1, 79.5, 81, 0, WR).union(ycyl(3.1, 86, 97, 0, WR)).cut(ycyl(2.1, 70, 110, 0, WR))     # so that the nut clamps the inner rings of the bearings, not the wheel
 brg = ycyl(6.5, 81, 86, 0, WR).cut(ycyl(2.05, 80, 87, 0, WR)).union(ycyl(6.5, 97, 102, 0, WR).cut(ycyl(2.05, 96, 103, 0, WR)))
 for side, f in (("left", lambda s: s), ("right", mirror)):
     add(f"motor_bracket_{side}", f(br), "PETG", "#3d5f8f", "Holds one motor and one wheel axle")
@@ -103,8 +98,9 @@ for side, f in (("left", lambda s: s), ("right", mirror)):
     add(f"wheel_{side}", f(hub), "PETG", "#c5302a", f"Wheel with its {NG}-tooth gear")
     add(f"tyre_{side}", f(tyre), "TPU", "#141416", "60 mm tyre")
     add(f"motor_{side}", f(mot), "bought", "#aeb4b8", "25 mm gear motor with encoder")
-    add(f"axle_{side}", f(bolt), "bought", "#d4d8da", "M4 x 30 bolt")
+    add(f"axle_{side}", f(bolt), "bought", "#d4d8da", "M4 x 30 bolt and nut")
     add(f"bearings_{side}", f(brg), "bought", "#c9ced1", "2 x 624 bearing")
+add("wheel_spacers", gaps.union(mirror(gaps)), "PETG", "#efe04a", "Per wheel a ring and a tube, so the nut clamps the bearings and the wheel still turns")
 
 # ---- roller, scoop, tray, pusher -----------------------------------------------------
 NR = 18
@@ -113,7 +109,7 @@ sleeve = ycyl(RR, -RW / 2, RW / 2, RX, RZ).cut(ycyl(10.05, -90, 90, RX, RZ))
 brush = None
 for k in range(6):
     b = box(10.4, 12.9, -RW / 2, RW / 2, -1, 1).rotate((0, 0, 0), (0, 1, 0), k * 60 + 30); brush = b if brush is None else brush.union(b)
-brush = brush.union(ycyl(11, -RW / 2, RW / 2).cut(ycyl(10.05, -90, 90))).translate((RX, 0, RZ))
+brush = brush.union(ycyl(11, -RW / 2, RW / 2).cut(ycyl(9.7, -90, 90))).translate((RX, 0, RZ))
 CD = 21.0; mx, mz = RX - 7.8, RZ + math.sqrt(CD ** 2 - 7.8 ** 2)
 rg = gear(24, 3.6, 0)
 phi = math.degrees(math.atan2(mz - RZ, mx - RX)); f = phi / (360 / NR) % 1                         # a tooth of one must meet a gap of the other
@@ -131,6 +127,7 @@ pinr = ycyl(2, -87, 87, RX, RZ)
 tray = box(TX1, TX0, -TW, TW, TZ - 2, 43.4).cut(box(TX1 - 1, TX0 + 1, -TW + 2, TW - 2, TZ, 45)).cut(box(TX0 - 30, TX0 + 1, -TW - 1, TW + 1, 27, 45))
 ramp = cq.Workplane("XZ").polyline([(117, TZ - .5), (117, TZ), (R + .7, TZ + 3), (R + .7, TZ - .5)]).close().revolve(360, (0, 0), (0, 1)).intersect(box(-140, -80, -TW + 1, TW - 1, 0, 60))
 tray = tray.union(ramp)                                                                             # keeps crumbs in while driving; the blade climbs over it
+for s in (1, -1): tray = tray.cut(box(CATCH - 4, CATCH + .4, s * 56 - 2.2, s * 56 + 2.2, TZ - 3, TZ - 1.1))   # for the catch on the rails
 tray = tray.intersect(cyl(R + .7, 0, 60))                                                          # ends just outside the tub, so crumbs fall clear of it
 # The blade is pulled at its middle by a cord: drum, two pulleys in front, tie bar; the other end over two pulleys behind.
 BX = TX0 - 9                                                                                        # front face of the blade at rest; it travels to BX - STROKE
@@ -138,7 +135,7 @@ DR, CZ = 52.5, 45.8                                                             
 STROKE = math.pi * DR
 blade = box(BX, BX + 3, -TW + 2.6, TW - 2.6, TZ + .4, 37)
 for s in (1, -1):
-    blade = blade.union(box(BX, BX + 24, min(s * (TW - 4.6), s * (TW - 2.6)), max(s * (TW - 4.6), s * (TW - 2.6)), TZ + .4, 25.6))   # runners keep it square
+    blade = blade.union(box(BX, BX + 24, min(s * (TW - 4.6), s * (TW - 2.6)), max(s * (TW - 4.6), s * (TW - 2.6)), TZ + .4, 25.3))   # runners keep it square
     blade = blade.union(box(BX, BX + 25, min(s * 7, s * 10), max(s * 7, s * 10), 29, 36)).union(box(BX + 20, BX + 25, min(s * 7, s * 10), max(s * 7, s * 10), 29, 43.4))
 blade = blade.union(box(BX + 21, BX + 25, -10, 10, 37.4, 43.4)).cut(cq.Workplane("YZ").circle(1).extrude(40).translate((BX + 10, 0, 42)))
 blade = blade.cut(box(BX - 1, BX + 4, -6.6, 6.6, 31, 45)).cut(cq.Workplane("XZ").polyline([(BX - .1, TZ), (BX + 2.5, TZ), (BX - .1, TZ + 3)]).close().extrude(-200).translate((0, -100, 0)))   # room for the rear pulley; sloped edge to climb the ramp
@@ -147,7 +144,7 @@ drum = cyl(54, 44.2, 47.6, -42, 0).cut(cq.Workplane("XZ").polyline([(54.5, CZ - 
 for k in range(6): drum = drum.cut(cyl(9, 40, 60, -42 + 36 * math.cos((k + .5) * math.pi / 3), 36 * math.sin((k + .5) * math.pi / 3)))
 drum = drum.cut(ycyl(.8, -60, -40, -42, CZ)).cut(ycyl(.8, 40, 60, -42, CZ))                         # cord ends: through the rim, knot in the big hole
 drum = drum.cut(cyl(4.2, 40, 60, -42, 0)).cut(box(-42, -23, -3.1, 3.1, 45.5, 60))
-for x in (-33, -28): drum = drum.cut(cyl(.8, 40, 60, x, 0))                                         # the servo's arm lies in this slot, two small screws
+for x in (-33, -28): drum = drum.cut(cyl(.8, 40, 60, x, 0))                                         # the servo's arm lies in this slot, tied down with a loop of the cord: no room for screw heads
 PULL = [(60, 50, CZ), (62, 2.7, 43.4), (-100, 50, CZ), (-118, 2.7, 43.4)]                           # x, y, height of the cord
 pul = None
 for x, y, z in PULL:
@@ -186,28 +183,67 @@ POSTS = [(95, 51), (95, -51), (-107, 41), (-107, -41)]
 for x, y in POSTS: deck = deck.cut(cyl(1.7, 40, 60, x, y))
 for x in (30.5, -30.5):
     for y in (114, -114): deck = deck.cut(cyl(1.7, 40, 60, x, y))
-deck = deck.cut(box(73, 79, -10, 10, 40, 60)).cut(cyl(12, 40, 60, -101, -2))                       # hose and cables; air inlet of the vacuum's fan
+deck = deck.cut(box(73, 79, -10, 10, 40, 60)).cut(cyl(12, 40, 60, -101, -2))                       # cables; air inlet of the vacuum's fan
+deck = deck.cut(cyl(4.5, 40, 60, RX, -20))                                                         # the hose goes straight down onto the nozzle of the scoop
+for s in (1, -1): deck = deck.cut(cyl(3.5, 40, 60, 54, s * 5))                                      # screwdriver: the two screws that hold the cord
+SD, SZ = 118, 62                                                                                    # main switch: distance and height. It sits behind a window in the lid, so nothing hits it by accident
+panel = box(SD - 2, SD, -12.5, 12.5, 49.9, 71.5)
+for y in (-12.5, 10.5): panel = panel.union(xz([(SD - 14, 49.9), (SD - 1, 49.9), (SD - 1, 66)], y, y + 2))
+deck = deck.union(rot(panel.cut(box(SD - 5, SD + 1, -SWITCH[0] / 2, SWITCH[0] / 2, SZ - SWITCH[1] / 2, SZ + SWITCH[1] / 2)), SWITCH[2]))
 add("deck", deck, "PETG", "#3d6fa8", "Carries the electronics and batteries")
+add("main_switch", rot(box(SD, SD + 2, -10.5, 10.5, SZ - 7.5, SZ + 7.5).union(box(SD - 14, SD, -9.3, 9.3, SZ - 6.3, SZ + 6.3)).union(box(SD + 2, SD + 5.5, -7, 7, SZ - 5, SZ + 5)).union(box(SD - 22, SD - 14, -5, 5, SZ - 3, SZ + 3)), SWITCH[2]), "bought", "#c5302a", "Rocker switch KCD1: cuts the battery off. Reached through the window in the lid")
 add("raspberry_pi", box(58 - 32.5, 58 + 32.5, -46 - 15, -46 + 15, 55, 56.5).union(box(40, 54, -53, -39, 56.5, 58)).union(box(33, 84, -37.5, -32.5, 56.5, 62)), "bought", "#2f7d45", "Raspberry Pi Zero 2 W")
-add("main_board", box(21, 91, 13.4, 63.4, 55, 56.6).union(box(26, 81, 24.4, 52.4, 58, 63)).union(box(26, 81, 24.4, 26.4, 56.6, 58)).union(box(26, 81, 50.4, 52.4, 56.6, 58)), "bought", "#22262a", "50 x 70 mm board: ESP32, edge comparators, MOSFETs")
-add("motor_driver", box(20, 70, -13, 13, 51, 62), "bought", "#7b3fa0", "Room for the dual DRV8871 board and 5 V regulator")
+BX, BY, BZ = 16, 13.4, 55                                                                           # corner of the circuit board, hardware/electronics/board
+pcb = box(BX, BX + 75, BY, BY + 50, BZ, BZ + 1.6).edges("|Z").fillet(2)
+for x, y in ((8, 3), (8, 47), (72, 3), (72, 47)): pcb = pcb.cut(cyl(1.1, 50, 60, BX + x, BY + y))
+for x0, x1, y0, y1, z0, z1 in (
+        (26.2, 74.5, 10.1, 12.7, 1.6, 10.1), (26.2, 74.5, 33, 38.1, 1.6, 10.1), (20.5, 74.9, 9.5, 37.5, 12.6, 14.2), (20.5, 39, 14.6, 32.6, 14.2, 17.4),      # sockets, ESP32 board, its radio
+        (33, 43.8, .2, 8, 1.6, 10.6), (11, 21.8, .2, 8, 1.6, 10.6), (48.5, 59.3, .2, 8, 1.6, 10.6),                                                             # screw terminals: power, 12 V, 5 V
+        (.3, 5.3, 24.1, 38, 1.6, 9.6), (.3, 5.3, 9.9, 23.8, 1.6, 9.6),                                                                                         # motors
+        (11, 31.2, 45.5, 49.9, 1.6, 9.6), (9, 29, 39.4, 44, 1.6, 9.6), (62.8, 74.7, 39.2, 43.8, 1.6, 9.6),                                                      # small white plugs, with their cables on
+        (.7, 8.4, 38.8, 43.9, 1.6, 18), (30, 38, 40.7, 43.3, 1.6, 18), (41.8, 57.2, 41.9, 49.6, 1.6, 18)):                                                      # switches, servo, edge sensors
+    pcb = pcb.union(box(BX + x0, BX + x1, BY + y0, BY + y1, BZ + z0, BZ + z1))
+for x, y in ((9.9, 26.8), (63.9, 4.4)): pcb = pcb.union(cyl(4.1, BZ + 1.6, BZ + 13.2, BX + x, BY + y))
+add("main_board", pcb, "bought", "#1f6b45", "Circuit board, 75 x 50 mm: ESP32, motor drivers, edge comparators, battery monitor, all plugs")
+reg5 = box(17, 62.5, -26, 4.6, 53, 54.6).union(box(54.5, 62.5, -18.3, -3.1, 54.6, 66)).union(box(29, 43, -19, -5, 54.6, 65))
+for y in (-20, -1.4): reg5 = reg5.union(cyl(5, 54.6, 74.6, 23, y))
+add("regulator_5v", reg5, "bought", "#2f7d45", "5 V, 5 A regulator for the Raspberry Pi, ESP32, servo and pump. On 2 mm foam tape")
+add("regulator_12v", box(-62, -18.8, 10, 30.8, 51, 52.6).union(cyl(6.5, 52.6, 65, -36, 18)).union(cyl(4, 52.6, 63.2, -57, 20.4)).union(cyl(4, 52.6, 63.2, -23.5, 20.4)).union(box(-41, -31, 26, 30.6, 52.6, 63)), "bought", "#2b4f9e", "XL4005 regulator set to 12.0 V, for the motors. On 1 mm foam tape")
+add("gyro_board", box(-45, -24, -31, -15.4, 51, 52.6).union(box(-36, -32, -25, -21, 52.6, 53.6)).union(box(-45, -24, -31, -28.4, 52.6, 61)), "bought", "#2b4f9e", "MPU6050 board, flat, chip up. On 1 mm foam tape")
+add("protection_board", box(-84, -28, 43.5, 88.5, 69, 73), "bought", "#a03a3a", "4S protection and balancing board, on top of the left cells")
 cells = None
 for s in (1, -1):
     for y in (74.2, 55.0 - .1):
         c = cq.Workplane("YZ").circle(9.2).extrude(65).translate((-103 + (12 if y > 60 else 0), s * (y if y > 60 else 54.6), 59.4)); cells = c if cells is None else cells.union(c)
-add("batteries", cells, "bought", "#8fa3ad", "4 x 18650 cells; the protection board sits between them")
+add("fuse_holder", ycyl(5, 0, 45).rotate((0, 0, 0), (0, 0, 1), 90).translate((-30, -64.4, 71.5)), "bought", "#d4d8da", "5 A fuse in a cable holder, in the groove between the right cells, on foam tape")
+add("buzzer", cyl(6, 51, 61, 108, 30), "bought", "#22262a", "Calls someone. On foam tape in front of the circuit board")
+add("batteries", cells, "bought", "#8fa3ad", "4 x 18650 cells, wired in series")
 servo = box(-59.3, -36.4, -6.1, 6.1, 53, 75.5).union(box(-64.1, -31.6, -6.1, 6.1, 57, 59.5)).union(cyl(5.9, 48.8, 53, -42, 0)).union(cyl(2.4, 45.6, 48.8, -42, 0)).union(box(-42, -24, -2.8, 2.8, 45.6, 47.4)).union(cyl(3.9, 44.8, 48.8, -42, 0))
 for x in SX: servo = servo.cut(cyl(1.1, 55, 62, x, 0))
 add("servo", servo, "bought", "#30363b", "MG90S servo with its arm, shaft down")
-tank = box(-118, -66, -34, 34, 50.2, 82).edges("|Z").fillet(6).intersect(cyl(119.5, 0, 100)).cut(box(-116, -68, -32, 32, 52.2, 90).edges("|Z").fillet(4.2).intersect(cyl(117.3, 0, 100)))
-cap = box(-118, -66, -34, 34, 82.1, 84.1).edges("|Z").fillet(6).intersect(cyl(119.5, 0, 100)).union(box(-115.7, -68.3, -31.7, 31.7, 78.1, 82.2).edges("|Z").fillet(4).intersect(cyl(117, 0, 100)).cut(box(-113.7, -70.3, -29.7, 29.7, 70, 82.1).intersect(cyl(115, 0, 100)))).cut(cyl(8, 70, 90, -80, 18)).cut(cyl(3.3, 70, 90, -80, -20)).cut(cyl(1.8, 70, 90, -80, -8))
-add("water_tank", tank, "PETG", "#9fd0e6", "Wiper: about 80 ml")
-add("tank_cap", cap, "PETG", "#9fd0e6", "Wiper: filler hole, hose and cable of the pump")
+def pan(d, z0, z1, f): return box(-118 + d, -66 - d, -34 + d, 34 - d, z0, z1).union(box(-100 + d, -66 - d, -42.5 + d, 42.5 - d, z0, z1)).edges("|Z").fillet(f).intersect(cyl(119.5 - d, 0, 100))   # around the posts, up to the cells
+tank = pan(0, 50.2, 82, 4).cut(pan(2, 52.2, 90, 2.5))
+FILL = (-80, 18)                                                                                    # filler hole, through the lid and the cap
+cap = pan(0, 82.1, 84.1, 4).union(pan(2.3, 78.1, 82.2, 2.2).cut(pan(4.3, 70, 82.1, 1))).cut(cyl(8, 70, 90, *FILL)).cut(cyl(1.8, 70, 90, -80, -8))
+HY, HZ0 = -20, 81                                                                                    # hose: straight over everything, then down
+slot = box(-86, -60, HY - 4.5, HY + 4.5, HZ0 - 4.5, 90).union(ycyl(4.5, -86, -60).rotate((0, 0, 0), (0, 0, 1), -90).translate((0, HY, HZ0)))
+tank, cap = tank.cut(slot), cap.cut(slot)
+way = cq.Workplane("XZ").moveTo(-84, HZ0).lineTo(RX - 30, HZ0).threePointArc((RX - 30 + 30 * math.sin(math.pi / 4), HZ0 - 30 + 30 * math.cos(math.pi / 4)), (RX, HZ0 - 30)).lineTo(RX, 35)
+hose = cq.Workplane("YZ").workplane(offset=-84).center(0, HZ0).circle(4).circle(3.12).sweep(way).translate((0, HY, 0))
+add("water_hose", hose, "bought", "#e8e6df", "Wiper: silicone hose 6 mm inside, 8 mm outside, from the pump to the nozzle on the scoop")
+add("water_tank", tank, "PETG", "#9fd0e6", "Wiper: about 50 ml of water around the pump")
+add("tank_cap", cap, "PETG", "#9fd0e6", "Wiper: filler hole and cable of the pump; keeps the water from splashing out")
 add("pump", box(-112, -88, -28, 17, 52.4, 76.4), "bought", "#dfe5e8", "Wiper: small submersible pump, 3 to 6 V, lying in the tank")
+add("liquid_feelers", strips, "bought", "#d9dee2", "Vacuum: ten spring steel strips 0.1 x 3 mm that feel a puddle before the roller does")
+add("touch_board", box(121.2, 122.8, -15.3, 15.3, 14.8, 35.2).union(box(119.8, 121.2, -3, 3, 22, 28)), "bought", "#7b2f3a", "Vacuum: MPR121 touch sensor board, taped to the front wall")
 add("fan", box(-118, -67, -25.5, 25.5, 50.2, 65.2), "bought", "#22262a", "Vacuum: 50 x 15 mm blower in place of the tank")
 lid = cyl(R, 50.2, 88).edges(">Z").fillet(14).cut(cyl(R - 2, 49, 86).edges(">Z").fillet(12.2)).cut(box(79.5, 88.5, -9, 9, 70, 95))
 lid = lid.union(tube(R - 2 + .05, R - 4.2, 50.4, 53).cut(box(-200, 200, -20, 20, 40, 60)).cut(box(-40, 40, -200, 200, 40, 60)))
 for k in range(-3, 4): lid = lid.cut(rot(box(120, 132, -2, 2, 58, 72), 180 + 8 * k))                 # air vents
+lid = lid.union(cyl(10, 84.4, 87, *FILL)).cut(cyl(8.2, 80, 95, *FILL))                             # filler hole; the collar inside leads the water into the tank
+lid = lid.cut(rot(box(120, 132, -13, 13, SZ - 9, SZ + 9).edges("|X").fillet(4), SWITCH[2]))         # window for the main switch
+plug = cyl(11, 88, 89.6, *FILL).union(cyl(8.3, 84.4, 88.1, *FILL)).union(cyl(7.8, 82.4, 84.5, *FILL)).cut(cyl(6.2, 80, 88, *FILL))
+add("filler_plug", plug, "TPU", "#c5302a", "Closes the filler hole in the lid and in the tank")
 post = None
 for x, y in POSTS:
     lid = lid.union(cyl(4, 85.3, 86.6, x, y)).cut(cyl(1.7, 60, 95, x, y)); b = cq.Workplane().polygon(6, 6.2).extrude(35).translate((x, y, 50.2)); post = b if post is None else post.union(b)
@@ -218,8 +254,8 @@ for a in BUMP: bump = bump.union(rot(box(123.4 if abs(a) == 37 else 122.4, 130.5
 bump = bump.intersect(cyl(132, 0, 90))
 add("bumper", bump, "TPU", "#101214", "Soft ring; five hooks hold it, the front two press the switches")
 sw = rot(switch(120.4, 38.1), 37).union(rot(switch(120.4, 38.1), -37))
-add("bumper_switches", sw, "bought", "#22262a", "2 x micro switch KW10")
-add("latch_switch", rot(switch(125.3, 10.1), LATCH).union(rot(box(126.8, 129.2, 2, 6, 12, 15), LATCH)), "bought", "#22262a", "Micro switch KW10: the robot is on its container")
+add("bumper_switches", sw, "bought", "#22262a", "2 x micro switch, 20 x 10 x 6.4 mm")
+add("latch_switch", rot(switch(125.3, 10.1), LATCH).union(rot(box(126.8, 129.2, 2, 6, 12, 15), LATCH)), "bought", "#22262a", "Micro switch, 20 x 10 x 6.4 mm: the robot is on its container")
 TILT, LX, LZ = 40, 100, 170                                                                         # lens position the network was trained for
 plate = cq.Workplane().box(3, 27, 26).translate((-7.6, 0, 0))
 for y in (-10.5, 10.5):
@@ -238,7 +274,7 @@ sens = None
 for x, y in CLIFF:
     a = math.degrees(math.atan2(y, x)) if x > 90 else (0 if y == 0 else 90)
     b = cq.Workplane().box(5.8, 10.2, 7).rotate((0, 0, 0), (0, 0, 1), a).translate((x, y, 10.6)); sens = b if sens is None else sens.union(b)
-add("cliff_sensors", sens, "bought", "#1a1a1c", "8 x TCRT5000")
+add("cliff_sensors", sens, "bought", "#1a1a1c", "6 x TCRT5000")
 cup = cyl(8, 4.6, 14, -95, 0).union(box(-99, -91, -15.5, 15.5, 10.1, 14)).cut(cq.Workplane().sphere(6.15).translate((-95, 0, 6.05))).cut(cyl(5.8, 0, 5.2, -95, 0))
 for y in (11.5, -11.5): cup = cup.cut(cyl(1.25, 0, 20, -95, y))
 add("caster_cup", cup, "PETG", "#3d5f8f", "Holds the ball; it snaps in from below")
@@ -256,8 +292,10 @@ for s in (1, -1):                                                               
     pod = pod.union(w.cut(wall)).union(box(X1 + 14, X0 - 3, min(s * (W2 - 2.4), s * W2), max(s * (W2 - 2.4), s * W2), 0, 5))
 DOCK = -139
 pod = pod.cut(rot(box(129, 142.2, -10.3, 10.3, 11, 17.8), DOCK)).cut(rot(box(140, 160, -3, 3, 12, 16), DOCK))   # pocket for the switch that turns the charger on, and its cable
-pod = pod.cut(box(X0 - 6, X0 + 1, -5, 5, -62, -22))                                                   # slot for the clamp screw
-for s in (1, -1): pod = pod.cut(cyl(3.2, .8, 5, -108, s * 40))
+pod = clamp.mount(pod)                                                                              # wall, trigger pocket and brackets of the self-closing clamp
+for s in (1, -1):                                                                                    # charging pads; their wires leave below: through the floor, along a groove, down the wall
+    pod = pod.cut(cyl(3.2, .8, 5, -108, s * 40)).cut(cyl(1.1, -1, 2, -108, s * 40)).cut(box(-120.7, -108, s * 40 - 1, s * 40 + 1, -.1, 1.6)).cut(box(-120.7, -118.9, s * 40 - 1, s * 40 + 1, ZB - 1, 1.6))
+pod = pod.cut(xz([(EDGE + 15.5, 2.1), (EDGE + 17.1, 2.1), (EDGE + 17.1, .5)], -60, 60))             # sloped edge: the spring contacts slide up it
 HX, HZL = EDGE - 9.4, 1.6                                                                           # hinge of the lid: next to the table
 chute = cq.Workplane("XZ").polyline([(-108, .5), (-108, 13.6), (-124.6, 3.4), (-124.6, .5)]).close().extrude(-(W2 - 2)).cut(box(-140, -100, -1, 30, -1, 20)).cut(cyl(129.6, -5, 40))
 pod = pod.union(chute).union(chute.mirror("XZ"))                                                    # crumbs from the corners of the tray slide in over these
@@ -269,26 +307,24 @@ def arm(a, l, y0, y1, t=1.2): return box(-t, t, y0, y1, 0, l - t).union(ycyl(t, 
 flap = box(X1 + 3.2, HX, -W2 + 3.2, W2 - 3.2, .9, 2.8).union(ycyl(2.6, -W2 + 3.2, W2 - 3.2, HX, HZL)).union(arm(45, 11, -6, 6))
 for s in (1, -1): flap = flap.union(arm(52, 6.5, min(s * 20, s * 24), max(s * 20, s * 24)).cut(ycyl(.7, -30, 30, HX + 4.7 * math.sin(math.radians(52)), HZL + 4.7 * math.cos(math.radians(52)))))
 flap = flap.cut(ycyl(1.65, -100, 100, HX, HZL)); LID_OPEN = -70                                     # degrees; the robot's tail pushes the middle arm
-jaw = box(X0 + .3, X0 + 34, -30, 30, -34, -30).union(box(X0 + .3, X0 + 4.3, -30, 30, -56, -30)).edges("|Y").fillet(1.4).cut(cq.Workplane("YZ").circle(2.6).extrude(20).translate((X0 - 5, 0, -46)))
-jaw = jaw.union(box(X0 + 8, X0 + 34, -28, 28, -30, -28))
-bar = cq.Workplane("YZ").circle(2.5).extrude(28).translate((X0 - 22, 0, -46)).union(cq.Workplane("YZ").polygon(6, 9).extrude(3.4).translate((X0 + 4.4, 0, -46)))
-knob = cq.Workplane("YZ").circle(11).extrude(9).translate((X0 - 15.2, 0, -46)).cut(cq.Workplane("YZ").circle(2.6).extrude(40).translate((X0 - 30, 0, -46)))
-for k in range(8): a = k * math.pi / 4; knob = knob.cut(cq.Workplane("YZ").circle(2.4).extrude(40).translate((X0 - 30, 12 * math.cos(a), -46 + 12 * math.sin(a))))
 pads = None
 for s in (1, -1): b = cyl(3.1, .9, 2, -108, s * 40); pads = b if pads is None else pads.union(b)
 add("container", pod, "PETG", "#e8ebed", "Hangs on the table edge and takes the crumbs")
 def swing(a): return flap.rotate((HX, 0, HZL), (HX, 1, HZL), a)
 add("container_lid", swing(LID_OPEN), "PETG", "#5d6b73", "The robot's tail pushes it open; two small rubber bands shut it")
-add("clamp_jaw", jaw, "PETG", "#c5302a", "Grips tables from 15 to 28 mm thick")
-add("clamp_screw", bar, "bought", "#d4d8da", "M5 x 30 hexagon bolt")
-add("clamp_knob", knob, "PETG", "#efe04a", "Clamp knob with an M5 nut")
-add("dock_switch", rot(box(131.8, 141.8, -10, 10, 11.2, 17.6).union(box(130.2, 131.8, 2, 6, 12.9, 15.9)), DOCK), "bought", "#22262a", "Micro switch KW10 in the container: power only while the robot is there")
+add("clamp_cam", clamp.cam(), "PETG", "#c5302a", "Snaps up against the underside of the table; tables from 14 to 28 mm")
+add("clamp_grip", clamp.grip(), "TPU", "#141416", "Two rubber strips glued onto the cam")
+add("clamp_trigger", clamp.trigger(5), "PETG", "#efe04a", "The table edge pushes it and lets the cam go")
+add("clamp_springs", clamp.springs(), "bought", "#aeb4b8", "2 x tension spring 5 x 15 mm, 0.5 mm wire")
+add("clamp_screws", clamp.pins()[0].union(clamp.pins()[1]), "bought", "#d4d8da", "2 x M2 x 16 in the cam and 2 x M3 x 12 in the brackets; the springs hang on them")
+add("clamp_axle", ycyl(2, -25.5, 25.5, clamp.PX, clamp.PZ), "bought", "#d4d8da", "4 mm steel rod, 51 mm")
+add("dock_switch", rot(box(131.8, 141.8, -10, 10, 11.2, 17.6).union(box(130.2, 131.8, 2, 6, 12.9, 15.9)), DOCK), "bought", "#22262a", "Micro switch, 20 x 10 x 6.4 mm, in the container: power only while the robot is there")
 add("charging_pads", pads, "bought", "#d9b34a", "2 x contact pad, dead until the robot is there")
 
 # ---- checks and files ----------------------------------------------------------------
-VACUUM, WIPER = {"brush_sleeve", "fan"}, {"roller_sleeve", "water_tank", "tank_cap", "pump"}
-OK = {("clamp_knob", "clamp_screw"), ("wheel_left", "tyre_left"), ("wheel_right", "tyre_right")}
-BED = {"lid": ("x", 180), "tank_cap": ("x", 180), "roller_core": ("x", -90), "brush_sleeve": ("x", -90), "roller_motor_gear": ("x", 90), "pusher": ("y", -90), "camera_mast": ("y", -90), "clamp_jaw": ("x", 90), "clamp_knob": ("y", -90), "container_lid": ("y", -LID_OPEN)}
+VACUUM, WIPER = {"brush_sleeve", "fan", "liquid_feelers", "touch_board"}, {"roller_sleeve", "water_tank", "tank_cap", "pump", "water_hose"}
+OK = {("wheel_left", "tyre_left"), ("wheel_right", "tyre_right"), ("tub", "liquid_feelers"), ("clamp_springs", "clamp_screws"), ("roller_core", "brush_sleeve"), ("lid", "filler_plug")}   # rubber is stretched or pressed on; the feelers pass the skin you cut open; the springs hook onto their screws
+BED = {"lid": ("x", 180), "filler_plug": ("x", 180), "wheel_spacers": ("x", 90), "tank_cap": ("x", 180), "roller_core": ("x", -90), "brush_sleeve": ("x", -90), "roller_motor_gear": ("x", 90), "pusher": ("y", -90), "camera_mast": ("y", -90), "clamp_cam": ("x", 90), "clamp_grip": ("x", 90), "clamp_trigger": ("x", 90), "container_lid": ("y", -LID_OPEN)}
 for _s, _a in (("left", -90), ("right", 90)): BED.update({f"motor_bracket_{_s}": ("x", _a), f"wheel_{_s}": ("x", _a), f"tyre_{_s}": ("x", _a), f"motor_gear_{_s}": ("x", _a)})
 RHO = {"PETG": 1.27, "TPU": 1.21, "clear": 1.27}
 
@@ -306,7 +342,7 @@ if __name__ == "__main__":
         rows.append(dict(name=n, material=mat, colour=col, what=what, pieces=len(k), valid=all(x.isValid() for x in k), size_mm=[round(b.xlen, 1), round(b.ylen, 1), round(b.zlen, 1)], volume_cm3=round(v / 1000, 1), grams_solid=round(v / 1000 * RHO[mat], 1) if mat in RHO else None))
     print("overlaps (mm3):", *sorted(bad, reverse=True), sep="\n  ") if bad else print("no overlaps")
     for r in rows:
-        if not r["valid"] or (r["material"] != "bought" and r["pieces"] != (4 if r["name"] == "cord_pulleys" else 1)): print("CHECK", r["name"], r["pieces"], "pieces, valid", r["valid"])
+        if not r["valid"] or (r["material"] != "bought" and r["pieces"] != {"cord_pulleys": 4, "wheel_spacers": 4, "clamp_grip": 2}.get(r["name"], 1)): print("CHECK", r["name"], r["pieces"], "pieces, valid", r["valid"])
     if "--check" in sys.argv: sys.exit(bool(bad))
     for d in ("step", "stl"): (D / d).mkdir(exist_ok=True)
     whole = cq.Assembly(name="ATSS")
@@ -327,4 +363,4 @@ if __name__ == "__main__":
     fonts = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};src:url(data:font/woff2;base64,{b64(root / "sim/fonts" / x)}) format("woff2")}}' for f, w, x in (("Inter", "400 500", "inter-latin-400-normal.woff2"), ("Inter", "600 700", "inter-latin-600-normal.woff2"), ("Inter Tight", "600 700", "inter-tight-latin-700-normal.woff2")))
     page = (D / "viewer_template.html").read_text(encoding="utf-8").replace("/*FONTS*/", fonts).replace("/*ICON*/", b64(root / "docs/img/icon.svg")).replace("/*THREE*/", (root / "models/three.min.js").read_text(encoding="utf-8").replace("</script", "<\\/script")).replace("/*DATA*/null", json.dumps(view))
     (D / "viewer.html").write_text(page, encoding="utf-8", newline="\n")
-    json.dump(rows, open(D / "parts.json", "w"), indent=1); print(len(rows), "parts;", round(sum(r["grams_solid"] or 0 for r in rows)), "g if printed solid")
+    (D / "parts.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n"); print(len(rows), "parts;", round(sum(r["grams_solid"] or 0 for r in rows)), "g if printed solid")

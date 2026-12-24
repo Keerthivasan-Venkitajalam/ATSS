@@ -1,6 +1,5 @@
 // Camera -> controller serial link, 115200 baud.
-//   "$C*43\n"                 the shutter just fired: remember where the robot is
-//   "$C,<4 digits>*<xor>\n"   it fired that many milliseconds ago
+//   "$C,<4 digits>*<xor>\n"   the shutter fired that many milliseconds ago: remember where the robot was
 //   "$M,<144 digits>*<xor>\n"  the class map of that picture, row 0 farthest
 #pragma once
 #include <stdint.h>
@@ -12,7 +11,6 @@ constexpr int kMapCells = ViewGeometry::kGrid * ViewGeometry::kGrid;
 constexpr int kLineMax = kMapCells + 8;  // longest line, with its terminator
 
 inline uint8_t xorSum(const char* s, size_t n) { uint8_t x = 0; while (n--) x ^= (uint8_t)*s++; return x; }
-inline int encodeShot(char* out, size_t cap) { return snprintf(out, cap, "$C*%02X\n", (unsigned)'C'); }
 inline int encodeShot(char* out, size_t cap, int ageMs) {
   char t[8];
   snprintf(t, sizeof t, "C,%04d", ageMs < 0 ? 0 : ageMs > 9999 ? 9999 : ageMs);
@@ -41,7 +39,6 @@ class LinkReader {
     if (n_ < 5 || b_[0] != '$' || b_[n_ - 3] != '*') return None;
     const int h = hex(b_[n_ - 2]), l = hex(b_[n_ - 1]);
     if (h < 0 || l < 0 || xorSum(b_ + 1, n_ - 4) != h * 16 + l) return None;
-    if (n_ == 5 && b_[1] == 'C') { ageMs = 0; return Shot; }
     if (n_ == 10 && b_[1] == 'C' && b_[2] == ',') {
       int v = 0;
       for (int i = 3; i < 7; ++i) { if (b_[i] < '0' || b_[i] > '9') return None; v = v * 10 + b_[i] - '0'; }

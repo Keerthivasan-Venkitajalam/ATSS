@@ -1,0 +1,45 @@
+name: Bug
+description: Something in the code, the CAD, the circuit board or a guide is wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For security problems use private vulnerability reporting instead (see SECURITY.md). If something falls, gets hot or gives a shock, switch it off first and say so in the first line.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to see it
+      description: The command, file, part or page. For the simulator also the seed.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen
+      options:
+        - On a PC (simulator, tests, scripts, CAD)
+        - On an ESP32 or a Raspberry Pi
+        - On the circuit board or the wiring
+        - On a printed part or a robot
+        - In a guide
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or serial log
+      description: Take out your WiFi password. The robot prints it when it starts.
+      render: text

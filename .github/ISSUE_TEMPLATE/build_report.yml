@@ -1,0 +1,43 @@
+name: I built or printed something
+description: What fits, what does not, what you measured. One printed part is enough.
+title: "Build: "
+labels: [build report]
+body:
+  - type: markdown
+    attributes:
+      value: This design has only been checked by computer, so your report is the first real test of the part. Things that did not work help the most.
+  - type: input
+    id: part
+    attributes:
+      label: What did you build or print?
+      description: Names as in hardware/robot/stl or on the circuit board.
+      placeholder: caster_cup and wheel_left
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: What fits, and what does not?
+      description: Say what you changed to make it fit. Photographs help.
+    validations:
+      required: true
+  - type: textarea
+    id: measured
+    attributes:
+      label: Measured values
+      description: What the drawing or the test plan says, and what you measured. Leave out what you did not measure.
+      value: |
+        | What | Should be | Measured |
+        |---|---|---|
+        | | | |
+  - type: textarea
+    id: how
+    attributes:
+      label: Printer, material and settings, or shop and part
+      placeholder: 0.4 mm nozzle, PETG, 0.2 mm layers, horizontal hole expansion 0.1 mm
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true

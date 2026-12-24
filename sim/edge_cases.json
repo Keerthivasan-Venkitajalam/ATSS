@@ -5,18 +5,18 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.58,
-  "dirt_removed_alone": 0.826,
+  "contacts": 0.05,
+  "dirt_removed_alone": 0.728,
   "dirt_removed_after_items_lifted": 0.902,
-  "false_items": 1.53,
-  "back_on_container": 0.85,
+  "spill_driven_through": 0.0,
+  "false_items": 1.3,
+  "back_on_container": 0.95,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 6,
+   "shut in by things it sees": 1,
    "not finished in time": 2
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 10.8
  },
  {
   "case": "dim room",
@@ -26,17 +26,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.58,
-  "dirt_removed_alone": 0.773,
-  "dirt_removed_after_items_lifted": 0.874,
-  "false_items": 1.18,
-  "back_on_container": 0.933,
+  "contacts": 0.23,
+  "dirt_removed_alone": 0.678,
+  "dirt_removed_after_items_lifted": 0.867,
+  "spill_driven_through": 0.0,
+  "false_items": 0.72,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 3
-  },
-  "worst_wheel_margin_mm": 8.1
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 11.0
  },
  {
   "case": "out of focus",
@@ -46,17 +44,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.55,
-  "dirt_removed_alone": 0.767,
-  "dirt_removed_after_items_lifted": 0.867,
-  "false_items": 1.43,
-  "back_on_container": 0.9,
+  "contacts": 0.1,
+  "dirt_removed_alone": 0.648,
+  "dirt_removed_after_items_lifted": 0.845,
+  "spill_driven_through": 0.0,
+  "false_items": 1.07,
+  "back_on_container": 0.95,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 5
+   "shut in by things it sees": 3
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 9.0
  },
  {
   "case": "shaking",
@@ -66,17 +64,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.68,
-  "dirt_removed_alone": 0.808,
-  "dirt_removed_after_items_lifted": 0.879,
-  "false_items": 1.33,
+  "contacts": 0.12,
+  "dirt_removed_alone": 0.649,
+  "dirt_removed_after_items_lifted": 0.858,
+  "spill_driven_through": 0.0,
+  "false_items": 1.4,
   "back_on_container": 0.933,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 3
+   "shut in by things it sees": 4
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 11.5
  },
  {
   "case": "grease on the lens",
@@ -86,17 +84,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.38,
-  "dirt_removed_alone": 0.831,
-  "dirt_removed_after_items_lifted": 0.932,
-  "false_items": 1.23,
-  "back_on_container": 0.917,
+  "contacts": 0.07,
+  "dirt_removed_alone": 0.728,
+  "dirt_removed_after_items_lifted": 0.898,
+  "spill_driven_through": 0.0,
+  "false_items": 1.32,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 4
-  },
-  "worst_wheel_margin_mm": 8.1
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 11.2
  },
  {
   "case": "flickering lamps",
@@ -106,17 +102,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.63,
-  "dirt_removed_alone": 0.751,
-  "dirt_removed_after_items_lifted": 0.863,
-  "false_items": 2.52,
-  "back_on_container": 0.85,
+  "contacts": 0.28,
+  "dirt_removed_alone": 0.656,
+  "dirt_removed_after_items_lifted": 0.857,
+  "spill_driven_through": 0.0,
+  "false_items": 2.05,
+  "back_on_container": 0.933,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 3,
-   "shut in by things it sees": 6
+   "shut in by things it sees": 4
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 11.6
  },
  {
   "case": "lamp mirrored in the table",
@@ -126,18 +122,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.68,
-  "dirt_removed_alone": 0.789,
-  "dirt_removed_after_items_lifted": 0.888,
-  "false_items": 3.07,
-  "back_on_container": 0.8,
+  "contacts": 0.02,
+  "dirt_removed_alone": 0.727,
+  "dirt_removed_after_items_lifted": 0.894,
+  "spill_driven_through": 0.0,
+  "false_items": 2.37,
+  "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 9,
-   "not finished in time": 2
+   "shut in by things it sees": 1
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 11.4
  },
  {
   "case": "someone leans over",
@@ -147,16 +142,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.03,
-  "dirt_removed_alone": 0.201,
-  "dirt_removed_after_items_lifted": 0.344,
-  "false_items": 8.9,
-  "back_on_container": 0.217,
+  "contacts": 0.07,
+  "dirt_removed_alone": 0.351,
+  "dirt_removed_after_items_lifted": 0.533,
+  "spill_driven_through": 0.0,
+  "false_items": 8.68,
+  "back_on_container": 0.317,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 47
+   "shut in by things it sees": 41
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 2.5
  },
  {
   "case": "warm evening light",
@@ -166,16 +162,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.65,
-  "dirt_removed_alone": 0.864,
-  "dirt_removed_after_items_lifted": 0.942,
-  "false_items": 1.37,
-  "back_on_container": 0.967,
+  "contacts": 0.13,
+  "dirt_removed_alone": 0.803,
+  "dirt_removed_after_items_lifted": 0.97,
+  "spill_driven_through": 0.0,
+  "false_items": 1.03,
+  "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "not finished in time": 2
+   "shut in by things it sees": 1
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 9.1
  },
  {
   "case": "dim, greasy, flickering and shaking",
@@ -185,17 +182,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 1.08,
-  "dirt_removed_alone": 0.783,
-  "dirt_removed_after_items_lifted": 0.856,
-  "false_items": 0.8,
-  "back_on_container": 0.95,
+  "contacts": 1.12,
+  "dirt_removed_alone": 0.753,
+  "dirt_removed_after_items_lifted": 0.916,
+  "spill_driven_through": 0.0,
+  "false_items": 0.88,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 2,
-   "shut in by things it sees": 1
-  },
-  "worst_wheel_margin_mm": 8.1
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 10.7
  },
  {
   "case": "slow camera, 0.8 s",
@@ -205,18 +200,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.58,
-  "dirt_removed_alone": 0.822,
+  "contacts": 0.08,
+  "dirt_removed_alone": 0.729,
   "dirt_removed_after_items_lifted": 0.909,
-  "false_items": 0.88,
-  "back_on_container": 0.883,
+  "spill_driven_through": 0.0,
+  "false_items": 0.65,
+  "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1,
-   "shut in by things it sees": 5,
    "not finished in time": 1
   },
-  "worst_wheel_margin_mm": 3.7
+  "worst_wheel_margin_mm": 11.1
  },
  {
   "case": "very slow camera, 2 s",
@@ -226,16 +220,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 1.65,
-  "dirt_removed_alone": 0.808,
-  "dirt_removed_after_items_lifted": 0.87,
-  "false_items": 0.32,
-  "back_on_container": 0.967,
+  "contacts": 2.48,
+  "dirt_removed_alone": 0.743,
+  "dirt_removed_after_items_lifted": 0.891,
+  "spill_driven_through": 0.0,
+  "false_items": 0.45,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 2
-  },
-  "worst_wheel_margin_mm": 8.1
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 11.4
  },
  {
   "case": "camera dies after 40 s",
@@ -245,16 +238,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.45,
-  "dirt_removed_alone": 0.733,
-  "dirt_removed_after_items_lifted": 0.895,
-  "false_items": 0.65,
+  "contacts": 0.32,
+  "dirt_removed_alone": 0.654,
+  "dirt_removed_after_items_lifted": 0.898,
+  "spill_driven_through": 0.0,
+  "false_items": 0.62,
   "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1
+   "lost the edges": 1
   },
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 11.1
  },
  {
   "case": "camera never works",
@@ -264,14 +258,72 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 1.52,
-  "dirt_removed_alone": 0.801,
-  "dirt_removed_after_items_lifted": 0.873,
-  "false_items": 0.32,
+  "contacts": 2.43,
+  "dirt_removed_alone": 0.753,
+  "dirt_removed_after_items_lifted": 0.896,
+  "spill_driven_through": 0.0,
+  "false_items": 0.42,
   "back_on_container": 1.0,
   "charged": 0.0,
   "calls_for_help": {},
-  "worst_wheel_margin_mm": 8.1
+  "worst_wheel_margin_mm": 11.5
+ },
+ {
+  "case": "vacuum, nothing wrong",
+  "setting": {},
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.1,
+  "dirt_removed_alone": 0.647,
+  "dirt_removed_after_items_lifted": 0.923,
+  "spill_driven_through": 0.072,
+  "false_items": 0.98,
+  "back_on_container": 0.933,
+  "charged": 0.0,
+  "calls_for_help": {
+   "shut in by things it sees": 4
+  },
+  "worst_wheel_margin_mm": 11.6
+ },
+ {
+  "case": "vacuum, camera never works",
+  "setting": {
+   "EYE_DIES": 0
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 1.77,
+  "dirt_removed_alone": 0.758,
+  "dirt_removed_after_items_lifted": 0.939,
+  "spill_driven_through": 0.108,
+  "false_items": 0.28,
+  "back_on_container": 0.917,
+  "charged": 0.0,
+  "calls_for_help": {
+   "shut in by things it sees": 5
+  },
+  "worst_wheel_margin_mm": 11.5
+ },
+ {
+  "case": "vacuum, camera never works, no feelers either",
+  "setting": {
+   "EYE_DIES": 0,
+   "FEELERS": 0
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 2.43,
+  "dirt_removed_alone": 0.874,
+  "dirt_removed_after_items_lifted": 0.996,
+  "spill_driven_through": 0.701,
+  "false_items": 0.42,
+  "back_on_container": 1.0,
+  "charged": 0.0,
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 11.5
  },
  {
   "case": "perfect camera, nothing else wrong",
@@ -279,16 +331,15 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.3,
-  "dirt_removed_alone": 0.799,
-  "dirt_removed_after_items_lifted": 0.959,
-  "false_items": 0.09,
-  "back_on_container": 0.995,
+  "contacts": 0.02,
+  "dirt_removed_alone": 0.788,
+  "dirt_removed_after_items_lifted": 0.964,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 1
-  },
-  "worst_wheel_margin_mm": 8.0
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 10.7
  },
  {
   "case": "put down carelessly, 3 times worse",
@@ -298,16 +349,17 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.33,
-  "dirt_removed_alone": 0.801,
+  "contacts": 0.03,
+  "dirt_removed_alone": 0.78,
   "dirt_removed_after_items_lifted": 0.964,
-  "false_items": 0.12,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
   "back_on_container": 0.995,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1
+   "not finished in time": 1
   },
-  "worst_wheel_margin_mm": 5.0
+  "worst_wheel_margin_mm": 9.1
  },
  {
   "case": "wheels slip 3 times more",
@@ -317,17 +369,20 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.67,
-  "dirt_removed_alone": 0.791,
-  "dirt_removed_after_items_lifted": 0.952,
-  "false_items": 0.24,
-  "back_on_container": 0.985,
+  "contacts": 0.08,
+  "dirt_removed_alone": 0.763,
+  "dirt_removed_after_items_lifted": 0.946,
+  "spill_driven_through": 0.0,
+  "false_items": 0.06,
+  "back_on_container": 0.905,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 2,
-   "not finished in time": 1
+   "lost the edges": 8,
+   "could not find the container": 4,
+   "edge sensor does not react": 5,
+   "not finished in time": 2
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 6.0
  },
  {
   "case": "gyro drifts 3 times more",
@@ -337,16 +392,18 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.28,
-  "dirt_removed_alone": 0.789,
-  "dirt_removed_after_items_lifted": 0.945,
-  "false_items": 0.12,
-  "back_on_container": 0.95,
+  "contacts": 0.03,
+  "dirt_removed_alone": 0.778,
+  "dirt_removed_after_items_lifted": 0.962,
+  "spill_driven_through": 0.0,
+  "false_items": 0.02,
+  "back_on_container": 0.98,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 10
+   "edge sensor does not react": 2,
+   "not finished in time": 2
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 8.9
  },
  {
   "case": "sun blinds the edge sensors in one place",
@@ -356,16 +413,17 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.15,
-  "dirt_removed_alone": 0.478,
-  "dirt_removed_after_items_lifted": 0.499,
-  "false_items": 0.06,
-  "back_on_container": 0.025,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.465,
+  "dirt_removed_after_items_lifted": 0.49,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.045,
   "charged": 0.0,
   "calls_for_help": {
-   "lost the edges": 195
+   "lost the edges": 191
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 10.7
  },
  {
   "case": "a guest puts a cup down",
@@ -375,17 +433,18 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.61,
-  "dirt_removed_alone": 0.781,
-  "dirt_removed_after_items_lifted": 0.955,
-  "false_items": 0.14,
-  "back_on_container": 0.975,
+  "contacts": 0.07,
+  "dirt_removed_alone": 0.765,
+  "dirt_removed_after_items_lifted": 0.967,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.98,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 4,
-   "shut in by things it sees": 1
+   "could not find the container": 2,
+   "not finished in time": 2
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 8.1
  },
  {
   "case": "battery at 21%",
@@ -395,16 +454,17 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.3,
-  "dirt_removed_alone": 0.792,
-  "dirt_removed_after_items_lifted": 0.957,
-  "false_items": 0.12,
-  "back_on_container": 0.99,
-  "charged": 0.99,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.788,
+  "dirt_removed_after_items_lifted": 0.963,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.995,
+  "charged": 1.0,
   "calls_for_help": {
-   "could not find the container": 2
+   "could not find the container": 1
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 9.8
  },
  {
   "case": "battery at 21%, no power in the container",
@@ -415,17 +475,142 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.16,
-  "dirt_removed_alone": 0.646,
-  "dirt_removed_after_items_lifted": 0.647,
-  "false_items": 0.09,
-  "back_on_container": 0.02,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.621,
+  "dirt_removed_after_items_lifted": 0.621,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.01,
   "charged": 0.99,
   "calls_for_help": {
    "could not find the container": 1,
-   "battery low": 195
+   "battery low": 197
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 9.8
+ },
+ {
+  "case": "encoder wire comes off during the first moves",
+  "setting": {
+   "ENCODER_DIES": 8
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.024,
+  "dirt_removed_after_items_lifted": 0.024,
+  "spill_driven_through": 0.0,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "a wheel does not count": 200
+  },
+  "worst_wheel_margin_mm": 10.3
+ },
+ {
+  "case": "encoder wire comes off later",
+  "setting": {
+   "ENCODER_DIES": 60
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.522,
+  "dirt_removed_after_items_lifted": 0.522,
+  "spill_driven_through": 0.0,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "a wheel does not count": 196,
+   "gyro does not follow the wheels": 4
+  },
+  "worst_wheel_margin_mm": 10.7
+ },
+ {
+  "case": "gyro freezes",
+  "setting": {
+   "GYRO_DIES": 60
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.53,
+  "dirt_removed_after_items_lifted": 0.53,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "a wheel does not count": 5,
+   "gyro does not follow the wheels": 195
+  },
+  "worst_wheel_margin_mm": 10.7
+ },
+ {
+  "case": "another table pushed against the far long side",
+  "setting": {
+   "NO_EDGE": 4
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 3,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.776,
+  "dirt_removed_after_items_lifted": 0.956,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.975,
+  "charged": 0.0,
+  "calls_for_help": {
+   "lost the edges": 1,
+   "not finished in time": 1
+  },
+  "worst_wheel_margin_mm": -0.0
+ },
+ {
+  "case": "another table pushed against the far short side",
+  "setting": {
+   "NO_EDGE": 2
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 1,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.778,
+  "dirt_removed_after_items_lifted": 0.954,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.985,
+  "charged": 0.0,
+  "calls_for_help": {
+   "lost the edges": 1,
+   "not finished in time": 1
+  },
+  "worst_wheel_margin_mm": -0.0
+ },
+ {
+  "case": "tables pushed against both far sides",
+  "setting": {
+   "NO_EDGE": 6
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.459,
+  "dirt_removed_after_items_lifted": 0.501,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "lost the edges": 200
+  },
+  "worst_wheel_margin_mm": 0.4
  },
  {
   "case": "container taken away",
@@ -435,14 +620,16 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.29,
-  "dirt_removed_alone": 0.8,
-  "dirt_removed_after_items_lifted": 0.804,
-  "false_items": 0.1,
+  "contacts": 0.03,
+  "dirt_removed_alone": 0.787,
+  "dirt_removed_after_items_lifted": 0.789,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
   "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 200
+   "could not find the container": 195,
+   "not finished in time": 5
   },
   "worst_wheel_margin_mm": 7.0
  },
@@ -454,36 +641,38 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.29,
-  "dirt_removed_alone": 0.8,
+  "contacts": 0.02,
+  "dirt_removed_alone": 0.789,
   "dirt_removed_after_items_lifted": 0.828,
-  "false_items": 0.09,
-  "back_on_container": 0.24,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.16,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 149,
-   "not finished in time": 3
+   "could not find the container": 159,
+   "not finished in time": 9
   },
-  "worst_wheel_margin_mm": 5.7
+  "worst_wheel_margin_mm": 7.4
  },
  {
   "case": "middle front edge sensor dead",
   "setting": {
-   "DEAD": 2
+   "DEAD": 1
   },
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.32,
-  "dirt_removed_alone": 0.797,
-  "dirt_removed_after_items_lifted": 0.959,
-  "false_items": 0.1,
-  "back_on_container": 0.99,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.014,
+  "dirt_removed_after_items_lifted": 0.014,
+  "spill_driven_through": 0.0,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 2
+   "edge sensor does not react": 200
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 23.0
  },
  {
   "case": "outer front edge sensor dead",
@@ -496,18 +685,19 @@
   "contacts": 0.0,
   "dirt_removed_alone": 0.016,
   "dirt_removed_after_items_lifted": 0.016,
+  "spill_driven_through": 0.0,
   "false_items": 0.0,
   "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
    "edge sensor does not react": 200
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 23.0
  },
  {
   "case": "outer front edge sensor dead, other side",
   "setting": {
-   "DEAD": 4
+   "DEAD": 2
   },
   "camera": "perfect",
   "runs": 200,
@@ -515,50 +705,116 @@
   "contacts": 0.0,
   "dirt_removed_alone": 0.016,
   "dirt_removed_after_items_lifted": 0.016,
+  "spill_driven_through": 0.0,
   "false_items": 0.0,
   "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
    "edge sensor does not react": 200
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 23.0
  },
  {
   "case": "side edge sensor dead",
   "setting": {
-   "DEAD": 6
-  },
-  "camera": "perfect",
-  "runs": 200,
-  "falls": 2,
-  "contacts": 0.3,
-  "dirt_removed_alone": 0.8,
-  "dirt_removed_after_items_lifted": 0.957,
-  "false_items": 0.1,
-  "back_on_container": 0.985,
-  "charged": 0.0,
-  "calls_for_help": {
-   "could not find the container": 1
-  },
-  "worst_wheel_margin_mm": -0.0
- },
- {
-  "case": "rear edge sensor dead",
-  "setting": {
-   "DEAD": 5
+   "DEAD": 4
   },
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.3,
-  "dirt_removed_alone": 0.799,
-  "dirt_removed_after_items_lifted": 0.959,
-  "false_items": 0.09,
-  "back_on_container": 0.995,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.033,
+  "dirt_removed_after_items_lifted": 0.033,
+  "spill_driven_through": 0.0,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 1
+   "edge sensor does not react": 200
   },
-  "worst_wheel_margin_mm": 8.0
+  "worst_wheel_margin_mm": 8.4
+ },
+ {
+  "case": "rear edge sensor dead",
+  "setting": {
+   "DEAD": 3
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.033,
+  "dirt_removed_after_items_lifted": 0.033,
+  "spill_driven_through": 0.0,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 8.3
+ },
+ {
+  "case": "outer front edge sensor goes blind after 60 s",
+  "setting": {
+   "DEAD": 0,
+   "DEAD_FROM": 60
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.643,
+  "dirt_removed_after_items_lifted": 0.643,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 10.7
+ },
+ {
+  "case": "side edge sensor goes blind after 60 s",
+  "setting": {
+   "DEAD": 4,
+   "DEAD_FROM": 60
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.645,
+  "dirt_removed_after_items_lifted": 0.645,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 9.1
+ },
+ {
+  "case": "rear edge sensor goes blind after 60 s",
+  "setting": {
+   "DEAD": 3,
+   "DEAD_FROM": 60
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.01,
+  "dirt_removed_alone": 0.645,
+  "dirt_removed_after_items_lifted": 0.645,
+  "spill_driven_through": 0.0,
+  "false_items": 0.01,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 8.5
  }
 ]

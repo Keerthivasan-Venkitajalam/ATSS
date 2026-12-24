@@ -1,6 +1,6 @@
 """Build sim/replay.html: both versions of ATSS and bump-and-turn on the same painted table.
 
-    python ml/worlds.py 400 && python sim/replay.py [table number]
+    python ml/worlds.py 300 && python sim/replay.py [table number]
 
 Every position, camera picture and network map comes from the C++ simulator."""
 import base64, json, os, subprocess, sys
@@ -11,7 +11,7 @@ import numpy as np
 
 D = Path(__file__).resolve().parent
 EXE = str(D / ("sim.exe" if os.name == "nt" else "sim"))
-seed = sys.argv[1] if len(sys.argv) > 1 else "303"
+seed = sys.argv[1] if len(sys.argv) > 1 else "161"
 
 
 def run(*a):
@@ -45,7 +45,7 @@ mask = np.frombuffer(b, np.uint8, w * h, at + w * h * 6).reshape(h, w)
 
 
 def robot(mode):
-    o = trace(mode); v = np.frombuffer(run("views", seed, mode, "worlds"), np.uint8); v = v[:len(v) // 27792 * 27792].reshape(-1, 27792)[::3]
+    o = trace(mode); o["lifts"] = [[o["help"], *(round(float(q), 3) for q in t[1:4])] for t in things if t[0] == 2 and o["help"]]; v = np.frombuffer(run("views", seed, mode, "worlds"), np.uint8); v = v[:len(v) // 27792 * 27792].reshape(-1, 27792)[::3]
     o["shots"] = o["shots"][::3]; o["views"] = [[jpg(q[:27648].reshape(96, 96, 3), 70), "".join(map(str, q[27648:]))] for q in v]
     return o  # every third picture keeps the file small
 

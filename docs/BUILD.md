@@ -2,12 +2,15 @@
 
 This build is untested. Expect to adjust values, and test with the wheels off the table first.
 
-The robot is a disc, 264 mm across with its bumper ring. Sensor, wheel and roller positions are in `core/src/atss/config.hpp`; the CAD in [`hardware/robot/`](../hardware/robot/) uses the same numbers. The older 420 × 320 mm box is in `hardware/cad/`; compile with `-DATSS_BOX` to run that one.
+The robot is a disc, 264 mm across with its bumper ring. Sensor, wheel and roller positions are in `core/src/atss/config.hpp`; the CAD in [`hardware/robot/`](../hardware/robot/) uses the same numbers. The older box-shaped robot is in [`older_versions/`](../older_versions).
 
 1. Buy the parts: [PARTS.md](PARTS.md), with shops and prices.
-2. Print and assemble: [ASSEMBLY.md](ASSEMBLY.md).
-3. Wire it: [WIRING.md](../hardware/electronics/WIRING.md).
-4. Flash it, as described below, and go through [TEST_PLAN.md](TEST_PLAN.md) in order.
+2. Order the circuit board first, it takes longest: [BOARD.md](../hardware/electronics/BOARD.md). Print meanwhile.
+3. [Flash the ESP32](#flash-the-esp32) on its own, by USB. The serial monitor at 115200 baud shows the WiFi password it has made up. Write it down.
+4. On the bench: power up the board as BOARD.md describes, then try every sensor, switch, motor, the servo and the pump or fan on it once, before anything is built in. Wires and joints: [WIRING.md](../hardware/electronics/WIRING.md).
+5. Print and assemble: [ASSEMBLY.md](ASSEMBLY.md).
+6. [Set up the Raspberry Pi](#set-up-the-raspberry-pi) and [aim the camera](#aim-the-camera).
+7. Go through [TEST_PLAN.md](TEST_PLAN.md) in order.
 
 ## Wiper or vacuum
 
@@ -24,7 +27,7 @@ Both versions share the body, electronics and code. Only the tool under the fron
 
 **The rubber roller does the work.** The tray is open at the back, so the small blower mainly takes dust. Whether that is enough for flour or chilli powder has to be tested.
 
-The vacuum version can still catch liquid before the camera has seen it: right in front of the start position, for example. Keep the fan and its wiring above the tray, use a foam filter that may get wet, and fit a drain hole that does not lead to the battery.
+The vacuum version stays off liquid with the camera and with ten steel strips that touch the table in front of the roller. A thin film can still get past both. Keep the fan and its wiring above the tray, and use a foam filter that may get wet. After it has run into a spill, switch it off, take the tray out and let it dry open.
 
 Pins and resistor values are in `firmware/atss_robot/pins.h`.
 
@@ -36,7 +39,9 @@ Arduino-ESP32 core 3.x. From the repository root:
 arduino-cli compile --library core -b esp32:esp32:esp32 firmware/atss_robot
 ```
 
-For the vacuum version add `--build-property compiler.cpp.extra_flags=-DATSS_VACUUM`.
+For the vacuum version add `--build-property "compiler.cpp.extra_flags=-MMD -c -DATSS_VACUUM"`. It looks for the board of the liquid feelers when it starts and says on the serial monitor whether it found it.
+
+**Every start begins with a check.** The robot squares up on two edges, backs away from them and turns once on the spot. If an edge sensor does not react in that turn, it stops and says which kind.
 
 ## Set up the Raspberry Pi
 
@@ -56,8 +61,6 @@ sudo cp pi/atss-eye.service /etc/systemd/system/ && sudo systemctl enable --now 
 4. Turn on the overlay file system in `raspi-config` once everything works. The robot is switched off without a shutdown, and this protects the SD card.
 
 `eye.py` sends each map with the age of its picture, taken from the camera's own time stamp. The controller looks up where the robot was at that moment.
-
-**Low-cost alternative:** an ESP32-CAM with a 120° lens and `firmware/atss_camera` sends the same maps. Expect it to be slower; the simulator assumes 0.8 s for it (`ATSS_FRAME=.8`).
 
 ## Aim the camera
 

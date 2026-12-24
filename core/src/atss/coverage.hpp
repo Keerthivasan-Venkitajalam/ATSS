@@ -22,6 +22,7 @@ class CoverageMap {
     memset(tried_, 0, sizeof tried_);
     memset(dirt_, 0, sizeof dirt_);
     memset(wipes_, 0, sizeof wipes_);
+    dryAll();
     done_ = 0;
     return nx > 0 && ny > 0 && nx <= kMaxX && ny <= kMaxY;
   }
@@ -98,6 +99,39 @@ class CoverageMap {
         if (d >= kDirty && settled(i, j) && (wipes_[idx(i, j)] & 15) < kMaxWipes) unset(i, j);
       }
   }
+  // Vacuum version: where the liquid is. 0 = never looked, below = seen dry,
+  // from kWet up = keep off. One sighting is enough; it takes three dry looks to
+  // take it back.
+  static constexpr int kWet = 3;
+  bool wet(int i, int j) const { return wet_[idx(i, j)] >= kWet; }
+  bool unseen(int i, int j) const { return wet_[idx(i, j)] == 0; }
+  bool anyWet() const { return wets_ > 0; }
+  void dryAll() { memset(wet_, 0, sizeof wet_); wets_ = 0; }
+  void soak(int i, int j, int add) {
+    int8_t& w = wet_[idx(i, j)];
+    const bool was = w >= kWet;
+    if (add > 0) w = (int8_t)(w < 0 ? add : w + add > 9 ? 9 : w + add);
+    else w = (int8_t)(w == 1 ? -1 : w > -3 ? w - 1 : w);
+    wets_ += (w >= kWet) - was;
+  }
+  void lookWet(const uint8_t* v, const Pose& p) {
+    const float ct = cosf(p.th), st = sinf(p.th);
+    const float mid = ViewGeometry::kNear + ViewGeometry::kSize * 0.5f, r = ViewGeometry::kSize * 0.71f;
+    const float cx = p.x + mid * ct, cy = p.y + mid * st;
+    for (int j = lo((cy - r) / kCell); j < hi((cy + r) / kCell, ny); ++j)
+      for (int i = lo((cx - r) / kCell); i < hi((cx + r) / kCell, nx); ++i) {
+        const float dx = (i + 0.5f) * kCell - p.x, dy = (j + 0.5f) * kCell - p.y;
+        const Seen s = ViewGeometry::at(v, dx * ct + dy * st, -dx * st + dy * ct);
+        if (s == Seen::Spill) soak(i, j, 3);
+        else if (s != Seen::Unknown && s != Seen::Edge) soak(i, j, -1);
+      }
+  }
+  // A feeler touched liquid here.
+  void soakDisc(float x, float y, float r) {
+    for (int j = lo((y - r) / kCell); j < hi((y + r) / kCell, ny); ++j)
+      for (int i = lo((x - r) / kCell); i < hi((x + r) / kCell, nx); ++i)
+        if (hypotf((i + 0.5f) * kCell - x, (j + 0.5f) * kCell - y) <= r) soak(i, j, 9);
+  }
   int cells(bool (CoverageMap::*what)(int, int) const) const {
     int n = 0;
     for (int j = 0; j < ny; ++j) for (int i = 0; i < nx; ++i) n += (this->*what)(i, j);
@@ -111,8 +145,8 @@ class CoverageMap {
   static int lo(float v) { return v < 0 ? 0 : (int)v; }
   static int hi(float v, int n) { const int k = (int)ceilf(v); return k < 0 ? 0 : (k > n ? n : k); }
   uint8_t bits_[(kMaxX * kMaxY + 7) / 8], tried_[(kMaxX * kMaxY + 7) / 8], wipes_[kMaxX * kMaxY];
-  int8_t dirt_[kMaxX * kMaxY];
+  int8_t dirt_[kMaxX * kMaxY], wet_[kMaxX * kMaxY];
   float travelled_ = 0;
-  int done_ = 0;
+  int done_ = 0, wets_ = 0;
 };
 }  // namespace atss

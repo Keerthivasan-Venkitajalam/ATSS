@@ -1,0 +1,438 @@
+{
+ "conditions": {
+  "as drawn": {
+   "cells_correct": 0.924,
+   "correct_when_sure": 0.942,
+   "unsure": 0.046,
+   "clean": 0.964,
+   "dirt_found": 0.827,
+   "cups_found": 0.899,
+   "edge_found": 0.867
+  },
+  "motion 0.5": {
+   "cells_correct": 0.903,
+   "correct_when_sure": 0.926,
+   "unsure": 0.063,
+   "clean": 0.947,
+   "dirt_found": 0.683,
+   "cups_found": 0.85,
+   "edge_found": 0.854
+  },
+  "motion 1": {
+   "cells_correct": 0.869,
+   "correct_when_sure": 0.9,
+   "unsure": 0.081,
+   "clean": 0.941,
+   "dirt_found": 0.526,
+   "cups_found": 0.695,
+   "edge_found": 0.803
+  },
+  "defocus 0.5": {
+   "cells_correct": 0.916,
+   "correct_when_sure": 0.938,
+   "unsure": 0.057,
+   "clean": 0.94,
+   "dirt_found": 0.744,
+   "cups_found": 0.883,
+   "edge_found": 0.898
+  },
+  "defocus 1": {
+   "cells_correct": 0.884,
+   "correct_when_sure": 0.914,
+   "unsure": 0.076,
+   "clean": 0.903,
+   "dirt_found": 0.595,
+   "cups_found": 0.833,
+   "edge_found": 0.895
+  },
+  "dim 0.5": {
+   "cells_correct": 0.907,
+   "correct_when_sure": 0.933,
+   "unsure": 0.068,
+   "clean": 0.944,
+   "dirt_found": 0.75,
+   "cups_found": 0.833,
+   "edge_found": 0.869
+  },
+  "dim 1": {
+   "cells_correct": 0.783,
+   "correct_when_sure": 0.835,
+   "unsure": 0.168,
+   "clean": 0.768,
+   "dirt_found": 0.435,
+   "cups_found": 0.609,
+   "edge_found": 0.888
+  },
+  "bright 0.5": {
+   "cells_correct": 0.896,
+   "correct_when_sure": 0.916,
+   "unsure": 0.054,
+   "clean": 0.968,
+   "dirt_found": 0.798,
+   "cups_found": 0.868,
+   "edge_found": 0.779
+  },
+  "bright 1": {
+   "cells_correct": 0.872,
+   "correct_when_sure": 0.896,
+   "unsure": 0.062,
+   "clean": 0.965,
+   "dirt_found": 0.77,
+   "cups_found": 0.853,
+   "edge_found": 0.715
+  },
+  "flicker 0.5": {
+   "cells_correct": 0.906,
+   "correct_when_sure": 0.928,
+   "unsure": 0.057,
+   "clean": 0.96,
+   "dirt_found": 0.778,
+   "cups_found": 0.871,
+   "edge_found": 0.831
+  },
+  "flicker 1": {
+   "cells_correct": 0.854,
+   "correct_when_sure": 0.884,
+   "unsure": 0.083,
+   "clean": 0.94,
+   "dirt_found": 0.673,
+   "cups_found": 0.818,
+   "edge_found": 0.723
+  },
+  "greasy 0.5": {
+   "cells_correct": 0.921,
+   "correct_when_sure": 0.94,
+   "unsure": 0.049,
+   "clean": 0.963,
+   "dirt_found": 0.801,
+   "cups_found": 0.883,
+   "edge_found": 0.866
+  },
+  "greasy 1": {
+   "cells_correct": 0.879,
+   "correct_when_sure": 0.908,
+   "unsure": 0.074,
+   "clean": 0.937,
+   "dirt_found": 0.649,
+   "cups_found": 0.792,
+   "edge_found": 0.816
+  },
+  "drops 0.5": {
+   "cells_correct": 0.9,
+   "correct_when_sure": 0.926,
+   "unsure": 0.064,
+   "clean": 0.958,
+   "dirt_found": 0.82,
+   "cups_found": 0.855,
+   "edge_found": 0.811
+  },
+  "drops 1": {
+   "cells_correct": 0.847,
+   "correct_when_sure": 0.879,
+   "unsure": 0.086,
+   "clean": 0.94,
+   "dirt_found": 0.789,
+   "cups_found": 0.776,
+   "edge_found": 0.697
+  },
+  "glare 0.5": {
+   "cells_correct": 0.914,
+   "correct_when_sure": 0.936,
+   "unsure": 0.055,
+   "clean": 0.955,
+   "dirt_found": 0.816,
+   "cups_found": 0.889,
+   "edge_found": 0.858
+  },
+  "glare 1": {
+   "cells_correct": 0.889,
+   "correct_when_sure": 0.915,
+   "unsure": 0.072,
+   "clean": 0.946,
+   "dirt_found": 0.778,
+   "cups_found": 0.858,
+   "edge_found": 0.802
+  },
+  "cast 0.5": {
+   "cells_correct": 0.918,
+   "correct_when_sure": 0.936,
+   "unsure": 0.047,
+   "clean": 0.961,
+   "dirt_found": 0.814,
+   "cups_found": 0.892,
+   "edge_found": 0.858
+  },
+  "cast 1": {
+   "cells_correct": 0.906,
+   "correct_when_sure": 0.926,
+   "unsure": 0.05,
+   "clean": 0.96,
+   "dirt_found": 0.825,
+   "cups_found": 0.881,
+   "edge_found": 0.827
+  },
+  "steam 0.5": {
+   "cells_correct": 0.911,
+   "correct_when_sure": 0.93,
+   "unsure": 0.045,
+   "clean": 0.968,
+   "dirt_found": 0.802,
+   "cups_found": 0.874,
+   "edge_found": 0.827
+  },
+  "steam 1": {
+   "cells_correct": 0.889,
+   "correct_when_sure": 0.91,
+   "unsure": 0.052,
+   "clean": 0.966,
+   "dirt_found": 0.745,
+   "cups_found": 0.822,
+   "edge_found": 0.773
+  },
+  "shadow 0.5": {
+   "cells_correct": 0.894,
+   "correct_when_sure": 0.918,
+   "unsure": 0.069,
+   "clean": 0.937,
+   "dirt_found": 0.81,
+   "cups_found": 0.891,
+   "edge_found": 0.827
+  },
+  "shadow 1": {
+   "cells_correct": 0.806,
+   "correct_when_sure": 0.849,
+   "unsure": 0.125,
+   "clean": 0.863,
+   "dirt_found": 0.691,
+   "cups_found": 0.822,
+   "edge_found": 0.722
+  },
+  "knocked 0.5": {
+   "cells_correct": 0.916,
+   "correct_when_sure": 0.935,
+   "unsure": 0.051,
+   "clean": 0.957,
+   "dirt_found": 0.791,
+   "cups_found": 0.88,
+   "edge_found": 0.862
+  },
+  "knocked 1": {
+   "cells_correct": 0.903,
+   "correct_when_sure": 0.925,
+   "unsure": 0.051,
+   "clean": 0.947,
+   "dirt_found": 0.737,
+   "cups_found": 0.831,
+   "edge_found": 0.856
+  },
+  "dim, moving, greasy and flickering together": {
+   "cells_correct": 0.796,
+   "correct_when_sure": 0.839,
+   "unsure": 0.13,
+   "clean": 0.857,
+   "dirt_found": 0.343,
+   "cups_found": 0.568,
+   "edge_found": 0.783
+  }
+ },
+ "food": {
+  "cooked rice": {
+   "kind": "dry",
+   "seen_as_dirt": 0.911,
+   "right_kind": 0.874,
+   "tables_with_any_found": 0.975
+  },
+  "lemon or tamarind rice": {
+   "kind": "dry",
+   "seen_as_dirt": 0.932,
+   "right_kind": 0.932,
+   "tables_with_any_found": 0.988
+  },
+  "biryani rice": {
+   "kind": "dry",
+   "seen_as_dirt": 0.883,
+   "right_kind": 0.883,
+   "tables_with_any_found": 0.963
+  },
+  "roti and paratha flakes": {
+   "kind": "dry",
+   "seen_as_dirt": 0.901,
+   "right_kind": 0.896,
+   "tables_with_any_found": 0.95
+  },
+  "papad and dosa shards": {
+   "kind": "dry",
+   "seen_as_dirt": 0.967,
+   "right_kind": 0.957,
+   "tables_with_any_found": 0.988
+  },
+  "sev and mixture": {
+   "kind": "dry",
+   "seen_as_dirt": 0.925,
+   "right_kind": 0.922,
+   "tables_with_any_found": 0.95
+  },
+  "poha": {
+   "kind": "dry",
+   "seen_as_dirt": 0.916,
+   "right_kind": 0.913,
+   "tables_with_any_found": 0.975
+  },
+  "idli and vada bits": {
+   "kind": "dry",
+   "seen_as_dirt": 0.926,
+   "right_kind": 0.891,
+   "tables_with_any_found": 1.0
+  },
+  "dal and chana": {
+   "kind": "dry",
+   "seen_as_dirt": 0.896,
+   "right_kind": 0.896,
+   "tables_with_any_found": 0.963
+  },
+  "mustard seeds and curry leaves": {
+   "kind": "dry",
+   "seen_as_dirt": 0.544,
+   "right_kind": 0.544,
+   "tables_with_any_found": 0.512
+  },
+  "coriander leaf": {
+   "kind": "dry",
+   "seen_as_dirt": 0.798,
+   "right_kind": 0.798,
+   "tables_with_any_found": 0.85
+  },
+  "onion and tomato bits": {
+   "kind": "dry",
+   "seen_as_dirt": 0.82,
+   "right_kind": 0.82,
+   "tables_with_any_found": 0.887
+  },
+  "chilli and turmeric powder": {
+   "kind": "dry",
+   "seen_as_dirt": 0.789,
+   "right_kind": 0.781,
+   "tables_with_any_found": 0.838
+  },
+  "sugar and salt": {
+   "kind": "dry",
+   "seen_as_dirt": 0.744,
+   "right_kind": 0.706,
+   "tables_with_any_found": 0.912
+  },
+  "tea leaves": {
+   "kind": "dry",
+   "seen_as_dirt": 0.651,
+   "right_kind": 0.651,
+   "tables_with_any_found": 0.7
+  },
+  "biscuit and rusk crumbs": {
+   "kind": "dry",
+   "seen_as_dirt": 0.824,
+   "right_kind": 0.817,
+   "tables_with_any_found": 0.925
+  },
+  "peanut skins": {
+   "kind": "dry",
+   "seen_as_dirt": 0.823,
+   "right_kind": 0.823,
+   "tables_with_any_found": 0.85
+  },
+  "sambar": {
+   "kind": "wet",
+   "seen_as_dirt": 0.988,
+   "right_kind": 0.914,
+   "tables_with_any_found": 0.984
+  },
+  "rasam": {
+   "kind": "wet",
+   "seen_as_dirt": 0.937,
+   "right_kind": 0.851,
+   "tables_with_any_found": 0.984
+  },
+  "dal": {
+   "kind": "wet",
+   "seen_as_dirt": 0.971,
+   "right_kind": 0.871,
+   "tables_with_any_found": 1.0
+  },
+  "curry gravy": {
+   "kind": "wet",
+   "seen_as_dirt": 0.979,
+   "right_kind": 0.944,
+   "tables_with_any_found": 0.972
+  },
+  "palak gravy": {
+   "kind": "wet",
+   "seen_as_dirt": 0.97,
+   "right_kind": 0.914,
+   "tables_with_any_found": 1.0
+  },
+  "butter gravy": {
+   "kind": "wet",
+   "seen_as_dirt": 0.92,
+   "right_kind": 0.873,
+   "tables_with_any_found": 0.969
+  },
+  "coconut chutney": {
+   "kind": "wet",
+   "seen_as_dirt": 0.729,
+   "right_kind": 0.559,
+   "tables_with_any_found": 0.892
+  },
+  "mint chutney": {
+   "kind": "wet",
+   "seen_as_dirt": 0.925,
+   "right_kind": 0.821,
+   "tables_with_any_found": 0.985
+  },
+  "tomato chutney or ketchup": {
+   "kind": "wet",
+   "seen_as_dirt": 0.978,
+   "right_kind": 0.95,
+   "tables_with_any_found": 0.986
+  },
+  "curd or buttermilk": {
+   "kind": "wet",
+   "seen_as_dirt": 0.436,
+   "right_kind": 0.391,
+   "tables_with_any_found": 0.591
+  },
+  "chai": {
+   "kind": "wet",
+   "seen_as_dirt": 0.888,
+   "right_kind": 0.841,
+   "tables_with_any_found": 0.944
+  },
+  "filter coffee": {
+   "kind": "wet",
+   "seen_as_dirt": 0.946,
+   "right_kind": 0.911,
+   "tables_with_any_found": 0.95
+  },
+  "pickle oil": {
+   "kind": "wet",
+   "seen_as_dirt": 0.993,
+   "right_kind": 0.866,
+   "tables_with_any_found": 1.0
+  },
+  "payasam": {
+   "kind": "wet",
+   "seen_as_dirt": 0.873,
+   "right_kind": 0.764,
+   "tables_with_any_found": 0.919
+  },
+  "milk": {
+   "kind": "wet",
+   "seen_as_dirt": 0.362,
+   "right_kind": 0.328,
+   "tables_with_any_found": 0.581
+  },
+  "cola": {
+   "kind": "wet",
+   "seen_as_dirt": 0.922,
+   "right_kind": 0.899,
+   "tables_with_any_found": 0.94
+  }
+ }
+}

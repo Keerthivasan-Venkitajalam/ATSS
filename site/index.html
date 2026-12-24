@@ -1,0 +1,112 @@
+<main id="main">
+<section class="hero wrap">
+  <div>
+    <h1>A robot that cleans canteen tables.</h1>
+    <p class="lead">ATSS finds the edges of the table, drives around cups and plates, goes back to places that are still dirty, and empties itself into its own container. Everything you need to build it is open and on this site.</p>
+    <p class="status"><strong>Designed and simulated, not built.</strong> Nobody has printed it, ordered the circuit board or run the code on real hardware. Every result here was computed. None was measured on a robot.</p>
+    <div class="buttons">
+      <a class="btn main" href="replay.html">Watch the simulation</a>
+      <a class="btn" href="viewer.html">Take the robot apart</a>
+    </div>
+  </div>
+  <div class="stage"><img src="img/robot.png" width="680" height="612" alt="Drawing of the robot from the CAD, lid off: a round body with two wheels, batteries, water tank, circuit board and a camera on a mast, parked on its crumb container"></div>
+</section>
+
+<div class="wrap">
+<section class="part looks" aria-label="Two 3D pages">
+  <a href="replay.html">
+    <div class="stage"><img src="img/replay.jpg" width="1000" height="800" loading="lazy" alt="Still from the simulation: the robot on a messy canteen table with cups and plates"></div>
+    <h2>One table, from start to beep</h2>
+    <p>A simulated run in 3D. See the table, the camera picture and what the network makes of it. Switch between wiper and vacuum.</p>
+  </a>
+  <a href="viewer.html">
+    <div class="stage"><img class="whole" src="img/exploded.png" width="695" height="632" loading="lazy" alt="Drawing of the robot taken apart: lid, tank, boards, deck, motors, wheels, tub, roller and container"></div>
+    <h2>Every part of the robot</h2>
+    <p>The real CAD in your browser. Pull it apart with a slider, click a part to see its name.</p>
+  </a>
+</section>
+
+<section class="part">
+  <h2>How one table goes</h2>
+  <ol class="steps">
+    <li><h3>Place</h3><p>Push the crumb container onto the table edge until it snaps. Set the robot on it, choose the table size on your phone and press start.</p></li>
+    <li><h3>Check</h3><p>The robot finds two edges, squares up on them and turns once on the spot. If an edge sensor does not react in that turn, it stops.</p></li>
+    <li><h3>Clean</h3><p>It drives in rows and collects the crumbs in a tray. The camera shows it cups to go around and dirt to go back to.</p></li>
+    <li><h3>Return</h3><p>It squares up again in front of the container and reverses onto it.</p></li>
+    <li><h3>Empty</h3><p>Its tail pushes the lid open, and a blade pushes the crumbs into the container. It charges there too.</p></li>
+    <li><h3>Call</h3><p>It beeps, and the phone page lists the cups and plates that were in the way. Lift them, and it cleans those places as well.</p></li>
+  </ol>
+  <p><a href="{{link:docs/CONTAINER.md}}">More about the container</a></p>
+</section>
+
+<section class="part split top-aligned">
+  <div class="words">
+    <h2>Wiper or vacuum</h2>
+    <p>Body, electronics and code are the same. The tool under the front, one part inside and one compiler flag are different.</p>
+    <div class="buttons"><a class="btn" href="{{link:docs/BUILD.md}}">How to build either one</a></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><td></td><th scope="col">Wiper</th><th scope="col">Vacuum</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tool</th><td>water and a soft roller</td><td>rubber roller and a small blower</td></tr>
+      <tr><th scope="row">Takes</th><td>crumbs and spills</td><td>crumbs</td></tr>
+      <tr><th scope="row">A spill</th><td>is wiped until the camera no longer sees it</td><td>is driven around and reported</td></tr>
+      {{price_row}}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part">
+  <h2>Results in the simulator</h2>
+  <p>{{falls_line}}</p>
+  <div class="table-gap">{{landing_results}}</div>
+  <div class="buttons"><a class="btn" href="results.html">All results</a> <a class="btn" href="{{link:docs/WORST_CASES.md}}">What happens when things go wrong</a></div>
+</section>
+
+<section class="part split">
+  <div class="words">
+    <h2>Two computers, two jobs</h2>
+    <p>The ESP32 drives. It reads the edge sensors, keeps track of where the robot is, plans the way and brakes at an edge. It does this alone.</p>
+    <p>The Raspberry Pi only looks. It flattens each camera picture to a square of table, and a small network sorts that square into clean, crumbs, spill, tissue, object or edge. If it fails, the robot carries on without a camera.</p>
+    <p>No picture leaves the robot.</p>
+    <div class="buttons">{{design_links}}</div>
+  </div>
+  <svg class="plan" viewBox="0 0 400 356" role="img" aria-label="Edge sensors, bumper, encoders and gyro feed the ESP32. The camera feeds the Raspberry Pi, which sends the ESP32 a map of dirt and objects. The ESP32 drives the motors, roller, blade and buzzer, and serves a page to your phone.">
+    <rect x="1" y="1" width="164" height="72" rx="14"/><text class="name" x="17" y="29">Touch and balance</text><text class="tag" x="17" y="47">edge sensors, bumper,</text><text class="tag" x="17" y="62">wheel counters, gyro</text>
+    <rect x="235" y="1" width="164" height="72" rx="14"/><text class="name" x="251" y="33">Camera</text><text class="tag" x="251" y="51">on a mast, tilted down</text>
+    <path d="M83 81v44m-5-6 5 6 5-6M317 81v44m-5-6 5 6 5-6"/>
+    <rect class="core" x="1" y="134" width="164" height="88" rx="14"/><text class="name on" x="17" y="166">ESP32</text><text class="on2" x="17" y="186">stops at edges, plans,</text><text class="on2" x="17" y="203">drives</text>
+    <rect class="core" x="235" y="134" width="164" height="88" rx="14"/><text class="name on" x="251" y="166">Raspberry Pi</text><text class="on2" x="251" y="186">finds dirt, cups</text><text class="on2" x="251" y="203">and plates</text>
+    <path d="M227 178h-54m6-5-6 5 6 5"/><text class="tag" x="200" y="168" text-anchor="middle">map</text>
+    <path d="M83 230v44m-5-6 5 6 5-6M165 222l66 52M223.2 274.2 231 274l-1.6-7.6"/>
+    <rect x="1" y="283" width="164" height="72" rx="14"/><text class="name" x="17" y="315">Motion</text><text class="tag" x="17" y="333">wheels, roller, blade</text>
+    <rect x="235" y="283" width="164" height="72" rx="14"/><text class="name" x="251" y="315">Buzzer and phone</text><text class="tag" x="251" y="333">calls you, lists the cups</text>
+  </svg>
+</section>
+
+<section class="part">
+  <h2>Build one</h2>
+  <p>In this order. Nobody has done it yet, so expect to adjust things.</p>
+  <ul class="reading">{{build_steps}}</ul>
+  <div class="buttons"><a class="btn" href="downloads.html">Files to print, order and flash</a></div>
+</section>
+
+<section class="part split top-aligned">
+  <div>
+    <h2>Checked by computer</h2>
+    <ul class="facts">
+      <li>No two parts of the robot overlap, and each can be put in place in the order of the guide.</li>
+      <li>Gears, blade, bumper, clamp and container lid move without hitting anything.</li>
+      <li>The circuit board passes the electrical and design rule checks and matches the pins in the firmware.</li>
+      <li>The controller and the network pass their tests on a PC, and the real firmware drives a simulated robot through 19 kinds of trouble.</li>
+    </ul>
+  </div>
+  {{not_yet}}
+</section>
+
+<section class="part">
+  <h2>Everything on this site</h2>
+  <div class="all">{{all_links}}</div>
+</section>
+</div>
+</main>

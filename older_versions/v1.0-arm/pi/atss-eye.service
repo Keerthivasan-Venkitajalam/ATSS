@@ -1,0 +1,10 @@
+[Unit]
+Description=ATSS camera and table mapper
+[Service]
+# Change the path and the user if you cloned the repository somewhere else.
+ExecStart=/usr/bin/python3 /home/pi/ATSS/pi/eye.py
+User=pi
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

@@ -5,3 +5,7 @@
 *.png binary
 *.xlsx binary
 *.onnx binary
+sim/replay.html linguist-generated
+hardware/robot/viewer.html linguist-generated
+core/src/atss/model_data.hpp linguist-generated
+older_versions/** linguist-vendored
