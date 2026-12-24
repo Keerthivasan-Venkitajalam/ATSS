@@ -1,0 +1,131 @@
+// ATSS drive wheel
+// Center-of-gravity differential drive wheel with tire, hub, axle cap, tread bands, and encoder ring cue.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+// Spec: 60 mm diameter wheel (Doc §4 Final Specs — "Recommended Wheel Size: 60 mm diameter")
+tireRadius = 30mm
+wheelWidth = 24mm
+hubRadius = 12mm
+hubWidth = 28mm
+axleRadius = 5mm
+
+wheelTireSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 36mm, var 0mm], construction = true)
+  tire = circle(start = [var 36mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, tire.center])
+  coincident([radiusGuide.end, tire.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == tireRadius
+}
+wheelTireRegion = region(point = [0mm, 0mm], sketch = wheelTireSketch)
+// Hollow tire: drive wheel is a rubber tyre over a hub, not a solid disk
+wheelTireSolid = extrude(wheelTireRegion, length = wheelWidth, symmetric = true)
+wheelTireCore = clone(unitCylinder)
+  |> scale(
+       x = hubRadius / 1mm,
+       y = hubRadius / 1mm,
+       z = (wheelWidth + 2mm) / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+wheelTire = subtract([wheelTireSolid], tools = [wheelTireCore])
+  |> appearance(color = "#101315", roughness = 90, metalness = 0)
+
+wheelHubSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 15mm, var 0mm], construction = true)
+  hub = circle(start = [var 15mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, hub.center])
+  coincident([radiusGuide.end, hub.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == hubRadius
+}
+wheelHubRegion = region(point = [0mm, 0mm], sketch = wheelHubSketch)
+wheelHub = extrude(wheelHubRegion, length = hubWidth, symmetric = true)
+  |> appearance(color = "#5b646b", roughness = 44, metalness = 38)
+
+axleCapSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 5mm, var 0mm], construction = true)
+  axle = circle(start = [var 5mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, axle.center])
+  coincident([radiusGuide.end, axle.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == axleRadius
+}
+axleCapRegion = region(point = [0mm, 0mm], sketch = axleCapSketch)
+axleCap = extrude(axleCapRegion, length = hubWidth + 10mm, symmetric = true)
+  |> appearance(color = "#22282d", roughness = 38, metalness = 55)
+
+outerTreadBand = clone(unitCylinder)
+  |> scale(
+       x = 30.6mm / 1mm,
+       y = 30.6mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = 0mm, global = true)
+  |> appearance(
+       color = "#262d32",
+       roughness = 88,
+       metalness = 0,
+       opacity = 68,
+     )
+leftSideTreadLine = clone(unitBlock)
+  |> scale(
+       x = 1.3mm / 1mm,
+       y = 5mm / 1mm,
+       z = 61mm / 1mm,
+       global = true,
+     )
+  |> translate(x = -10mm, global = true)
+  |> appearance(color = "#252b30", roughness = 90, metalness = 0)
+rightSideTreadLine = clone(leftSideTreadLine)
+  |> translate(x = 20mm, global = true)
+encoderRing = clone(unitCylinder)
+  |> scale(
+       x = 12mm / 1mm,
+       y = 12mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = -15mm, global = true)
+  |> appearance(color = "#d7dde0", roughness = 30, metalness = 56)
+hubBoltTop = clone(unitCylinder)
+  |> scale(
+       x = 1.8mm / 1mm,
+       y = 1.8mm / 1mm,
+       z = 1.5mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = 15mm, z = 8mm, global = true)
+  |> appearance(color = "#c4c9cc", roughness = 28, metalness = 72)
+hubBoltBottom = clone(hubBoltTop)
+  |> translate(z = -16mm, global = true)
+hubBoltFront = clone(hubBoltTop)
+  |> translate(y = 8mm, z = -8mm, global = true)
+hubBoltRear = clone(hubBoltTop)
+  |> translate(y = -8mm, z = -8mm, global = true)
+
+export driveWheel = flatten([
+  wheelTire,
+  wheelHub,
+  axleCap,
+  outerTreadBand,
+  leftSideTreadLine,
+  rightSideTreadLine,
+  encoderRing,
+  hubBoltTop,
+  hubBoltBottom,
+  hubBoltFront,
+  hubBoltRear
+])
+hide(wheelTireSketch)
+hide(wheelHubSketch)
+hide(axleCapSketch)

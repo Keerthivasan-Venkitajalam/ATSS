@@ -1,0 +1,182 @@
+// ATSS motor bracket
+// GA25-class motor cradle with encoder cap, shaft support, mounting hole pattern, fastener clearances, and service access.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+motorBracketBase = clone(unitBlock)
+  |> scale(
+       x = 76mm / 1mm,
+       y = 54mm / 1mm,
+       z = 5mm / 1mm,
+       global = true,
+     )
+  |> appearance(color = "#3d464e", roughness = 64, metalness = 28)
+leftCradleWall = clone(unitBlock)
+  |> scale(
+       x = 4mm / 1mm,
+       y = 48mm / 1mm,
+       z = 36mm / 1mm,
+       global = true,
+     )
+  |> translate(x = -31mm, z = 18mm, global = true)
+  |> appearance(color = "#3d464e", roughness = 64, metalness = 28)
+rightCradleWall = clone(leftCradleWall)
+  |> translate(x = 62mm, global = true)
+rearServiceBridge = clone(unitBlock)
+  |> scale(
+       x = 66mm / 1mm,
+       y = 5mm / 1mm,
+       z = 11mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -24mm, z = 34mm, global = true)
+  |> appearance(color = "#3d464e", roughness = 64, metalness = 28)
+frontShaftSupportPlate = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 36mm / 1mm,
+       z = 36mm / 1mm,
+       global = true,
+     )
+  |> translate(x = 46mm, z = 23mm, global = true)
+  |> appearance(color = "#4a535b", roughness = 56, metalness = 36)
+
+// Spec: 24/25 mm Planetary DC Gear Motor (NFP-GA24Y-370-EN or equivalent)
+// Motor can: 25 mm diameter (radius 12.5 mm); gearbox is cylindrical planetary housing
+motorBodySketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 12.5mm, var 0mm], construction = true)
+  motor = circle(start = [var 12.5mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, motor.center])
+  coincident([radiusGuide.end, motor.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == 12.5mm
+}
+motorBodyRegion = region(point = [0mm, 0mm], sketch = motorBodySketch)
+motorCan = extrude(motorBodyRegion, length = 55mm, symmetric = true)
+  |> translate(z = 24mm, global = true)
+  |> appearance(color = "#b5b9bd", roughness = 28, metalness = 62)
+// Cylindrical planetary gearbox (25 mm OD, 34 mm long)
+gearbox = clone(unitCylinder)
+  |> scale(
+       x = 12.5mm / 1mm,
+       y = 12.5mm / 1mm,
+       z = 34mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = 34mm, z = 24mm, global = true)
+  |> appearance(color = "#6f7479", roughness = 38, metalness = 54)
+encoderCap = clone(unitCylinder)
+  |> scale(
+       x = 12.5mm / 1mm,
+       y = 12.5mm / 1mm,
+       z = 10mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = -36mm, z = 24mm, global = true)
+  |> appearance(color = "#20272d", roughness = 62, metalness = 0)
+encoderPcb = clone(unitBlock)
+  |> scale(
+       x = 2mm / 1mm,
+       y = 24mm / 1mm,
+       z = 20mm / 1mm,
+       global = true,
+     )
+  |> translate(x = -42mm, z = 24mm, global = true)
+  |> appearance(color = "#12683a", roughness = 58, metalness = 0)
+outputShaft = clone(unitCylinder)
+  |> scale(
+       x = 4mm / 1mm,
+       y = 4mm / 1mm,
+       z = 28mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = 60mm, z = 24mm, global = true)
+  |> appearance(color = "#252a2e", roughness = 34, metalness = 62)
+shaftBearing = clone(unitCylinder)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 8mm / 1mm,
+       z = 5mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = 49mm, z = 24mm, global = true)
+  |> appearance(color = "#828990", roughness = 30, metalness = 70)
+baseBoltA = clone(unitCylinder)
+  |> scale(
+       x = 2.4mm / 1mm,
+       y = 2.4mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -25mm,
+       y = -18mm,
+       z = 3.3mm,
+       global = true,
+     )
+  |> appearance(color = "#0b0e10", roughness = 64, metalness = 0)
+baseBoltB = clone(baseBoltA)
+  |> translate(x = 50mm, global = true)
+baseBoltC = clone(baseBoltA)
+  |> translate(y = 36mm, global = true)
+baseBoltD = clone(baseBoltB)
+  |> translate(y = 36mm, global = true)
+gearboxBoltLower = clone(unitCylinder)
+  |> scale(
+       x = 2.2mm / 1mm,
+       y = 2.2mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(
+       x = 50mm,
+       y = -11mm,
+       z = 15mm,
+       global = true,
+     )
+  |> appearance(color = "#0b0e10", roughness = 64, metalness = 0)
+gearboxBoltUpper = clone(gearboxBoltLower)
+  |> translate(y = 22mm, z = 18mm, global = true)
+encoderCable = clone(unitBlock)
+  |> scale(
+       x = 16mm / 1mm,
+       y = 4mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -49mm,
+       y = -20mm,
+       z = 24mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+
+export motorBracket = flatten([
+  motorBracketBase,
+  leftCradleWall,
+  rightCradleWall,
+  rearServiceBridge,
+  frontShaftSupportPlate,
+  motorCan,
+  gearbox,
+  encoderCap,
+  encoderPcb,
+  outputShaft,
+  shaftBearing,
+  baseBoltA,
+  baseBoltB,
+  baseBoltC,
+  baseBoltD,
+  gearboxBoltLower,
+  gearboxBoltUpper,
+  encoderCable
+])
+hide(motorBodySketch)

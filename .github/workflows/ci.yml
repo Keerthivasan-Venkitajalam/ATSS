@@ -1,0 +1,35 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Icore/src tests/test_core.cpp -o tests/test_core && tests/test_core
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Icore/src tests/test_model.cpp -o tests/test_model && tests/test_model
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -DATSS_VACUUM -Icore/src tests/test_core.cpp -o tests/test_core && tests/test_core
+      - run: pip install numpy opencv-python-headless
+      - run: g++ -std=c++17 -O3 -Wall -Wextra -shared -fPIC -Icore/src pi/engine.cpp -o pi/engine.so && python tests/test_eye.py pi/engine.so
+      - run: g++ -std=c++17 -O2 -Wall -Wextra -Icore/src sim/sim.cpp -o sim/sim && python sim/bench.py --check
+  hardware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python hardware/electronics/wiring.py && git diff --exit-code hardware/electronics
+      - run: pip install cadquery==2.8.0
+      - run: python hardware/robot/build.py --check
+      - run: python hardware/robot/check_fit.py
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - run: arduino-cli core install esp32:esp32@3.0.5 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - run: arduino-cli compile --library core -b esp32:esp32:esp32 firmware/atss_robot
+      - run: arduino-cli compile --library core -b esp32:esp32:esp32 --build-property compiler.cpp.extra_flags=-DATSS_VACUUM firmware/atss_robot
+      - run: arduino-cli compile --library core -b esp32:esp32:esp32cam firmware/atss_camera

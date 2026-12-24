@@ -1,0 +1,132 @@
+// ATSS low-profile sensor deck
+// Top-center serviceable plate for VL53L0X ToF now and compact LiDAR upgrade later.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+sensorDeckBase = clone(unitBlock)
+  |> scale(
+       x = 82mm / 1mm,
+       y = 62mm / 1mm,
+       z = 5mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 2.5mm, global = true)
+  |> appearance(color = "#141a1f", roughness = 72, metalness = 0)
+sensorDeckRaisedPad = clone(unitBlock)
+  |> scale(
+       x = 58mm / 1mm,
+       y = 42mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 7mm, global = true)
+  |> appearance(color = "#2b333a", roughness = 66, metalness = 0)
+tofBoard = clone(unitBlock)
+  |> scale(
+       x = 26mm / 1mm,
+       y = 18mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 4mm, z = 10mm, global = true)
+  |> appearance(color = "#156b3a", roughness = 56, metalness = 0)
+tofSensorPackage = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 7mm / 1mm,
+       z = 2.8mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 4mm, z = 12.2mm, global = true)
+  |> appearance(color = "#101417", roughness = 34, metalness = 0)
+tofOpticalWindow = clone(unitCylinder)
+  |> scale(
+       x = 3.2mm / 1mm,
+       y = 3.2mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 4mm, z = 14.6mm, global = true)
+  |> appearance(color = "#31d8ce", roughness = 16, metalness = 0)
+upgradeLidarEnvelope = clone(unitCylinder)
+  |> scale(
+       x = 18mm / 1mm,
+       y = 18mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -14mm, z = 10mm, global = true)
+  |> appearance(
+       color = "#0d1114",
+       roughness = 58,
+       metalness = 0,
+       opacity = 62,
+     )
+cableExitSlot = clone(unitBlock)
+  |> scale(
+       x = 18mm / 1mm,
+       y = 5mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -32mm, z = 6.5mm, global = true)
+  |> appearance(color = "#070a0c", roughness = 72, metalness = 0)
+frontLeftDeckScrew = clone(unitCylinder)
+  |> scale(
+       x = 2.5mm / 1mm,
+       y = 2.5mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -28mm,
+       y = 20mm,
+       z = 10mm,
+       global = true,
+     )
+  |> appearance(color = "#c2c8cc", roughness = 30, metalness = 70)
+frontRightDeckScrew = clone(frontLeftDeckScrew)
+  |> translate(x = 56mm, global = true)
+rearLeftDeckScrew = clone(frontLeftDeckScrew)
+  |> translate(y = -40mm, global = true)
+rearRightDeckScrew = clone(frontRightDeckScrew)
+  |> translate(y = -40mm, global = true)
+lidarLeftMountBoss = clone(unitCylinder)
+  |> scale(
+       x = 2mm / 1mm,
+       y = 2mm / 1mm,
+       z = 2.2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -16mm,
+       y = -14mm,
+       z = 11.5mm,
+       global = true,
+     )
+  |> appearance(color = "#555f66", roughness = 38, metalness = 48)
+lidarRightMountBoss = clone(lidarLeftMountBoss)
+  |> translate(x = 32mm, global = true)
+lidarFrontMountBoss = clone(lidarLeftMountBoss)
+  |> translate(x = 16mm, y = 16mm, global = true)
+lidarRearMountBoss = clone(lidarLeftMountBoss)
+  |> translate(x = 16mm, y = -16mm, global = true)
+
+export topSensorModule = flatten([
+  sensorDeckBase,
+  sensorDeckRaisedPad,
+  tofBoard,
+  tofSensorPackage,
+  tofOpticalWindow,
+  upgradeLidarEnvelope,
+  cableExitSlot,
+  frontLeftDeckScrew,
+  frontRightDeckScrew,
+  rearLeftDeckScrew,
+  rearRightDeckScrew,
+  lidarLeftMountBoss,
+  lidarRightMountBoss,
+  lidarFrontMountBoss,
+  lidarRearMountBoss
+])

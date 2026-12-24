@@ -1,0 +1,293 @@
+// ATSS upper shell
+// Semi-transparent PETG service shell with hollow wall relief, camera window, access panels, vents, and fasteners.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+upperWidth = 318mm
+upperLength = 418mm
+upperCornerRadius = 32mm
+upperHeight = 82mm
+upperFrontStraight = upperWidth - (2 * upperCornerRadius)
+upperSideStraight = upperLength - (2 * upperCornerRadius)
+
+upperShellOutline = sketch(on = XY) {
+  front = line(start = [var -127mm, var 209mm], end = [var 127mm, var 209mm])
+  frontRight = arc(start = [var 127mm, var 209mm], end = [var 159mm, var 177mm], center = [var 127mm, var 177mm])
+  rightSide = line(start = [var 159mm, var 177mm], end = [var 159mm, var -177mm])
+  rearRight = arc(start = [var 159mm, var -177mm], end = [var 127mm, var -209mm], center = [var 127mm, var -177mm])
+  rear = line(start = [var 127mm, var -209mm], end = [var -127mm, var -209mm])
+  rearLeft = arc(start = [var -127mm, var -209mm], end = [var -159mm, var -177mm], center = [var -127mm, var -177mm])
+  leftSide = line(start = [var -159mm, var -177mm], end = [var -159mm, var 177mm])
+  frontLeft = arc(start = [var -159mm, var 177mm], end = [var -127mm, var 209mm], center = [var -127mm, var 177mm])
+
+  coincident([front.end, frontRight.start])
+  coincident([frontRight.end, rightSide.start])
+  coincident([rightSide.end, rearRight.start])
+  coincident([rearRight.end, rear.start])
+  coincident([rear.end, rearLeft.start])
+  coincident([rearLeft.end, leftSide.start])
+  coincident([leftSide.end, frontLeft.start])
+  coincident([frontLeft.end, front.start])
+  horizontal(front)
+  vertical(rightSide)
+  horizontal(rear)
+  vertical(leftSide)
+  tangent([front, frontRight])
+  tangent([frontRight, rightSide])
+  tangent([rightSide, rearRight])
+  tangent([rearRight, rear])
+  tangent([rear, rearLeft])
+  tangent([rearLeft, leftSide])
+  tangent([leftSide, frontLeft])
+  tangent([frontLeft, front])
+  horizontalDistance([ORIGIN, front.start]) == -127mm
+  verticalDistance([ORIGIN, front.start]) == 209mm
+  distance([front.start, front.end]) == upperFrontStraight
+  distance([rightSide.start, rightSide.end]) == upperSideStraight
+  equalLength([front, rear])
+  equalLength([rightSide, leftSide])
+  radius(frontRight) == upperCornerRadius
+  radius(rearRight) == upperCornerRadius
+  radius(rearLeft) == upperCornerRadius
+  radius(frontLeft) == upperCornerRadius
+}
+upperShellRegion = region(point = [0mm, 0mm], sketch = upperShellOutline)
+upperShellRaw = extrude(upperShellRegion, length = upperHeight, symmetric = true)
+upperInteriorCut = clone(unitBlock)
+  |> scale(
+       x = 300mm / 1mm,
+       y = 390mm / 1mm,
+       z = 78mm / 1mm,
+       global = true,
+     )
+  |> translate(z = -5mm, global = true)
+// Screw clearance holes — 3.6 mm radius, concentric with the lower tub mount bosses at ±124 mm X
+// Front pair (y = 156 mm), mid pair (y = 0 mm), rear pair (y = -162 mm)
+screwHoleFrontLeft = clone(unitCylinder)
+  |> scale(x = 3.6mm / 1mm, y = 3.6mm / 1mm, z = 86mm / 1mm, global = true)
+  |> translate(x = -124mm, y = 156mm, global = true)
+screwHoleFrontRight = clone(screwHoleFrontLeft)
+  |> translate(x = 248mm, global = true)
+screwHoleMidLeft = clone(screwHoleFrontLeft)
+  |> translate(y = -156mm, global = true)
+screwHoleMidRight = clone(screwHoleFrontRight)
+  |> translate(y = -156mm, global = true)
+screwHoleRearLeft = clone(screwHoleFrontLeft)
+  |> translate(y = -318mm, global = true)
+screwHoleRearRight = clone(screwHoleFrontRight)
+  |> translate(y = -318mm, global = true)
+upperShellVoided = subtract([upperShellRaw], tools = [
+  upperInteriorCut,
+  screwHoleFrontLeft,
+  screwHoleFrontRight,
+  screwHoleMidLeft,
+  screwHoleMidRight,
+  screwHoleRearLeft,
+  screwHoleRearRight
+])
+upperShellSkin = appearance(
+  upperShellVoided,
+  color = "#f4f7f6",
+  roughness = 66,
+  metalness = 0,
+  opacity = 56,
+)
+
+batteryServiceHatch = clone(unitBlock)
+  |> scale(
+       x = 126mm / 1mm,
+       y = 48mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -94mm, z = 42mm, global = true)
+  |> appearance(color = "#20282d", roughness = 72, metalness = 0)
+electronicsServiceHatch = clone(unitBlock)
+  |> scale(
+       x = 92mm / 1mm,
+       y = 58mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 62mm,
+       y = 24mm,
+       z = 42mm,
+       global = true,
+     )
+  |> appearance(color = "#20282d", roughness = 72, metalness = 0)
+fluidFillPanel = clone(unitBlock)
+  |> scale(
+       x = 72mm / 1mm,
+       y = 42mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -72mm,
+       y = 92mm,
+       z = 42mm,
+       global = true,
+     )
+  |> appearance(color = "#20282d", roughness = 72, metalness = 0)
+frontCameraPanel = clone(unitBlock)
+  |> scale(
+       x = 88mm / 1mm,
+       y = 4mm / 1mm,
+       z = 22mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 211mm, z = 18mm, global = true)
+  |> appearance(color = "#090d10", roughness = 58, metalness = 0)
+leftStereoLens = clone(unitCylinder)
+  |> scale(
+       x = 7mm / 1mm,
+       y = 7mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 90deg, global = true)
+  |> translate(
+       x = -24mm,
+       y = 214mm,
+       z = 18mm,
+       global = true,
+     )
+  |> appearance(color = "#22303a", roughness = 8, metalness = 0)
+rightStereoLens = clone(leftStereoLens)
+  |> translate(x = 48mm, global = true)
+frontIlluminatorWindow = clone(unitBlock)
+  |> scale(
+       x = 12mm / 1mm,
+       y = 2mm / 1mm,
+       z = 6mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 214.8mm, z = 18mm, global = true)
+  |> appearance(color = "#33d9d2", roughness = 28, metalness = 0)
+
+rightVentA = clone(unitBlock)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 30mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 160mm,
+       y = -68mm,
+       z = -10mm,
+       global = true,
+     )
+  |> appearance(color = "#10161a", roughness = 78, metalness = 0)
+rightVentB = clone(rightVentA)
+  |> translate(y = 14mm, global = true)
+rightVentC = clone(rightVentA)
+  |> translate(y = 28mm, global = true)
+rightVentD = clone(rightVentA)
+  |> translate(y = 42mm, global = true)
+rightVentE = clone(rightVentA)
+  |> translate(y = 56mm, global = true)
+leftVentA = clone(rightVentA)
+  |> translate(x = -320mm, global = true)
+leftVentB = clone(rightVentB)
+  |> translate(x = -320mm, global = true)
+leftVentC = clone(rightVentC)
+  |> translate(x = -320mm, global = true)
+leftVentD = clone(rightVentD)
+  |> translate(x = -320mm, global = true)
+leftVentE = clone(rightVentE)
+  |> translate(x = -320mm, global = true)
+
+frontSeam = clone(unitBlock)
+  |> scale(
+       x = 250mm / 1mm,
+       y = 2mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 205mm, z = -30mm, global = true)
+  |> appearance(color = "#13191d", roughness = 78, metalness = 0)
+leftSideSeam = clone(unitBlock)
+  |> scale(
+       x = 2mm / 1mm,
+       y = 285mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -156mm,
+       y = -4mm,
+       z = -30mm,
+       global = true,
+     )
+  |> appearance(color = "#13191d", roughness = 78, metalness = 0)
+rightSideSeam = clone(leftSideSeam)
+  |> translate(x = 312mm, global = true)
+rearServicePanel = clone(unitBlock)
+  |> scale(
+       x = 76mm / 1mm,
+       y = 4mm / 1mm,
+       z = 20mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -211mm, z = -6mm, global = true)
+  |> appearance(color = "#151c21", roughness = 68, metalness = 0)
+
+frontLeftShellScrew = clone(unitCylinder)
+  |> scale(
+       x = 3.4mm / 1mm,
+       y = 3.4mm / 1mm,
+       z = 1.8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -122mm,
+       y = 154mm,
+       z = 43mm,
+       global = true,
+     )
+  |> appearance(color = "#42494f", roughness = 34, metalness = 54)
+frontRightShellScrew = clone(frontLeftShellScrew)
+  |> translate(x = 244mm, global = true)
+rearLeftShellScrew = clone(frontLeftShellScrew)
+  |> translate(y = -304mm, global = true)
+rearRightShellScrew = clone(frontRightShellScrew)
+  |> translate(y = -304mm, global = true)
+midLeftShellScrew = clone(frontLeftShellScrew)
+  |> translate(y = -152mm, global = true)
+midRightShellScrew = clone(frontRightShellScrew)
+  |> translate(y = -152mm, global = true)
+
+export upperShell = flatten([
+  upperShellSkin,
+  batteryServiceHatch,
+  electronicsServiceHatch,
+  fluidFillPanel,
+  frontCameraPanel,
+  leftStereoLens,
+  rightStereoLens,
+  frontIlluminatorWindow,
+  rightVentA,
+  rightVentB,
+  rightVentC,
+  rightVentD,
+  rightVentE,
+  leftVentA,
+  leftVentB,
+  leftVentC,
+  leftVentD,
+  leftVentE,
+  frontSeam,
+  leftSideSeam,
+  rightSideSeam,
+  rearServicePanel,
+  frontLeftShellScrew,
+  frontRightShellScrew,
+  rearLeftShellScrew,
+  rearRightShellScrew,
+  midLeftShellScrew,
+  midRightShellScrew
+])
+hide(upperShellOutline)

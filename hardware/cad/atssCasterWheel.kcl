@@ -1,0 +1,115 @@
+// ATSS rear caster wheel
+// Single centerline swivel caster with mounting plate, fasteners, fork, wheel, and clearance envelope.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+casterWheelSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 15mm, var 0mm], construction = true)
+  wheel = circle(start = [var 15mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, wheel.center])
+  coincident([radiusGuide.end, wheel.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == 15mm
+}
+casterWheelRegion = region(point = [0mm, 0mm], sketch = casterWheelSketch)
+casterWheelTire = extrude(casterWheelRegion, length = 14mm, symmetric = true)
+  |> appearance(color = "#171b1f", roughness = 86, metalness = 0)
+leftFork = clone(unitBlock)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 17mm / 1mm,
+       z = 34mm / 1mm,
+       global = true,
+     )
+  |> translate(x = -11mm, z = 8mm, global = true)
+  |> appearance(color = "#5c646b", roughness = 42, metalness = 46)
+rightFork = clone(leftFork)
+  |> translate(x = 22mm, global = true)
+axlePin = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 28mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> appearance(color = "#262b30", roughness = 34, metalness = 64)
+swivelDisk = clone(unitCylinder)
+  |> scale(
+       x = 16mm / 1mm,
+       y = 16mm / 1mm,
+       z = 5mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 27mm, global = true)
+  |> appearance(color = "#606870", roughness = 40, metalness = 50)
+mountStem = clone(unitCylinder)
+  |> scale(
+       x = 4mm / 1mm,
+       y = 4mm / 1mm,
+       z = 20mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 39mm, global = true)
+  |> appearance(color = "#3a4148", roughness = 40, metalness = 54)
+mountingPlate = clone(unitBlock)
+  |> scale(
+       x = 54mm / 1mm,
+       y = 44mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 51mm, global = true)
+  |> appearance(color = "#4b545c", roughness = 54, metalness = 42)
+frontLeftFastener = clone(unitCylinder)
+  |> scale(
+       x = 2.6mm / 1mm,
+       y = 2.6mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -18mm,
+       y = 14mm,
+       z = 54mm,
+       global = true,
+     )
+  |> appearance(color = "#c0c5c9", roughness = 28, metalness = 72)
+frontRightFastener = clone(frontLeftFastener)
+  |> translate(x = 36mm, global = true)
+rearLeftFastener = clone(frontLeftFastener)
+  |> translate(y = -28mm, global = true)
+rearRightFastener = clone(frontRightFastener)
+  |> translate(y = -28mm, global = true)
+clearanceEnvelope = clone(unitCylinder)
+  |> scale(
+       x = 25mm / 1mm,
+       y = 25mm / 1mm,
+       z = 1mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 2mm, global = true)
+  |> appearance(
+       color = "#35d6c7",
+       roughness = 30,
+       metalness = 0,
+       opacity = 18,
+     )
+
+export casterWheel = flatten([
+  casterWheelTire,
+  leftFork,
+  rightFork,
+  axlePin,
+  swivelDisk,
+  mountStem,
+  mountingPlate,
+  frontLeftFastener,
+  frontRightFastener,
+  rearLeftFastener,
+  rearRightFastener,
+  clearanceEnvelope
+])
+hide(casterWheelSketch)

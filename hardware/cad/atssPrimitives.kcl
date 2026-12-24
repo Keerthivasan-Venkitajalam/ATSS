@@ -1,0 +1,54 @@
+// ATSS primitive solids
+// Shared hidden seed block and cylinder for ATSS modules.
+@settings(defaultLengthUnit = mm)
+
+unitBlockSketch = sketch(on = XY) {
+  s1 = line(start = [var -0.5mm, var -0.5mm], end = [var 0.5mm, var -0.5mm])
+  s2 = line(start = [var 0.5mm, var -0.5mm], end = [var 0.5mm, var 0.5mm])
+  s3 = line(start = [var 0.5mm, var 0.5mm], end = [var -0.5mm, var 0.5mm])
+  s4 = line(start = [var -0.5mm, var 0.5mm], end = [var -0.5mm, var -0.5mm])
+
+  coincident([s1.end, s2.start])
+  coincident([s2.end, s3.start])
+  coincident([s3.end, s4.start])
+  coincident([s4.end, s1.start])
+  coincident([s1.start, [-0.5mm, -0.5mm]])
+  horizontal(s1)
+  vertical(s2)
+  horizontal(s3)
+  vertical(s4)
+  horizontalDistance([s1.start, s1.end]) == 1mm
+  verticalDistance([s2.start, s2.end]) == 1mm
+}
+unitBlockRegion = region(point = [0mm, 0mm], sketch = unitBlockSketch)
+export unitBlock = extrude(unitBlockRegion, length = 1mm, symmetric = true)
+  |> appearance(
+       color = "#000000",
+       opacity = 0,
+       roughness = 100,
+       metalness = 0,
+     )
+hide(unitBlockSketch)
+
+unitCylinderSketch = sketch(on = XY) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 1mm, var 0mm], construction = true)
+  c = circle(start = [var 1mm, var 0mm], center = [var 0mm, var 0mm])
+
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, c.center])
+  coincident([radiusGuide.end, c.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == 1mm
+}
+unitCylinderRegion = region(point = [0mm, 0mm], sketch = unitCylinderSketch)
+export unitCylinder = extrude(unitCylinderRegion, length = 1mm, symmetric = true)
+  |> appearance(
+       color = "#000000",
+       opacity = 0,
+       roughness = 100,
+       metalness = 0,
+     )
+hide(unitCylinderSketch)
+
+hiddenUnitBlock = hide(unitBlock)
+hiddenUnitCylinder = hide(unitCylinder)

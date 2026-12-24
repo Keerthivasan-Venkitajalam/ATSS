@@ -1,0 +1,366 @@
+// ATSS lower tub
+// Fabrication-oriented PETG lower tub with aligned sensor cavities, wheel wells, ribs, bosses, partitions, and cable channels.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+outerWidth = 320mm
+outerLength = 420mm
+cornerRadius = 34mm
+lowerTubHeight = 58mm
+wallThickness = 3.5mm
+frontRearStraight = outerWidth - (2 * cornerRadius)
+sideStraight = outerLength - (2 * cornerRadius)
+
+lowerTubOutline = sketch(on = XY) {
+  front = line(start = [var -126mm, var 210mm], end = [var 126mm, var 210mm])
+  frontRight = arc(start = [var 126mm, var 210mm], end = [var 160mm, var 176mm], center = [var 126mm, var 176mm])
+  rightSide = line(start = [var 160mm, var 176mm], end = [var 160mm, var -176mm])
+  rearRight = arc(start = [var 160mm, var -176mm], end = [var 126mm, var -210mm], center = [var 126mm, var -176mm])
+  rear = line(start = [var 126mm, var -210mm], end = [var -126mm, var -210mm])
+  rearLeft = arc(start = [var -126mm, var -210mm], end = [var -160mm, var -176mm], center = [var -126mm, var -176mm])
+  leftSide = line(start = [var -160mm, var -176mm], end = [var -160mm, var 176mm])
+  frontLeft = arc(start = [var -160mm, var 176mm], end = [var -126mm, var 210mm], center = [var -126mm, var 176mm])
+
+  coincident([front.end, frontRight.start])
+  coincident([frontRight.end, rightSide.start])
+  coincident([rightSide.end, rearRight.start])
+  coincident([rearRight.end, rear.start])
+  coincident([rear.end, rearLeft.start])
+  coincident([rearLeft.end, leftSide.start])
+  coincident([leftSide.end, frontLeft.start])
+  coincident([frontLeft.end, front.start])
+  horizontal(front)
+  vertical(rightSide)
+  horizontal(rear)
+  vertical(leftSide)
+  tangent([front, frontRight])
+  tangent([frontRight, rightSide])
+  tangent([rightSide, rearRight])
+  tangent([rearRight, rear])
+  tangent([rear, rearLeft])
+  tangent([rearLeft, leftSide])
+  tangent([leftSide, frontLeft])
+  tangent([frontLeft, front])
+  horizontalDistance([ORIGIN, front.start]) == -126mm
+  verticalDistance([ORIGIN, front.start]) == 210mm
+  distance([front.start, front.end]) == frontRearStraight
+  distance([rightSide.start, rightSide.end]) == sideStraight
+  equalLength([front, rear])
+  equalLength([rightSide, leftSide])
+  radius(frontRight) == cornerRadius
+  radius(rearRight) == cornerRadius
+  radius(rearLeft) == cornerRadius
+  radius(frontLeft) == cornerRadius
+}
+lowerTubRegion = region(point = [0mm, 0mm], sketch = lowerTubOutline)
+lowerTubOuter = extrude(lowerTubRegion, length = lowerTubHeight, symmetric = true)
+
+interiorReliefCut = clone(unitBlock)
+  |> scale(
+       x = 286mm / 1mm,
+       y = 356mm / 1mm,
+       z = 54mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 5mm, global = true)
+usbPortCut = clone(unitBlock)
+  |> scale(
+       x = 24mm / 1mm,
+       y = 34mm / 1mm,
+       z = 15mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 160mm,
+       y = -82mm,
+       z = -2mm,
+       global = true,
+     )
+leftWheelPocketCut = clone(unitBlock)
+  |> scale(
+       x = 54mm / 1mm,
+       y = 108mm / 1mm,
+       z = 72mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -160mm,
+       y = -12mm,
+       z = -7mm,
+       global = true,
+     )
+rightWheelPocketCut = clone(leftWheelPocketCut)
+  |> translate(x = 320mm, global = true)
+// 6x cliff sensor clearance holes — 50 mm pitch, matching frontIrSensor1-6 in main.kcl
+// x = -125, -75, -25, +25, +75, +125 mm; 10 mm behind front edge
+frontIrCutA = clone(unitCylinder)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 8mm / 1mm,
+       z = 28mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -125mm,
+       y = 200mm,
+       z = -29mm,
+       global = true,
+     )
+frontIrCutB = clone(frontIrCutA)
+  |> translate(x = 50mm, global = true)
+frontIrCutC = clone(frontIrCutA)
+  |> translate(x = 100mm, global = true)
+frontIrCutD = clone(frontIrCutA)
+  |> translate(x = 150mm, global = true)
+frontIrCutE = clone(frontIrCutA)
+  |> translate(x = 200mm, global = true)
+frontIrCutF = clone(frontIrCutA)
+  |> translate(x = 250mm, global = true)
+
+lowerTubVoided = subtract(
+  [lowerTubOuter],
+  tools = [
+    interiorReliefCut,
+    usbPortCut,
+    leftWheelPocketCut,
+    rightWheelPocketCut,
+    frontIrCutA,
+    frontIrCutB,
+    frontIrCutC,
+    frontIrCutD,
+    frontIrCutE,
+    frontIrCutF
+  ],
+)
+
+frontPartition = clone(unitBlock)
+  |> scale(
+       x = 258mm / 1mm,
+       y = wallThickness / 1mm,
+       z = 33mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 52mm, z = -7mm, global = true)
+rearPartition = clone(frontPartition)
+  |> translate(y = -157mm, global = true)
+centerCableDivider = clone(unitBlock)
+  |> scale(
+       x = wallThickness / 1mm,
+       y = 150mm / 1mm,
+       z = 28mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -28mm, z = -9mm, global = true)
+fluidCompartmentBulkhead = clone(unitBlock)
+  |> scale(
+       x = 112mm / 1mm,
+       y = wallThickness / 1mm,
+       z = 30mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -70mm,
+       y = 112mm,
+       z = -8mm,
+       global = true,
+     )
+frontCrossRib = clone(unitBlock)
+  |> scale(
+       x = 254mm / 1mm,
+       y = 6mm / 1mm,
+       z = 7mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 147mm, z = -21mm, global = true)
+midCrossRib = clone(frontCrossRib)
+  |> translate(y = -95mm, global = true)
+rearCrossRib = clone(frontCrossRib)
+  |> translate(y = -255mm, global = true)
+leftLongRib = clone(unitBlock)
+  |> scale(
+       x = 6mm / 1mm,
+       y = 290mm / 1mm,
+       z = 7mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -102mm,
+       y = -2mm,
+       z = -21mm,
+       global = true,
+     )
+rightLongRib = clone(leftLongRib)
+  |> translate(x = 204mm, global = true)
+centerLongRib = clone(leftLongRib)
+  |> translate(x = 102mm, y = -8mm, global = true)
+leftWheelWellLip = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 112mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -132mm,
+       y = -12mm,
+       z = 8mm,
+       global = true,
+     )
+rightWheelWellLip = clone(leftWheelWellLip)
+  |> translate(x = 264mm, global = true)
+leftWheelWellBridge = clone(unitBlock)
+  |> scale(
+       x = 40mm / 1mm,
+       y = 8mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -145mm,
+       y = 43mm,
+       z = 8mm,
+       global = true,
+     )
+rightWheelWellBridge = clone(leftWheelWellBridge)
+  |> translate(x = 290mm, global = true)
+
+frontLeftMountBossRaw = clone(unitCylinder)
+  |> scale(
+       x = 7mm / 1mm,
+       y = 7mm / 1mm,
+       z = 30mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -124mm,
+       y = 156mm,
+       z = -6mm,
+       global = true,
+     )
+frontRightMountBossRaw = clone(frontLeftMountBossRaw)
+  |> translate(x = 248mm, global = true)
+rearLeftMountBossRaw = clone(frontLeftMountBossRaw)
+  |> translate(y = -318mm, global = true)
+rearRightMountBossRaw = clone(frontRightMountBossRaw)
+  |> translate(y = -318mm, global = true)
+midLeftMountBossRaw = clone(frontLeftMountBossRaw)
+  |> translate(y = -156mm, global = true)
+midRightMountBossRaw = clone(frontRightMountBossRaw)
+  |> translate(y = -156mm, global = true)
+frontLeftMountHole = clone(unitCylinder)
+  |> scale(
+       x = 2.2mm / 1mm,
+       y = 2.2mm / 1mm,
+       z = 36mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -124mm,
+       y = 156mm,
+       z = -6mm,
+       global = true,
+     )
+frontRightMountHole = clone(frontLeftMountHole)
+  |> translate(x = 248mm, global = true)
+rearLeftMountHole = clone(frontLeftMountHole)
+  |> translate(y = -318mm, global = true)
+rearRightMountHole = clone(frontRightMountHole)
+  |> translate(y = -318mm, global = true)
+midLeftMountHole = clone(frontLeftMountHole)
+  |> translate(y = -156mm, global = true)
+midRightMountHole = clone(frontRightMountHole)
+  |> translate(y = -156mm, global = true)
+mountBosses = subtract(
+  [
+    frontLeftMountBossRaw,
+    frontRightMountBossRaw,
+    rearLeftMountBossRaw,
+    rearRightMountBossRaw,
+    midLeftMountBossRaw,
+    midRightMountBossRaw
+  ],
+  tools = [
+    frontLeftMountHole,
+    frontRightMountHole,
+    rearLeftMountHole,
+    rearRightMountHole,
+    midLeftMountHole,
+    midRightMountHole
+  ],
+)
+
+frontSensorCableChannel = clone(unitBlock)
+  |> scale(
+       x = 250mm / 1mm,
+       y = 7mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(y = 180mm, z = -16mm, global = true)
+leftSideCableChannel = clone(unitBlock)
+  |> scale(
+       x = 7mm / 1mm,
+       y = 138mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -124mm,
+       y = 80mm,
+       z = -16mm,
+       global = true,
+     )
+rightSideCableChannel = clone(leftSideCableChannel)
+  |> translate(x = 248mm, global = true)
+mainHarnessChannel = clone(unitBlock)
+  |> scale(
+       x = 9mm / 1mm,
+       y = 245mm / 1mm,
+       z = 3.2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 8mm,
+       y = 12mm,
+       z = -15mm,
+       global = true,
+     )
+
+lowerTubStructural = appearance(
+  flatten([
+    lowerTubVoided,
+    frontPartition,
+    rearPartition,
+    centerCableDivider,
+    fluidCompartmentBulkhead,
+    frontCrossRib,
+    midCrossRib,
+    rearCrossRib,
+    leftLongRib,
+    rightLongRib,
+    centerLongRib,
+    leftWheelWellLip,
+    rightWheelWellLip,
+    leftWheelWellBridge,
+    rightWheelWellBridge,
+    mountBosses
+  ]),
+  color = "#273038",
+  roughness = 80,
+  metalness = 0,
+)
+cableChannels = appearance(
+  flatten([
+    frontSensorCableChannel,
+    leftSideCableChannel,
+    rightSideCableChannel,
+    mainHarnessChannel
+  ]),
+  color = "#12181c",
+  roughness = 74,
+  metalness = 0,
+)
+
+export lowerTub = flatten([lowerTubStructural, cableChannels])
+hide(lowerTubOutline)

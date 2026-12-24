@@ -1,0 +1,13 @@
+*.exe
+sim/sim
+tests/test_core
+tests/test_model
+models/yolox_*.onnx
+models/three.min.js
+ml/surfaces/
+*.items.jpg
+ml/data/
+__pycache__/
+.claude/
+pi/engine.so
+*.dll

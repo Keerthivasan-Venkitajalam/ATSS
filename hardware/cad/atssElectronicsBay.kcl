@@ -1,0 +1,538 @@
+// ATSS electronics bay
+// Organized internal package with separate battery tray, electronics bay, fluid system, cable channels, and USB-C charging insert.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+batteryTrayFloor = clone(unitBlock)
+  |> scale(
+       x = 154mm / 1mm,
+       y = 60mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -76mm,
+       y = -88mm,
+       z = 2mm,
+       global = true,
+     )
+  |> appearance(color = "#2d343b", roughness = 68, metalness = 24)
+batteryLeftRail = clone(unitBlock)
+  |> scale(
+       x = 154mm / 1mm,
+       y = 4mm / 1mm,
+       z = 13mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -76mm,
+       y = -119mm,
+       z = 10mm,
+       global = true,
+     )
+  |> appearance(color = "#2d343b", roughness = 68, metalness = 24)
+batteryRightRail = clone(batteryLeftRail)
+  |> translate(y = 62mm, global = true)
+batteryRearStop = clone(unitBlock)
+  |> scale(
+       x = 6mm / 1mm,
+       y = 56mm / 1mm,
+       z = 16mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -154mm,
+       y = -88mm,
+       z = 11mm,
+       global = true,
+     )
+  |> appearance(color = "#2d343b", roughness = 68, metalness = 24)
+batteryFrontStop = clone(batteryRearStop)
+  |> translate(x = 156mm, global = true)
+lipoBattery = clone(unitBlock)
+  |> scale(
+       x = 140mm / 1mm,
+       y = 46mm / 1mm,
+       z = 34mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -76mm,
+       y = -88mm,
+       z = 24mm,
+       global = true,
+     )
+  |> appearance(color = "#2b67b8", roughness = 54, metalness = 0)
+batteryStrapA = clone(unitBlock)
+  |> scale(
+       x = 16mm / 1mm,
+       y = 54mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -112mm,
+       y = -88mm,
+       z = 43mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+batteryStrapB = clone(batteryStrapA)
+  |> translate(x = 72mm, global = true)
+batteryConnector = clone(unitBlock)
+  |> scale(
+       x = 16mm / 1mm,
+       y = 10mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 4mm,
+       y = -116mm,
+       z = 28mm,
+       global = true,
+     )
+  |> appearance(color = "#d8d050", roughness = 38, metalness = 0)
+
+mainElectronicsPlate = clone(unitBlock)
+  |> scale(
+       x = 126mm / 1mm,
+       y = 132mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 72mm,
+       y = -12mm,
+       z = 2mm,
+       global = true,
+     )
+  |> appearance(color = "#303840", roughness = 64, metalness = 22)
+esp32Board = clone(unitBlock)
+  |> scale(
+       x = 58mm / 1mm,
+       y = 31mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 55mm,
+       y = 32mm,
+       z = 15mm,
+       global = true,
+     )
+  |> appearance(color = "#137c48", roughness = 58, metalness = 0)
+esp32Module = clone(unitBlock)
+  |> scale(
+       x = 27mm / 1mm,
+       y = 18mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 50mm,
+       y = 32mm,
+       z = 18mm,
+       global = true,
+     )
+  |> appearance(color = "#20272d", roughness = 55, metalness = 8)
+esp32UsbSocket = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 7mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 86mm,
+       y = 32mm,
+       z = 18.5mm,
+       global = true,
+     )
+  |> appearance(color = "#c7cbd0", roughness = 26, metalness = 72)
+// Spec §8.3: TB67H420FTG (10V–47V, 4.5A peak, internal MOSFET, no large heatsink needed)
+// Replaces the rejected L298N (BJT voltage drop) and DRV8833 (max 11.8V — unsafe on 14.8V LiPo)
+motorDriverBoard = clone(unitBlock)
+  |> scale(
+       x = 40mm / 1mm,
+       y = 40mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 62mm,
+       y = -52mm,
+       z = 15mm,
+       global = true,
+     )
+  |> appearance(color = "#1c3a6e", roughness = 56, metalness = 0)
+// TB67H420FTG uses internal MOSFET chopping — only a small thermal pad needed, no large heatsink
+driverHeatSink = clone(unitBlock)
+  |> scale(
+       x = 18mm / 1mm,
+       y = 18mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 62mm,
+       y = -52mm,
+       z = 20mm,
+       global = true,
+     )
+  |> appearance(color = "#7a7f84", roughness = 32, metalness = 68)
+driverTerminalA = clone(unitBlock)
+  |> scale(
+       x = 28mm / 1mm,
+       y = 8mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 62mm,
+       y = -76mm,
+       z = 20mm,
+       global = true,
+     )
+  |> appearance(color = "#2269b2", roughness = 48, metalness = 0)
+driverTerminalB = clone(driverTerminalA)
+  |> translate(y = 46mm, global = true)
+powerDistributionBoard = clone(unitBlock)
+  |> scale(
+       x = 48mm / 1mm,
+       y = 34mm / 1mm,
+       z = 1.8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 104mm,
+       y = 74mm,
+       z = 15mm,
+       global = true,
+     )
+  |> appearance(color = "#0f6a36", roughness = 58, metalness = 0)
+powerFuseBlock = clone(unitBlock)
+  |> scale(
+       x = 28mm / 1mm,
+       y = 9mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 104mm,
+       y = 58mm,
+       z = 20mm,
+       global = true,
+     )
+  |> appearance(color = "#f0d34a", roughness = 36, metalness = 0)
+terminalBlockPositive = clone(unitBlock)
+  |> scale(
+       x = 30mm / 1mm,
+       y = 10mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 128mm,
+       y = 8mm,
+       z = 20mm,
+       global = true,
+     )
+  |> appearance(color = "#d44a37", roughness = 46, metalness = 0)
+terminalBlockGround = clone(terminalBlockPositive)
+  |> translate(y = -22mm, global = true)
+  |> appearance(color = "#1c2328", roughness = 54, metalness = 0)
+imuMpu6050 = clone(unitBlock)
+  |> scale(
+       x = 22mm / 1mm,
+       y = 16mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 2mm,
+       y = 6mm,
+       z = 14mm,
+       global = true,
+     )
+  |> appearance(color = "#7656c7", roughness = 56, metalness = 0)
+
+espStandoffA = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 12mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 31mm,
+       y = 18mm,
+       z = 8mm,
+       global = true,
+     )
+  |> appearance(color = "#d0d4d7", roughness = 34, metalness = 64)
+espStandoffB = clone(espStandoffA)
+  |> translate(x = 48mm, global = true)
+espStandoffC = clone(espStandoffA)
+  |> translate(y = 28mm, global = true)
+espStandoffD = clone(espStandoffB)
+  |> translate(y = 28mm, global = true)
+driverStandoffA = clone(espStandoffA)
+  |> translate(x = 2mm, y = -92mm, global = true)
+driverStandoffB = clone(driverStandoffA)
+  |> translate(x = 50mm, global = true)
+driverStandoffC = clone(driverStandoffA)
+  |> translate(y = 44mm, global = true)
+driverStandoffD = clone(driverStandoffB)
+  |> translate(y = 44mm, global = true)
+pdbStandoffA = clone(espStandoffA)
+  |> translate(x = 52mm, y = 42mm, global = true)
+pdbStandoffB = clone(pdbStandoffA)
+  |> translate(x = 40mm, global = true)
+pdbStandoffC = clone(pdbStandoffA)
+  |> translate(y = 28mm, global = true)
+pdbStandoffD = clone(pdbStandoffB)
+  |> translate(y = 28mm, global = true)
+
+fluidTrayFloor = clone(unitBlock)
+  |> scale(
+       x = 126mm / 1mm,
+       y = 82mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -68mm,
+       y = 88mm,
+       z = 2mm,
+       global = true,
+     )
+  |> appearance(color = "#263036", roughness = 70, metalness = 18)
+cleanWaterReservoir = clone(unitBlock)
+  |> scale(
+       x = 78mm / 1mm,
+       y = 50mm / 1mm,
+       z = 44mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -78mm,
+       y = 92mm,
+       z = 27mm,
+       global = true,
+     )
+  |> appearance(
+       color = "#55cdd3",
+       roughness = 18,
+       metalness = 0,
+       opacity = 48,
+     )
+reservoirCap = clone(unitCylinder)
+  |> scale(
+       x = 10mm / 1mm,
+       y = 10mm / 1mm,
+       z = 5mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -102mm,
+       y = 112mm,
+       z = 52mm,
+       global = true,
+     )
+  |> appearance(color = "#1c2429", roughness = 60, metalness = 0)
+miniPumpMotor = clone(unitCylinder)
+  |> scale(
+       x = 12mm / 1mm,
+       y = 12mm / 1mm,
+       z = 34mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 90deg, global = true)
+  |> translate(
+       x = 30mm,
+       y = 94mm,
+       z = 26mm,
+       global = true,
+     )
+  |> appearance(color = "#323a42", roughness = 56, metalness = 26)
+pumpHead = clone(unitBlock)
+  |> scale(
+       x = 20mm / 1mm,
+       y = 14mm / 1mm,
+       z = 16mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 30mm,
+       y = 72mm,
+       z = 26mm,
+       global = true,
+     )
+  |> appearance(color = "#dadfe2", roughness = 34, metalness = 36)
+fluidOutletTube = clone(unitCylinder)
+  |> scale(
+       x = 2.6mm / 1mm,
+       y = 2.6mm / 1mm,
+       z = 96mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 90deg, global = true)
+  |> translate(
+       x = 18mm,
+       y = 122mm,
+       z = 30mm,
+       global = true,
+     )
+  |> appearance(color = "#35d6c7", roughness = 42, metalness = 0)
+fluidReturnTube = clone(unitCylinder)
+  |> scale(
+       x = 2.6mm / 1mm,
+       y = 2.6mm / 1mm,
+       z = 78mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(
+       x = -27mm,
+       y = 122mm,
+       z = 36mm,
+       global = true,
+     )
+  |> appearance(color = "#35d6c7", roughness = 42, metalness = 0)
+
+mainCableSpine = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 260mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 4mm,
+       y = 0mm,
+       z = 8mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+motorHarnessLeft = clone(unitBlock)
+  |> scale(
+       x = 76mm / 1mm,
+       y = 5mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -38mm,
+       y = -20mm,
+       z = 9mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+motorHarnessRight = clone(unitBlock)
+  |> scale(
+       x = 76mm / 1mm,
+       y = 5mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 80mm,
+       y = -20mm,
+       z = 9mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+frontSensorHarness = clone(unitBlock)
+  |> scale(
+       x = 178mm / 1mm,
+       y = 4mm / 1mm,
+       z = 3mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -30mm,
+       y = 142mm,
+       z = 9mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+usbCInsert = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 16mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 161mm,
+       y = -82mm,
+       z = 18mm,
+       global = true,
+     )
+  |> appearance(color = "#cbd0d4", roughness = 26, metalness = 72)
+usbCReceptacle = clone(unitBlock)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 10mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 166mm,
+       y = -82mm,
+       z = 18mm,
+       global = true,
+     )
+  |> appearance(color = "#101417", roughness = 56, metalness = 0)
+
+export electronicsBay = flatten([
+  batteryTrayFloor,
+  batteryLeftRail,
+  batteryRightRail,
+  batteryRearStop,
+  batteryFrontStop,
+  lipoBattery,
+  batteryStrapA,
+  batteryStrapB,
+  batteryConnector,
+  mainElectronicsPlate,
+  esp32Board,
+  esp32Module,
+  esp32UsbSocket,
+  motorDriverBoard,
+  driverHeatSink,
+  driverTerminalA,
+  driverTerminalB,
+  powerDistributionBoard,
+  powerFuseBlock,
+  terminalBlockPositive,
+  terminalBlockGround,
+  imuMpu6050,
+  espStandoffA,
+  espStandoffB,
+  espStandoffC,
+  espStandoffD,
+  driverStandoffA,
+  driverStandoffB,
+  driverStandoffC,
+  driverStandoffD,
+  pdbStandoffA,
+  pdbStandoffB,
+  pdbStandoffC,
+  pdbStandoffD,
+  fluidTrayFloor,
+  cleanWaterReservoir,
+  reservoirCap,
+  miniPumpMotor,
+  pumpHead,
+  fluidOutletTube,
+  fluidReturnTube,
+  mainCableSpine,
+  motorHarnessLeft,
+  motorHarnessRight,
+  frontSensorHarness,
+  usbCInsert,
+  usbCReceptacle
+])

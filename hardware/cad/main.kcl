@@ -1,0 +1,139 @@
+// ATSS engineering prototype assembly
+// Fabrication-oriented autonomous tabletop sterilization robot with realistic chassis, drive, sensors, electronics, and cleaning subsystem.
+@settings(defaultLengthUnit = mm)
+
+import lowerTub from "atssChassisLowerTub.kcl"
+import upperShell from "atssChassisUpperShell.kcl"
+import frontBumper from "atssFrontBumper.kcl"
+import driveWheel from "atssDriveWheel.kcl"
+import motorBracket from "atssMotorBracket.kcl"
+import casterWheel from "atssCasterWheel.kcl"
+import cleaningAssembly from "atssCleaningAssembly.kcl"
+import topSensorModule from "atssTopSensorModule.kcl"
+import electronicsBay from "atssElectronicsBay.kcl"
+import irCliffSensor from "atssIrCliffSensor.kcl"
+
+chassisLength = 420mm
+chassisWidth = 320mm
+bodyTopZ = 130mm
+overallHeight = 165mm
+topSensorMountZ = 132mm
+rollerCleaningWidth = 250mm
+
+tubZ = 29mm
+shellZ = 89mm
+cleaningY = 236mm
+cleaningZ = 20mm
+wheelX = 157mm
+wheelY = -12mm
+// Fix: tireRadius = 30 mm → wheel bottom = wheelZ - 30 = 0 (ground contact)
+wheelZ = 30mm
+motorX = 101mm
+motorY = -12mm
+motorZ = 15mm
+casterY = -166mm
+// Fix: casterWheel tire radius = 15 mm → casterZ = 15 (ground contact)
+casterZ = 15mm
+
+lowerTubPlaced = lowerTub
+  |> translate(z = tubZ, global = true)
+upperShellPlaced = upperShell
+  |> translate(z = shellZ, global = true)
+frontBumperPlaced = frontBumper
+  |> translate(y = 214mm, z = 70mm, global = true)
+cleaningAssemblyPlaced = cleaningAssembly
+  |> translate(y = cleaningY, z = cleaningZ, global = true)
+topSensorModulePlaced = topSensorModule
+  |> translate(z = topSensorMountZ, global = true)
+electronicsBayPlaced = electronicsBay
+  |> translate(z = 13mm, global = true)
+
+leftDriveWheel = driveWheel
+  |> translate(
+       x = -wheelX,
+       y = wheelY,
+       z = wheelZ,
+       global = true,
+     )
+rightDriveWheel = clone(driveWheel)
+  |> translate(
+       x = wheelX,
+       y = wheelY,
+       z = wheelZ,
+       global = true,
+     )
+leftMotorBracket = motorBracket
+  |> scale(
+       x = -1,
+       y = 1,
+       z = 1,
+       global = true,
+     )
+  |> translate(
+       x = -motorX,
+       y = motorY,
+       z = motorZ,
+       global = true,
+     )
+rightMotorBracket = clone(motorBracket)
+  |> translate(
+       x = motorX,
+       y = motorY,
+       z = motorZ,
+       global = true,
+     )
+rearCenterCaster = casterWheel
+  |> translate(
+       x = 0mm,
+       y = casterY,
+       z = casterZ,
+       global = true,
+     )
+
+// 6x TCRT5000 front cliff sensor array
+// Spec: 6 sensors evenly spaced ~50 mm pitch, 10 mm behind front edge, angled 15° downward
+// X positions: -125, -75, -25, +25, +75, +125 mm (centred on chassis)
+frontIrSensor1 = irCliffSensor
+  |> rotate(axis = X, angle = 15deg, global = true)
+  |> translate(x = -125mm, y = 200mm, z = 6mm, global = true)
+frontIrSensor2 = clone(frontIrSensor1)
+  |> translate(x = 50mm, global = true)
+frontIrSensor3 = clone(frontIrSensor1)
+  |> translate(x = 100mm, global = true)
+frontIrSensor4 = clone(frontIrSensor1)
+  |> translate(x = 150mm, global = true)
+frontIrSensor5 = clone(frontIrSensor1)
+  |> translate(x = 200mm, global = true)
+frontIrSensor6 = clone(frontIrSensor1)
+  |> translate(x = 250mm, global = true)
+// 2x outboard side sensors just ahead of the drive wheels. The front row spans
+// +-125 mm but the wheels are at +-157 mm, so at shallow angles a wheel would
+// reach the table edge first. See docs/DESIGN_REVIEW.md.
+sideIrSensorLeft = irCliffSensor
+  |> translate(x = -168mm, y = 33mm, z = 6mm, global = true)
+sideIrSensorRight = clone(sideIrSensorLeft)
+  |> translate(x = 336mm, global = true)
+
+atssEngineeringPrototype = flatten([
+  lowerTubPlaced,
+  upperShellPlaced,
+  frontBumperPlaced,
+  cleaningAssemblyPlaced,
+  topSensorModulePlaced,
+  electronicsBayPlaced,
+  leftDriveWheel,
+  rightDriveWheel,
+  leftMotorBracket,
+  rightMotorBracket,
+  rearCenterCaster,
+  frontIrSensor1,
+  frontIrSensor2,
+  frontIrSensor3,
+  frontIrSensor4,
+  frontIrSensor5,
+  frontIrSensor6,
+  sideIrSensorLeft,
+  sideIrSensorRight
+])
+
+export atssReferenceAssembly = atssEngineeringPrototype

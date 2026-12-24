@@ -1,0 +1,308 @@
+// ATSS cleaning assembly
+// Engineered front roller subsystem with spray manifold, tubing, vacuum intake, debris channel, squeegee, and service brackets.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+rollerRadius = 18mm
+rollerWidth = 250mm
+
+rollerSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 18mm, var 0mm], construction = true)
+  roller = circle(start = [var 18mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, roller.center])
+  coincident([radiusGuide.end, roller.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == rollerRadius
+}
+rollerRegion = region(point = [0mm, 0mm], sketch = rollerSketch)
+microfiberRoller = extrude(rollerRegion, length = rollerWidth, symmetric = true)
+  |> translate(y = 24mm, global = true)
+  |> appearance(color = "#2c95c8", roughness = 94, metalness = 0)
+
+rollerAxleSketch = sketch(on = YZ) {
+  radiusGuide = line(start = [var 0mm, var 0mm], end = [var 4mm, var 0mm], construction = true)
+  axle = circle(start = [var 4mm, var 0mm], center = [var 0mm, var 0mm])
+  coincident([radiusGuide.start, ORIGIN])
+  coincident([radiusGuide.start, axle.center])
+  coincident([radiusGuide.end, axle.start])
+  horizontal(radiusGuide)
+  horizontalDistance([radiusGuide.start, radiusGuide.end]) == 4mm
+}
+rollerAxleRegion = region(point = [0mm, 0mm], sketch = rollerAxleSketch)
+rollerAxle = extrude(rollerAxleRegion, length = 286mm, symmetric = true)
+  |> translate(y = 24mm, global = true)
+  |> appearance(color = "#262c30", roughness = 36, metalness = 58)
+
+leftSideBracket = clone(unitBlock)
+  |> scale(
+       x = 9mm / 1mm,
+       y = 102mm / 1mm,
+       z = 56mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -142mm,
+       y = -13mm,
+       z = 15mm,
+       global = true,
+     )
+  |> appearance(color = "#555d64", roughness = 58, metalness = 38)
+rightSideBracket = clone(leftSideBracket)
+  |> translate(x = 284mm, global = true)
+leftBearingBlock = clone(unitBlock)
+  |> scale(
+       x = 18mm / 1mm,
+       y = 18mm / 1mm,
+       z = 24mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -136mm,
+       y = 24mm,
+       z = 2mm,
+       global = true,
+     )
+  |> appearance(color = "#22282d", roughness = 58, metalness = 30)
+rightBearingBlock = clone(leftBearingBlock)
+  |> translate(x = 272mm, global = true)
+leftRollerCap = clone(unitCylinder)
+  |> scale(
+       x = 13mm / 1mm,
+       y = 13mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(x = -135mm, y = 24mm, global = true)
+  |> appearance(color = "#171c20", roughness = 74, metalness = 0)
+rightRollerCap = clone(leftRollerCap)
+  |> translate(x = 270mm, global = true)
+upperMountCrossBar = clone(unitBlock)
+  |> scale(
+       x = 292mm / 1mm,
+       y = 12mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -24mm, z = 44mm, global = true)
+  |> appearance(color = "#4c555e", roughness = 58, metalness = 36)
+rearMountRail = clone(unitBlock)
+  |> scale(
+       x = 278mm / 1mm,
+       y = 9mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -65mm, z = 28mm, global = true)
+  |> appearance(color = "#4c555e", roughness = 58, metalness = 36)
+leftServiceLatch = clone(unitBlock)
+  |> scale(
+       x = 16mm / 1mm,
+       y = 7mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -112mm,
+       y = -68mm,
+       z = 42mm,
+       global = true,
+     )
+  |> appearance(color = "#c4c9cc", roughness = 28, metalness = 66)
+rightServiceLatch = clone(leftServiceLatch)
+  |> translate(x = 224mm, global = true)
+
+sprayManifold = clone(unitBlock)
+  |> scale(
+       x = 248mm / 1mm,
+       y = 8mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -18mm, z = 24mm, global = true)
+  |> appearance(color = "#1c2429", roughness = 70, metalness = 0)
+waterTubeLeft = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 70mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(
+       x = -92mm,
+       y = -28mm,
+       z = 34mm,
+       global = true,
+     )
+  |> appearance(color = "#35d6c7", roughness = 42, metalness = 0)
+waterTubeRight = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 70mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = Y, angle = 90deg, global = true)
+  |> translate(
+       x = 92mm,
+       y = -28mm,
+       z = 34mm,
+       global = true,
+     )
+  |> appearance(color = "#35d6c7", roughness = 42, metalness = 0)
+waterFeedTube = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 58mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 90deg, global = true)
+  |> translate(
+       x = -118mm,
+       y = -44mm,
+       z = 34mm,
+       global = true,
+     )
+  |> appearance(color = "#35d6c7", roughness = 42, metalness = 0)
+nozzleA = clone(unitCylinder)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 3mm / 1mm,
+       z = 7mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -112mm,
+       y = -18mm,
+       z = 16mm,
+       global = true,
+     )
+  |> appearance(color = "#d7dcdf", roughness = 28, metalness = 55)
+nozzleB = clone(nozzleA)
+  |> translate(x = 45mm, global = true)
+nozzleC = clone(nozzleA)
+  |> translate(x = 90mm, global = true)
+nozzleD = clone(nozzleA)
+  |> translate(x = 135mm, global = true)
+nozzleE = clone(nozzleA)
+  |> translate(x = 180mm, global = true)
+nozzleF = clone(nozzleA)
+  |> translate(x = 224mm, global = true)
+
+vacuumIntakeMouth = clone(unitBlock)
+  |> scale(
+       x = 268mm / 1mm,
+       y = 16mm / 1mm,
+       z = 12mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -43mm, z = 3mm, global = true)
+  |> appearance(color = "#06090b", roughness = 84, metalness = 0)
+debrisFunnelUpper = clone(unitBlock)
+  |> scale(
+       x = 252mm / 1mm,
+       y = 15mm / 1mm,
+       z = 12mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -53mm, z = 14mm, global = true)
+  |> appearance(color = "#0b0f12", roughness = 82, metalness = 0)
+debrisCollectionDuct = clone(unitBlock)
+  |> scale(
+       x = 96mm / 1mm,
+       y = 32mm / 1mm,
+       z = 16mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -78mm, z = 18mm, global = true)
+  |> appearance(color = "#151b20", roughness = 76, metalness = 0)
+vacuumHoseStub = clone(unitCylinder)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 8mm / 1mm,
+       z = 24mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 90deg, global = true)
+  |> translate(y = -96mm, z = 23mm, global = true)
+  |> appearance(color = "#101417", roughness = 74, metalness = 0)
+squeegeeClamp = clone(unitBlock)
+  |> scale(
+       x = 274mm / 1mm,
+       y = 6mm / 1mm,
+       z = 9mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -83mm, z = 7mm, global = true)
+  |> appearance(color = "#525b63", roughness = 58, metalness = 38)
+squeegeeBlade = clone(unitBlock)
+  |> scale(
+       x = 274mm / 1mm,
+       y = 5mm / 1mm,
+       z = 24mm / 1mm,
+       global = true,
+     )
+  |> rotate(axis = X, angle = 7deg, global = true)
+  |> translate(y = -88mm, z = -8mm, global = true)
+  |> appearance(color = "#171c20", roughness = 94, metalness = 0)
+mountScrewLeftFront = clone(unitCylinder)
+  |> scale(
+       x = 2.4mm / 1mm,
+       y = 2.4mm / 1mm,
+       z = 1.2mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -126mm,
+       y = -24mm,
+       z = 49mm,
+       global = true,
+     )
+  |> appearance(color = "#c4c9cc", roughness = 28, metalness = 70)
+mountScrewRightFront = clone(mountScrewLeftFront)
+  |> translate(x = 252mm, global = true)
+mountScrewLeftRear = clone(mountScrewLeftFront)
+  |> translate(y = -42mm, global = true)
+mountScrewRightRear = clone(mountScrewRightFront)
+  |> translate(y = -42mm, global = true)
+
+export cleaningAssembly = flatten([
+  microfiberRoller,
+  rollerAxle,
+  leftSideBracket,
+  rightSideBracket,
+  leftBearingBlock,
+  rightBearingBlock,
+  leftRollerCap,
+  rightRollerCap,
+  upperMountCrossBar,
+  rearMountRail,
+  leftServiceLatch,
+  rightServiceLatch,
+  sprayManifold,
+  waterTubeLeft,
+  waterTubeRight,
+  waterFeedTube,
+  nozzleA,
+  nozzleB,
+  nozzleC,
+  nozzleD,
+  nozzleE,
+  nozzleF,
+  vacuumIntakeMouth,
+  debrisFunnelUpper,
+  debrisCollectionDuct,
+  vacuumHoseStub,
+  squeegeeClamp,
+  squeegeeBlade,
+  mountScrewLeftFront,
+  mountScrewRightFront,
+  mountScrewLeftRear,
+  mountScrewRightRear
+])
+hide(rollerSketch)
+hide(rollerAxleSketch)

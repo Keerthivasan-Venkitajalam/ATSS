@@ -1,0 +1,113 @@
+// ATSS IR cliff sensor
+// Recessed downward TCRT5000 module with protective shroud, board, optics, cable plug, and screw holes.
+@settings(defaultLengthUnit = mm)
+
+import unitBlock, unitCylinder from "atssPrimitives.kcl"
+
+irShroudBack = clone(unitBlock)
+  |> scale(
+       x = 26mm / 1mm,
+       y = 3mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -8.5mm, z = -3mm, global = true)
+  |> appearance(color = "#1a2025", roughness = 78, metalness = 0)
+irShroudFront = clone(irShroudBack)
+  |> translate(y = 17mm, global = true)
+irShroudLeft = clone(unitBlock)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 20mm / 1mm,
+       z = 8mm / 1mm,
+       global = true,
+     )
+  |> translate(x = -13mm, z = -3mm, global = true)
+  |> appearance(color = "#1a2025", roughness = 78, metalness = 0)
+irShroudRight = clone(irShroudLeft)
+  |> translate(x = 26mm, global = true)
+irBoard = clone(unitBlock)
+  |> scale(
+       x = 22mm / 1mm,
+       y = 14mm / 1mm,
+       z = 1.6mm / 1mm,
+       global = true,
+     )
+  |> translate(z = 1.2mm, global = true)
+  |> appearance(color = "#156b3a", roughness = 58, metalness = 0)
+emitter = clone(unitCylinder)
+  |> scale(
+       x = 2.8mm / 1mm,
+       y = 2.8mm / 1mm,
+       z = 2.4mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -4.5mm,
+       y = 1.5mm,
+       z = -3.2mm,
+       global = true,
+     )
+  |> appearance(color = "#050607", roughness = 24, metalness = 0)
+receiver = clone(unitCylinder)
+  |> scale(
+       x = 2.8mm / 1mm,
+       y = 2.8mm / 1mm,
+       z = 2.4mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = 4.5mm,
+       y = 1.5mm,
+       z = -3.2mm,
+       global = true,
+     )
+  |> appearance(color = "#050607", roughness = 24, metalness = 0)
+leftMountHole = clone(unitCylinder)
+  |> scale(
+       x = 1.6mm / 1mm,
+       y = 1.6mm / 1mm,
+       z = 0.8mm / 1mm,
+       global = true,
+     )
+  |> translate(
+       x = -8mm,
+       y = -4.5mm,
+       z = 2.3mm,
+       global = true,
+     )
+  |> appearance(color = "#0b0e10", roughness = 62, metalness = 0)
+rightMountHole = clone(leftMountHole)
+  |> translate(x = 16mm, global = true)
+connector = clone(unitBlock)
+  |> scale(
+       x = 8mm / 1mm,
+       y = 4mm / 1mm,
+       z = 4mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -6.5mm, z = 4mm, global = true)
+  |> appearance(color = "#f0f2f0", roughness = 36, metalness = 0)
+cablePigtail = clone(unitBlock)
+  |> scale(
+       x = 3mm / 1mm,
+       y = 14mm / 1mm,
+       z = 2mm / 1mm,
+       global = true,
+     )
+  |> translate(y = -15mm, z = 3mm, global = true)
+  |> appearance(color = "#101417", roughness = 84, metalness = 0)
+
+export irCliffSensor = flatten([
+  irShroudBack,
+  irShroudFront,
+  irShroudLeft,
+  irShroudRight,
+  irBoard,
+  emitter,
+  receiver,
+  leftMountHole,
+  rightMountHole,
+  connector,
+  cablePigtail
+])

@@ -1,0 +1,564 @@
+[
+ {
+  "case": "nothing wrong",
+  "setting": {},
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.58,
+  "dirt_removed_alone": 0.826,
+  "dirt_removed_after_items_lifted": 0.902,
+  "false_items": 1.53,
+  "back_on_container": 0.85,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 6,
+   "not finished in time": 2
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "dim room",
+  "setting": {
+   "BAD": "dim"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.58,
+  "dirt_removed_alone": 0.773,
+  "dirt_removed_after_items_lifted": 0.874,
+  "false_items": 1.18,
+  "back_on_container": 0.933,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 3
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "out of focus",
+  "setting": {
+   "BAD": "blur"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.55,
+  "dirt_removed_alone": 0.767,
+  "dirt_removed_after_items_lifted": 0.867,
+  "false_items": 1.43,
+  "back_on_container": 0.9,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 5
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "shaking",
+  "setting": {
+   "BAD": "motion"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.68,
+  "dirt_removed_alone": 0.808,
+  "dirt_removed_after_items_lifted": 0.879,
+  "false_items": 1.33,
+  "back_on_container": 0.933,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 3
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "grease on the lens",
+  "setting": {
+   "BAD": "greasy"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.38,
+  "dirt_removed_alone": 0.831,
+  "dirt_removed_after_items_lifted": 0.932,
+  "false_items": 1.23,
+  "back_on_container": 0.917,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 4
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "flickering lamps",
+  "setting": {
+   "BAD": "flicker"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.63,
+  "dirt_removed_alone": 0.751,
+  "dirt_removed_after_items_lifted": 0.863,
+  "false_items": 2.52,
+  "back_on_container": 0.85,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 3,
+   "shut in by things it sees": 6
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "lamp mirrored in the table",
+  "setting": {
+   "BAD": "glare"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.68,
+  "dirt_removed_alone": 0.789,
+  "dirt_removed_after_items_lifted": 0.888,
+  "false_items": 3.07,
+  "back_on_container": 0.8,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 9,
+   "not finished in time": 2
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "someone leans over",
+  "setting": {
+   "BAD": "shadow"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.03,
+  "dirt_removed_alone": 0.201,
+  "dirt_removed_after_items_lifted": 0.344,
+  "false_items": 8.9,
+  "back_on_container": 0.217,
+  "charged": 0.0,
+  "calls_for_help": {
+   "shut in by things it sees": 47
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "warm evening light",
+  "setting": {
+   "BAD": "tint"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.65,
+  "dirt_removed_alone": 0.864,
+  "dirt_removed_after_items_lifted": 0.942,
+  "false_items": 1.37,
+  "back_on_container": 0.967,
+  "charged": 0.0,
+  "calls_for_help": {
+   "not finished in time": 2
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "dim, greasy, flickering and shaking",
+  "setting": {
+   "BAD": "all"
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 1.08,
+  "dirt_removed_alone": 0.783,
+  "dirt_removed_after_items_lifted": 0.856,
+  "false_items": 0.8,
+  "back_on_container": 0.95,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 2,
+   "shut in by things it sees": 1
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "slow camera, 0.8 s",
+  "setting": {
+   "FRAME": 0.8
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.58,
+  "dirt_removed_alone": 0.822,
+  "dirt_removed_after_items_lifted": 0.909,
+  "false_items": 0.88,
+  "back_on_container": 0.883,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "shut in by things it sees": 5,
+   "not finished in time": 1
+  },
+  "worst_wheel_margin_mm": 3.7
+ },
+ {
+  "case": "very slow camera, 2 s",
+  "setting": {
+   "FRAME": 2
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 1.65,
+  "dirt_removed_alone": 0.808,
+  "dirt_removed_after_items_lifted": 0.87,
+  "false_items": 0.32,
+  "back_on_container": 0.967,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 2
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "camera dies after 40 s",
+  "setting": {
+   "EYE_DIES": 40
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 0.45,
+  "dirt_removed_alone": 0.733,
+  "dirt_removed_after_items_lifted": 0.895,
+  "false_items": 0.65,
+  "back_on_container": 0.983,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1
+  },
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "camera never works",
+  "setting": {
+   "EYE_DIES": 0
+  },
+  "camera": "network",
+  "runs": 60,
+  "falls": 0,
+  "contacts": 1.52,
+  "dirt_removed_alone": 0.801,
+  "dirt_removed_after_items_lifted": 0.873,
+  "false_items": 0.32,
+  "back_on_container": 1.0,
+  "charged": 0.0,
+  "calls_for_help": {},
+  "worst_wheel_margin_mm": 8.1
+ },
+ {
+  "case": "perfect camera, nothing else wrong",
+  "setting": {},
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.3,
+  "dirt_removed_alone": 0.799,
+  "dirt_removed_after_items_lifted": 0.959,
+  "false_items": 0.09,
+  "back_on_container": 0.995,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "put down carelessly, 3 times worse",
+  "setting": {
+   "SLOPPY": 3
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.33,
+  "dirt_removed_alone": 0.801,
+  "dirt_removed_after_items_lifted": 0.964,
+  "false_items": 0.12,
+  "back_on_container": 0.995,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1
+  },
+  "worst_wheel_margin_mm": 5.0
+ },
+ {
+  "case": "wheels slip 3 times more",
+  "setting": {
+   "SLIP": 3
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.67,
+  "dirt_removed_alone": 0.791,
+  "dirt_removed_after_items_lifted": 0.952,
+  "false_items": 0.24,
+  "back_on_container": 0.985,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 2,
+   "not finished in time": 1
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "gyro drifts 3 times more",
+  "setting": {
+   "GYRO": 3
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.28,
+  "dirt_removed_alone": 0.789,
+  "dirt_removed_after_items_lifted": 0.945,
+  "false_items": 0.12,
+  "back_on_container": 0.95,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 10
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "sun blinds the edge sensors in one place",
+  "setting": {
+   "SUN": 0.06
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.15,
+  "dirt_removed_alone": 0.478,
+  "dirt_removed_after_items_lifted": 0.499,
+  "false_items": 0.06,
+  "back_on_container": 0.025,
+  "charged": 0.0,
+  "calls_for_help": {
+   "lost the edges": 195
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "a guest puts a cup down",
+  "setting": {
+   "GUEST": 1
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.61,
+  "dirt_removed_alone": 0.781,
+  "dirt_removed_after_items_lifted": 0.955,
+  "false_items": 0.14,
+  "back_on_container": 0.975,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 4,
+   "shut in by things it sees": 1
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "battery at 21%",
+  "setting": {
+   "BATTERY": 0.21
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.3,
+  "dirt_removed_alone": 0.792,
+  "dirt_removed_after_items_lifted": 0.957,
+  "false_items": 0.12,
+  "back_on_container": 0.99,
+  "charged": 0.99,
+  "calls_for_help": {
+   "could not find the container": 2
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "battery at 21%, no power in the container",
+  "setting": {
+   "BATTERY": 0.21,
+   "CHARGER": 0
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.16,
+  "dirt_removed_alone": 0.646,
+  "dirt_removed_after_items_lifted": 0.647,
+  "false_items": 0.09,
+  "back_on_container": 0.02,
+  "charged": 0.99,
+  "calls_for_help": {
+   "could not find the container": 1,
+   "battery low": 195
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "container taken away",
+  "setting": {
+   "PRANK": 1
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.29,
+  "dirt_removed_alone": 0.8,
+  "dirt_removed_after_items_lifted": 0.804,
+  "false_items": 0.1,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 200
+  },
+  "worst_wheel_margin_mm": 7.0
+ },
+ {
+  "case": "container pushed 5 cm",
+  "setting": {
+   "PRANK": 0.05
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.29,
+  "dirt_removed_alone": 0.8,
+  "dirt_removed_after_items_lifted": 0.828,
+  "false_items": 0.09,
+  "back_on_container": 0.24,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 149,
+   "not finished in time": 3
+  },
+  "worst_wheel_margin_mm": 5.7
+ },
+ {
+  "case": "middle front edge sensor dead",
+  "setting": {
+   "DEAD": 2
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.32,
+  "dirt_removed_alone": 0.797,
+  "dirt_removed_after_items_lifted": 0.959,
+  "false_items": 0.1,
+  "back_on_container": 0.99,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 2
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "outer front edge sensor dead",
+  "setting": {
+   "DEAD": 0
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.016,
+  "dirt_removed_after_items_lifted": 0.016,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "outer front edge sensor dead, other side",
+  "setting": {
+   "DEAD": 4
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.0,
+  "dirt_removed_alone": 0.016,
+  "dirt_removed_after_items_lifted": 0.016,
+  "false_items": 0.0,
+  "back_on_container": 0.0,
+  "charged": 0.0,
+  "calls_for_help": {
+   "edge sensor does not react": 200
+  },
+  "worst_wheel_margin_mm": 8.0
+ },
+ {
+  "case": "side edge sensor dead",
+  "setting": {
+   "DEAD": 6
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 2,
+  "contacts": 0.3,
+  "dirt_removed_alone": 0.8,
+  "dirt_removed_after_items_lifted": 0.957,
+  "false_items": 0.1,
+  "back_on_container": 0.985,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1
+  },
+  "worst_wheel_margin_mm": -0.0
+ },
+ {
+  "case": "rear edge sensor dead",
+  "setting": {
+   "DEAD": 5
+  },
+  "camera": "perfect",
+  "runs": 200,
+  "falls": 0,
+  "contacts": 0.3,
+  "dirt_removed_alone": 0.799,
+  "dirt_removed_after_items_lifted": 0.959,
+  "false_items": 0.09,
+  "back_on_container": 0.995,
+  "charged": 0.0,
+  "calls_for_help": {
+   "could not find the container": 1
+  },
+  "worst_wheel_margin_mm": 8.0
+ }
+]

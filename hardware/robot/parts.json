@@ -1,0 +1,857 @@
+[
+ {
+  "name": "tub",
+  "material": "PETG",
+  "colour": "#1c2024",
+  "what": "Lower body",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   257.0,
+   257.0,
+   45.0
+  ],
+  "volume_cm3": 203.9,
+  "grams_solid": 259.0
+ },
+ {
+  "name": "motor_bracket_left",
+  "material": "PETG",
+  "colour": "#3d5f8f",
+  "what": "Holds one motor and one wheel axle",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   72.0,
+   15.5,
+   70.0
+  ],
+  "volume_cm3": 16.8,
+  "grams_solid": 21.3
+ },
+ {
+  "name": "motor_gear_left",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "33 teeth, module 1, on the motor shaft",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   34.9,
+   5.4,
+   35.0
+  ],
+  "volume_cm3": 4.4,
+  "grams_solid": 5.6
+ },
+ {
+  "name": "wheel_left",
+  "material": "PETG",
+  "colour": "#c5302a",
+  "what": "Wheel with its 33-tooth gear",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   54.0,
+   21.0,
+   54.0
+  ],
+  "volume_cm3": 33.0,
+  "grams_solid": 41.9
+ },
+ {
+  "name": "tyre_left",
+  "material": "TPU",
+  "colour": "#141416",
+  "what": "60 mm tyre",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   60.0,
+   14.0,
+   60.0
+  ],
+  "volume_cm3": 7.4,
+  "grams_solid": 9.0
+ },
+ {
+  "name": "motor_left",
+  "material": "bought",
+  "colour": "#aeb4b8",
+  "what": "25 mm gear motor with encoder",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   25.0,
+   74.0,
+   25.0
+  ],
+  "volume_cm3": 30.6,
+  "grams_solid": null
+ },
+ {
+  "name": "axle_left",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "M4 x 30 bolt",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   7.2,
+   32.1,
+   7.2
+  ],
+  "volume_cm3": 0.5,
+  "grams_solid": null
+ },
+ {
+  "name": "bearings_left",
+  "material": "bought",
+  "colour": "#c9ced1",
+  "what": "2 x 624 bearing",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   13.0,
+   21.0,
+   13.0
+  ],
+  "volume_cm3": 1.2,
+  "grams_solid": null
+ },
+ {
+  "name": "motor_bracket_right",
+  "material": "PETG",
+  "colour": "#3d5f8f",
+  "what": "Holds one motor and one wheel axle",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   72.0,
+   15.5,
+   70.0
+  ],
+  "volume_cm3": 16.8,
+  "grams_solid": 21.3
+ },
+ {
+  "name": "motor_gear_right",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "33 teeth, module 1, on the motor shaft",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   34.9,
+   5.4,
+   35.0
+  ],
+  "volume_cm3": 4.4,
+  "grams_solid": 5.6
+ },
+ {
+  "name": "wheel_right",
+  "material": "PETG",
+  "colour": "#c5302a",
+  "what": "Wheel with its 33-tooth gear",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   54.0,
+   21.0,
+   54.0
+  ],
+  "volume_cm3": 33.0,
+  "grams_solid": 41.9
+ },
+ {
+  "name": "tyre_right",
+  "material": "TPU",
+  "colour": "#141416",
+  "what": "60 mm tyre",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   60.0,
+   14.0,
+   60.0
+  ],
+  "volume_cm3": 7.4,
+  "grams_solid": 9.0
+ },
+ {
+  "name": "motor_right",
+  "material": "bought",
+  "colour": "#aeb4b8",
+  "what": "25 mm gear motor with encoder",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   25.0,
+   74.0,
+   25.0
+  ],
+  "volume_cm3": 30.6,
+  "grams_solid": null
+ },
+ {
+  "name": "axle_right",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "M4 x 30 bolt",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   7.2,
+   32.1,
+   7.2
+  ],
+  "volume_cm3": 0.5,
+  "grams_solid": null
+ },
+ {
+  "name": "bearings_right",
+  "material": "bought",
+  "colour": "#c9ced1",
+  "what": "2 x 624 bearing",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   13.0,
+   21.0,
+   13.0
+  ],
+  "volume_cm3": 1.2,
+  "grams_solid": null
+ },
+ {
+  "name": "roller_core",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Roller with its 18-tooth gear; fits both versions",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   20.0,
+   164.0,
+   20.0
+  ],
+  "volume_cm3": 48.9,
+  "grams_solid": 62.1
+ },
+ {
+  "name": "roller_sleeve",
+  "material": "bought",
+  "colour": "#e8e6df",
+  "what": "Wiper: soft absorbent sleeve, 26 mm outside",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   26.0,
+   160.0,
+   26.0
+  ],
+  "volume_cm3": 34.2,
+  "grams_solid": null
+ },
+ {
+  "name": "brush_sleeve",
+  "material": "TPU",
+  "colour": "#2b2f33",
+  "what": "Vacuum: six rubber blades instead of the soft sleeve",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   23.3,
+   160.0,
+   25.8
+  ],
+  "volume_cm3": 13.7,
+  "grams_solid": 16.6
+ },
+ {
+  "name": "roller_pin",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "4 mm steel rod, 174 mm",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   4.0,
+   174.0,
+   4.0
+  ],
+  "volume_cm3": 2.2,
+  "grams_solid": null
+ },
+ {
+  "name": "roller_motor_gear",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "24 teeth, module 1",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   25.9,
+   3.6,
+   25.9
+  ],
+  "volume_cm3": 1.5,
+  "grams_solid": 1.9
+ },
+ {
+  "name": "roller_motor",
+  "material": "bought",
+  "colour": "#c9a84a",
+  "what": "N20 gear motor, 12 V, about 300 rpm",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   12.0,
+   39.0,
+   10.0
+  ],
+  "volume_cm3": 4.1,
+  "grams_solid": null
+ },
+ {
+  "name": "roller_motor_clamp",
+  "material": "PETG",
+  "colour": "#3d5f8f",
+  "what": "Clamps the roller motor to the scoop",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   18.0,
+   7.5,
+   12.6
+  ],
+  "volume_cm3": 0.8,
+  "grams_solid": 1.0
+ },
+ {
+  "name": "scoop",
+  "material": "PETG",
+  "colour": "#30363b",
+  "what": "Leads crumbs from the roller into the tray",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   55.5,
+   176.0,
+   41.2
+  ],
+  "volume_cm3": 21.5,
+  "grams_solid": 27.3
+ },
+ {
+  "name": "crumb_tray",
+  "material": "PETG",
+  "colour": "#5d6b73",
+  "what": "Slides out backwards for washing",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   169.2,
+   124.0,
+   28.9
+  ],
+  "volume_cm3": 57.6,
+  "grams_solid": 73.1
+ },
+ {
+  "name": "pusher",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Blade that empties the tray, pulled by a cord",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   25.0,
+   118.8,
+   26.5
+  ],
+  "volume_cm3": 8.7,
+  "grams_solid": 11.1
+ },
+ {
+  "name": "cord_drum",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Half a turn of the servo moves the blade 165 mm",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   108.0,
+   108.0,
+   3.4
+  ],
+  "volume_cm3": 25.0,
+  "grams_solid": 31.8
+ },
+ {
+  "name": "cord_pulleys",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Four pulleys under the deck, two low and two high",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   187.8,
+   55.1,
+   5.3
+  ],
+  "volume_cm3": 0.5,
+  "grams_solid": 0.7
+ },
+ {
+  "name": "pulley_screws",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "2 x M3 x 10 and 2 x M3 x 12 countersunk, nut below",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   186.3,
+   53.1,
+   11.9
+  ],
+  "volume_cm3": 0.5,
+  "grams_solid": null
+ },
+ {
+  "name": "deck",
+  "material": "PETG",
+  "colour": "#3d6fa8",
+  "what": "Carries the electronics and batteries",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   251.4,
+   251.4,
+   9.7
+  ],
+  "volume_cm3": 105.1,
+  "grams_solid": 133.5
+ },
+ {
+  "name": "raspberry_pi",
+  "material": "bought",
+  "colour": "#2f7d45",
+  "what": "Raspberry Pi Zero 2 W",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   65.0,
+   30.0,
+   7.0
+  ],
+  "volume_cm3": 4.6,
+  "grams_solid": null
+ },
+ {
+  "name": "main_board",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "50 x 70 mm board: ESP32, edge comparators, MOSFETs",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   70.0,
+   50.0,
+   8.0
+  ],
+  "volume_cm3": 13.6,
+  "grams_solid": null
+ },
+ {
+  "name": "motor_driver",
+  "material": "bought",
+  "colour": "#7b3fa0",
+  "what": "Room for the dual DRV8871 board and 5 V regulator",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   50.0,
+   26.0,
+   11.0
+  ],
+  "volume_cm3": 14.3,
+  "grams_solid": null
+ },
+ {
+  "name": "batteries",
+  "material": "bought",
+  "colour": "#8fa3ad",
+  "what": "4 x 18650 cells; the protection board sits between them",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   77.0,
+   166.8,
+   18.4
+  ],
+  "volume_cm3": 69.1,
+  "grams_solid": null
+ },
+ {
+  "name": "servo",
+  "material": "bought",
+  "colour": "#30363b",
+  "what": "MG90S servo with its arm, shaft down",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   40.1,
+   12.2,
+   30.7
+  ],
+  "volume_cm3": 7.4,
+  "grams_solid": null
+ },
+ {
+  "name": "water_tank",
+  "material": "PETG",
+  "colour": "#9fd0e6",
+  "what": "Wiper: about 80 ml",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   52.0,
+   68.0,
+   31.8
+  ],
+  "volume_cm3": 20.3,
+  "grams_solid": 25.8
+ },
+ {
+  "name": "tank_cap",
+  "material": "PETG",
+  "colour": "#9fd0e6",
+  "what": "Wiper: filler hole, hose and cable of the pump",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   52.0,
+   68.0,
+   6.0
+  ],
+  "volume_cm3": 8.1,
+  "grams_solid": 10.3
+ },
+ {
+  "name": "pump",
+  "material": "bought",
+  "colour": "#dfe5e8",
+  "what": "Wiper: small submersible pump, 3 to 6 V, lying in the tank",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   24.0,
+   45.0,
+   24.0
+  ],
+  "volume_cm3": 25.9,
+  "grams_solid": null
+ },
+ {
+  "name": "fan",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "Vacuum: 50 x 15 mm blower in place of the tank",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   51.0,
+   51.0,
+   15.0
+  ],
+  "volume_cm3": 39.0,
+  "grams_solid": null
+ },
+ {
+  "name": "lid_posts",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "4 x M3 hexagon standoff, 35 mm",
+  "pieces": 4,
+  "valid": true,
+  "size_mm": [
+   208.2,
+   107.4,
+   35.0
+  ],
+  "volume_cm3": 3.5,
+  "grams_solid": null
+ },
+ {
+  "name": "lid",
+  "material": "clear",
+  "colour": "#9fb0b8",
+  "what": "Clear dome: vacuum-formed or cast, or printed in clear PETG",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   257.0,
+   257.0,
+   37.8
+  ],
+  "volume_cm3": 154.9,
+  "grams_solid": 196.7
+ },
+ {
+  "name": "bumper",
+  "material": "TPU",
+  "colour": "#101214",
+  "what": "Soft ring; five hooks hold it, the front two press the switches",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   246.3,
+   264.0,
+   17.0
+  ],
+  "volume_cm3": 26.3,
+  "grams_solid": 31.8
+ },
+ {
+  "name": "bumper_switches",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "2 x micro switch KW10",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   20.0,
+   160.9,
+   6.4
+  ],
+  "volume_cm3": 2.6,
+  "grams_solid": null
+ },
+ {
+  "name": "latch_switch",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "Micro switch KW10: the robot is on its container",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   21.0,
+   21.7,
+   6.4
+  ],
+  "volume_cm3": 1.3,
+  "grams_solid": null
+ },
+ {
+  "name": "camera_mast",
+  "material": "PETG",
+  "colour": "#dfe5e8",
+  "what": "Goes through the slot in the lid",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   29.0,
+   26.0,
+   107.8
+  ],
+  "volume_cm3": 7.9,
+  "grams_solid": 10.0
+ },
+ {
+  "name": "camera_head",
+  "material": "PETG",
+  "colour": "#dfe5e8",
+  "what": "Screwed on after the lid; holds the lens 170 mm above the table, tilted 40 degrees",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   25.9,
+   27.0,
+   49.8
+  ],
+  "volume_cm3": 4.8,
+  "grams_solid": 6.1
+ },
+ {
+  "name": "camera",
+  "material": "bought",
+  "colour": "#2f7d45",
+  "what": "Raspberry Pi Camera Module 3 Wide",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   16.2,
+   25.0,
+   19.0
+  ],
+  "volume_cm3": 1.3,
+  "grams_solid": null
+ },
+ {
+  "name": "cliff_sensors",
+  "material": "bought",
+  "colour": "#1a1a1c",
+  "what": "8 x TCRT5000",
+  "pieces": 8,
+  "valid": true,
+  "size_mm": [
+   225.2,
+   235.8,
+   7.0
+  ],
+  "volume_cm3": 3.3,
+  "grams_solid": null
+ },
+ {
+  "name": "caster_cup",
+  "material": "PETG",
+  "colour": "#3d5f8f",
+  "what": "Holds the ball; it snaps in from below",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   16.0,
+   31.0,
+   9.4
+  ],
+  "volume_cm3": 1.7,
+  "grams_solid": 2.1
+ },
+ {
+  "name": "caster_ball",
+  "material": "bought",
+  "colour": "#c9ced1",
+  "what": "12 mm steel ball",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   12.0,
+   12.0,
+   12.0
+  ],
+  "volume_cm3": 0.9,
+  "grams_solid": null
+ },
+ {
+  "name": "spring_contacts",
+  "material": "bought",
+  "colour": "#d9b34a",
+  "what": "2 x spring contact for charging",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   4.8,
+   84.8,
+   10.9
+  ],
+  "volume_cm3": 0.4,
+  "grams_solid": null
+ },
+ {
+  "name": "container",
+  "material": "PETG",
+  "colour": "#e8ebed",
+  "what": "Hangs on the table edge and takes the crumbs",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   104.0,
+   204.0,
+   106.0
+  ],
+  "volume_cm3": 262.7,
+  "grams_solid": 333.6
+ },
+ {
+  "name": "container_lid",
+  "material": "PETG",
+  "colour": "#5d6b73",
+  "what": "The robot's tail pushes it open; two small rubber bands shut it",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   26.1,
+   149.6,
+   71.8
+  ],
+  "volume_cm3": 20.1,
+  "grams_solid": 25.5
+ },
+ {
+  "name": "clamp_jaw",
+  "material": "PETG",
+  "colour": "#c5302a",
+  "what": "Grips tables from 15 to 28 mm thick",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   33.7,
+   60.0,
+   28.0
+  ],
+  "volume_cm3": 16.1,
+  "grams_solid": 20.4
+ },
+ {
+  "name": "clamp_screw",
+  "material": "bought",
+  "colour": "#d4d8da",
+  "what": "M5 x 30 hexagon bolt",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   29.8,
+   9.0,
+   7.8
+  ],
+  "volume_cm3": 0.7,
+  "grams_solid": null
+ },
+ {
+  "name": "clamp_knob",
+  "material": "PETG",
+  "colour": "#efe04a",
+  "what": "Clamp knob with an M5 nut",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   9.0,
+   21.6,
+   21.6
+  ],
+  "volume_cm3": 2.9,
+  "grams_solid": 3.7
+ },
+ {
+  "name": "dock_switch",
+  "material": "bought",
+  "colour": "#22262a",
+  "what": "Micro switch KW10 in the container: power only while the robot is there",
+  "pieces": 1,
+  "valid": true,
+  "size_mm": [
+   20.7,
+   21.7,
+   6.4
+  ],
+  "volume_cm3": 1.3,
+  "grams_solid": null
+ },
+ {
+  "name": "charging_pads",
+  "material": "bought",
+  "colour": "#d9b34a",
+  "what": "2 x contact pad, dead until the robot is there",
+  "pieces": 2,
+  "valid": true,
+  "size_mm": [
+   6.2,
+   86.2,
+   1.1
+  ],
+  "volume_cm3": 0.1,
+  "grams_solid": null
+ }
+]
