@@ -78,6 +78,10 @@ int main() {
   // ---- a turn begins while the robot still rolls forward: an edge in front must stop it then, but not once it has turned
   { Controller c; c.dockEnabled = c.squareUp = false; c.start(1.2f, .8f); Inputs in; bool drove = false; int turns = 0;
     for (int i = 0; i < 6000 && turns < 4; ++i) {
+      in.cliff = 0;
+      for (int k = 0; k < kCliffs; ++k) {
+        const Pose& p = c.odo.pose; const float x = p.x + kCliffPos[k].x * cosf(p.th) - kCliffPos[k].y * sinf(p.th), y = p.y + kCliffPos[k].x * sinf(p.th) + kCliffPos[k].y * cosf(p.th);
+        if (x < 0 || y < 0 || x > 1.2f || y > .8f) in.cliff |= (uint8_t)(1 << k); }
       const State was = c.state(); const Outputs o = c.step(in, .01f); in.dLeft = o.brake ? 0 : o.wheels.l * .01f; in.dRight = o.brake ? 0 : o.wheels.r * .01f; in.gyroZ = (in.dRight - in.dLeft) / c.cfg.track / .01f;
       if (was == State::Drive && c.state() == State::Rotate) {
         drove = true; ++turns; const float th = c.odo.pose.th; Controller d = c; CHECK(d.safetyTrip(1) && d.state() == State::EdgeStop);
@@ -85,6 +89,23 @@ int main() {
         while (fabsf(wrapPi(e.odo.pose.th - th)) < .2f) e.step(q, .01f);
         if (e.state() == State::Rotate) CHECK(!e.safetyTrip(1)); } }
     CHECK(drove); }
+
+  // ---- another table against a far side (bits: 1 far end, 2 far side): no sensor sees that edge. The wheels turn the robot 1% more than
+  // they tell, and no wheel may leave the table. The next run, on a free table, must not remember it.
+  for (int hidden = 1; hidden < 4; ++hidden) {
+    static Controller c; float wiped[2] = {0, 0};
+    for (int run = 0; run < 2; ++run) {
+      c = run ? c : Controller(); c.dockEnabled = c.squareUp = false; c.start(1.2f, .8f); Inputs in; Pose p = c.odo.pose; float room = 9;
+      for (int i = 0; i < 60000 && c.state() != State::Done && c.state() != State::Fault; ++i) {
+        in.cliff = 0;
+        for (int k = 0; k < kCliffs; ++k) {
+          const float x = p.x + kCliffPos[k].x * cosf(p.th) - kCliffPos[k].y * sinf(p.th), y = p.y + kCliffPos[k].x * sinf(p.th) + kCliffPos[k].y * cosf(p.th);
+          if (x < 0 || y < 0 || (x > 1.2f && (run || !(hidden & 1))) || (y > .8f && (run || !(hidden & 2)))) in.cliff |= (uint8_t)(1 << k); }
+        const Outputs o = c.step(in, .01f); in.dLeft = o.brake ? 0 : o.wheels.l * .01f; in.dRight = o.brake ? 0 : o.wheels.r * .01f; in.gyroZ = (in.dRight - in.dLeft) / c.cfg.track / .01f;
+        const float go = .5f * (in.dLeft + in.dRight); p.x += go * cosf(p.th); p.y += go * sinf(p.th); p.th += 1.01f * in.gyroZ * .01f;
+        for (int side = -1; side < 2; side += 2) { const float x = p.x - side * Body::kWheelY * sinf(p.th), y = p.y + side * Body::kWheelY * cosf(p.th); room = fminf(room, fminf(fminf(x, 1.2f - x), fminf(y, .8f - y))); } }
+      CHECK(c.state() == State::Done); CHECK(room > 0); wiped[run] = c.map.fraction(); }
+    CHECK(wiped[0] > .85f); CHECK(wiped[1] > .95f); }
 
   // ---- liquid: the vacuum version plans around it and stops before it
   { CoverageMap m; m.reset(1.2f, .8f); const float ahead = at.x + ViewGeometry::x(5) - .01f; const int i = (int)(ahead / .025f), j = 16; CHECK(m.unseen(i, j) && !m.anyWet());

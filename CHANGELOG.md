@@ -2,7 +2,24 @@
 
 What changed in the design, newest first. Nothing here has been built or run on a robot. The older versions are kept in [`older_versions/`](older_versions).
 
-## 1.1.0 (24 December 2026, unreleased)
+## 1.2.0 (24 December 2026, unreleased)
+
+### Added
+- The robot cleans tables that stand against others. It looks for a hidden edge once, driving straight at it. If there is none, it keeps 5 cm further from that side. Only the container's side and the long side next to it must be free.
+- Tests for it: the controller on a simple moving table, and three new cases for the real firmware.
+
+### Changed
+- After the first row the robot cleans the last one and works its way back, so it finds the far edge early.
+- An edge that was seen once in a run is looked for a little further. Runs with slippery wheels get home more often.
+- It keeps more distance to a corner before it tests its sensors when its count of the way is old.
+- The price: on messy tables it removes 1 to 3 percentage points less dirt by itself in most of the cases tested.
+
+### Fixed
+- A side without an edge was remembered into the next run, on another table.
+- Beside a hidden edge, a wheel could leave the table: 3 falls in 200 simulated runs at the long side, 1 at the short one.
+- A gyro that reads more than 8% wrong was only partly corrected.
+
+## 1.1.0 (24 December 2026)
 
 The same robot with less in it. Every part and every rule now has a written reason: [why each part is there](docs/WHY.md).
 

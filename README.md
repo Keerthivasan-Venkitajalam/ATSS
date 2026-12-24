@@ -7,7 +7,7 @@
 
 It wipes or vacuums a table, stops at the edges, drives around cups and plates, and parks on its own crumb container.
 
-[![version](https://img.shields.io/badge/version-1.1.0-blue?style=for-the-badge)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.2.0-blue?style=for-the-badge)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 [![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](core/src/atss)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](sim)
@@ -51,24 +51,24 @@ Everything else is shared. The vacuum is the same code compiled with `-DATSS_VAC
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/results-dark.svg">
-  <img alt="Wiper: 74% of the dirt gone, 0.1 cup contacts per table, 0 falls on 200 tables; Vacuum (crumbs only): 71% of the dirt gone, 0.0 cup contacts per table, 0 falls on 200 tables; Wiper without a camera: 77% of the dirt gone, 2.1 cup contacts per table, 0 falls on 200 tables; Bump and turn: 81% of the dirt gone, 8.4 cup contacts per table, 5 falls on 200 tables." src="docs/img/results-light.svg" width="880">
+  <img alt="Wiper: 74% of the dirt gone, 0.1 cup contacts per table, 0 falls on 200 tables; Vacuum (crumbs only): 70% of the dirt gone, 0.1 cup contacts per table, 0 falls on 200 tables; Wiper without a camera: 77% of the dirt gone, 2.1 cup contacts per table, 0 falls on 200 tables; Bump and turn: 81% of the dirt gone, 8.4 cup contacts per table, 5 falls on 200 tables." src="docs/img/results-light.svg" width="880">
 </picture>
 
 Tables from 90 × 70 to 160 × 100 cm with rice, dal, chutney, chai, plates, cups and tissues painted on. Wheels slip, the gyro drifts, sensors glitch, and people put the robot down carelessly. 200 tables per row.
 
 | Robot | Falls | Cup contacts per table | Dirt gone by itself | After cups are lifted | False items per table | Back on its container |
 |---|---|---|---|---|---|---|
-| Wiper | 0 | 0.1 | 74% | 89% | 1.2 | 96% |
-| Vacuum (crumbs only) | 0 | 0.0 | 71% | 94% | 0.9 | 94% |
-| Wiper, if the camera made no mistakes | 0 | 0.0 | 85% | 97% | 0.1 | 98% |
+| Wiper | 0 | 0.1 | 74% | 90% | 1.1 | 94% |
+| Vacuum (crumbs only) | 0 | 0.1 | 70% | 93% | 0.8 | 92% |
+| Wiper, if the camera made no mistakes | 0 | 0.0 | 84% | 97% | 0.1 | >99% |
 | Wiper without a camera | 0 | 2.1 | 77% | 88% | 0.4 | 100% |
 | Bump and turn, same body | 5 | 8.4 | 81% | – | – | – |
 
-- **Falls:** 0 in 6,600 runs with all sensors working. Without the two side sensors, and put down carelessly, it fell in 24 of 800.
+- **Falls:** 0 in 6,600 runs with all sensors working. Without the two side sensors, and put down carelessly, it fell in 2 of 800.
 - **Against bump and turn:** that robot takes 81% of the dirt, more than the wiper takes by itself, because the wiper keeps its distance from cups and plates. But it runs into cups, falls off tables, and does not know what it missed.
 - **What the camera is for:** fewer collisions, 0.1 per table instead of 2.1, and a list of what stood in the way. It does not take more dirt before the cups are lifted: 74% with it, 77% without.
-- **Clear table:** 98% wiped in 199 s (median), docking included.
-- **[Worst cases](docs/WORST_CASES.md):** 38 things that go wrong, from a greasy lens to a stolen container. 4 falls in 5,500 runs: another table pushed against the far long side (3 in 200) and another table pushed against the far short side (1 in 200).
+- **Clear table:** 98% wiped in 197 s (median), docking included.
+- **[Worst cases](docs/WORST_CASES.md):** 38 things that go wrong, from a greasy lens to a stolen container. 0 falls in 5,500 runs.
 
 ## What is verified
 
@@ -90,9 +90,9 @@ All of this was checked by a computer, and you can [run it yourself](#check-it-y
 - **Not a working robot.** Print tolerances, motor noise, heat, WiFi and the grip of the clamp show only on hardware. The [test plan](docs/TEST_PLAN.md) says what to measure first.
 - **Not measured cleaning.** The simulator assumes that one pass of the roller lifts 90% of crumbs, 60% of a fresh spill and 30% of a dried one, and one pass of the vacuum 97% of crumbs. It assumes that a map arrives 300 ms after its picture, and that the container catches the robot within 12 mm and 6°.
 - **Not trained on real messy tables.** The network learned from drawn tables, some with food and paper cut from photographs. On 95 views from real photographs of tables, which it never trained on, it saw 44% of the mess as dirt and took 1% of the clean cells for dirt. In drawn tests it sees 97% of pickle oil and 96% of papad and dosa shards, but only 33% of sugar and salt and 47% of mustard seeds and curry leaves. See the [results per food](ml/README.md#indian-food).
-- **It sees things that are not there:** 1.2 per table. The robot drives around them, and a person has to look once more.
+- **It sees things that are not there:** 1.1 per table. The robot drives around them, and a person has to look once more.
 - **The vacuum is not safe from liquid.** It drives through 5% of the spilled area, and through 2% if the camera makes no mistakes.
-- **Not for tables pushed together.** Where two tables touch, the sensors see no edge, and the robot relies on its own count of the way: 3 falls in 200 runs at the long side here, and 2 in 120 when the real firmware was tested. **Leave a hand's width between tables.** With two such sides it stops and asks for help.
+- **Tables pushed together stay dirty at the seam.** Where two tables touch, no sensor sees an edge. The robot keeps about 5 cm further away from that side: 0 falls in 200 runs at the long side, 0 falls in 200 runs with both far sides hidden. The near side and the container's side must be free.
 
 ## How it works
 

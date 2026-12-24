@@ -54,7 +54,7 @@ Where to read: the USB serial monitor prints `No table at: [front left] ...` whe
 | The same with a wet edge, and with a crumb on a sensor | no fall |
 | The same with sunshine or a halogen lamp on the floor behind the edge | no fall. The robot may stop and ask for help; it must not drive on |
 | Stick white tape over a side sensor during a run, then over the rear one | within about two minutes the robot stops at a table edge and names an edge sensor. Keep a hand ready: until then that sensor sees nothing |
-| Push a second table against the far side | the robot stays on its own table |
+| Push a second table against the far long side, then against the far short side, then one against each | the robot stays on its own table and leaves a strip of about 5 cm along the seam |
 | Corner, both sides at once | no fall |
 
 **Do not go on after a fall.** Find the cause first.

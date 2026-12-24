@@ -11,5 +11,3 @@ The "bump and turn" baseline in `sim/` is our own few lines of code: drive until
 | [Poly Haven](https://polyhaven.com) surface photographs | training views; downloaded by `ml/get_assets.py`, not stored here | CC0 |
 | 212 photographs from [Wikimedia Commons](https://commons.wikimedia.org) and [Flickr](https://www.flickr.com) (chosen from the [Open Images](https://storage.googleapis.com/openimages/web/index.html) list) | 134 as food and paper textures in the training views, 78 as a test; downloaded by `ml/real/get_photos.py`, not stored here. Author, title, licence and page of each: [`ml/real/photos.json`](ml/real/photos.json) | CC0, public domain, CC BY 2.0 to 4.0, CC BY-SA 2.0 to 4.0 |
 | [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX) Nano and Tiny | optional item naming in `tools/identify.py`; downloaded, not stored here | Apache-2.0 |
-
-AI assistance: the code, tests and documentation in this repository were written with Claude Code in December 2026, from the ATSS design documents and CAD.

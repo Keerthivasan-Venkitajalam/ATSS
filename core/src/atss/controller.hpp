@@ -61,6 +61,7 @@ class Controller {
     bumps_ = touch_ = strikes_ = looks_ = stale_ = best_ = 0;
     fixed_[0] = fixed_[1] = false;
     items.clear(); items.avoidWet = cfg.tool == Tool::Vacuum;
+    open_ = seen_ = 0; stray_[0] = stray_[1] = 0;
     past_n_ = 0; qn_ = qi_ = 0; shotOk_ = eyes_ = false; views_ = boxed_ = 0;
     bias_ = zSum_ = 0; zN_ = 0; resume_ = false; gain_ = 1; tested_ = inRun_ = false; closer_ = 0; face_ = -kPi / 2;
     fault_ = Fault::None; reacted_ = 0; wheelTurn_ = gyroTurn_ = 0; cmd_ = {0, 0}; rolls_ = overran_ = false;
@@ -104,7 +105,7 @@ class Controller {
     if (st_ == State::Home) return (home_ == 2 ? kRearMask : home_ == 0 ? (berth() > 0.112f ? kRearMask | kFrontMask : kRearMask) : home_ == 3 ? kFrontMask : 0) | (useSideCliffs && berth() > 0.128f ? kSideMask : 0);
     if (st_ == State::Drive) return useSideCliffs ? (kFrontMask | kSideMask) : kFrontMask;
     if (st_ == State::Rotate) return (useSideCliffs && rotTrips_ == 0 ? kSideMask : 0) | (rolling() ? kFrontMask : 0);
-    if (st_ == State::Backoff && !rearHit_) return (useSideCliffs ? kSideMask : 0) | kRearMask;
+    if (st_ == State::Backoff && !rearHit_) return (useSideCliffs && !retrace_ ? kSideMask : 0) | kRearMask;
     return 0;
   }
   bool safetyTrip(uint8_t cliff) {
@@ -130,7 +131,10 @@ class Controller {
     const float gyro = (in.gyroZ - bias_) * gain_;
     if (active() || in.dLeft != 0 || in.dRight != 0) odo.update(in.dLeft, in.dRight, gyro, dt, cfg.track, cfg.gyroAlpha);
     t_ += dt;
-    path_ += fabsf(0.5f * (in.dLeft + in.dRight));
+    const float went = fabsf(0.5f * (in.dLeft + in.dRight));
+    path_ += went;
+    // 2% along the way. Across it 6%: the heading can be off by 4 degrees.
+    for (int a = 0; a < 2; ++a) stray_[a] += went * (0.02f + 0.04f * fabsf(a ? cosf(odo.pose.th) : sinf(odo.pose.th)));
     Outputs out;
     if (active()) map.markRoller(odo.pose, cfg);
     if (st_ == State::Drive) map.addTravel(0.5f * (in.dLeft + in.dRight));
@@ -152,7 +156,7 @@ class Controller {
     if (in.view) shotOk_ = false;  // if the next picture's shutter line gets lost, its map must not use this place
     if (st_ == State::Drive && in.bumper) onBump(in.bumper);
     if (in.wet && items.avoidWet && active()) onWet(in.wet);
-    if (st_ == State::Drive && (blockedAhead() || wetAhead())) think();
+    if (st_ == State::Drive && (blockedAhead() || wetAhead() || (!homing_ && strayed()))) think();
 
     float v = 0, w = 0;
     switch (st_) {
@@ -178,8 +182,8 @@ class Controller {
         if (along <= 0.004f) {
           if (stroking()) map.giveUp(odo.pose, wp_.len > 0 ? wp_.len + 0.05f : W_ + H_, cfg);
           // No edge where one was expected, perhaps because another table stands against this one: turning here could put a wheel over it.
-          // From now on it does not search beyond the edge on that side. With two such sides too little is left to steer by.
-          if (stroking() && wp_.len <= 0) open_ |= ahead4(), open_ & (open_ - 1) ? fail(Fault::LostEdge) : beginBackoff(cfg.safeMargin - kCliffPos[0].x + past_, true); else next();
+          // From now on it does not search beyond the edge on that side. With both ends or both long sides hidden, nothing is left to steer by.
+          if (stroking() && wp_.len <= 0) open_ |= ahead4(), open_ & (open_ >> 2) ? fail(Fault::LostEdge) : beginBackoff(cfg.safeMargin + cfg.keepOff - kCliffPos[0].x + past_, true); else next();
           break;
         }
         float cap = sqrtf(2 * cfg.accel * along);
@@ -203,7 +207,8 @@ class Controller {
       case State::Backoff: {
         const float dx = odo.pose.x - backFrom_.x, dy = odo.pose.y - backFrom_.y;
         const float gone = sqrtf(dx * dx + dy * dy);
-        if (gone >= backDist_) {
+        if (gone >= backDist_ && retrace_) { enter(); rotTrips_ = 1; }
+        else if (gone >= backDist_) {
           if (in.cliff & (useSideCliffs ? kSideMask : 0)) {
             if (backDist_ < 0.08f && rearRoom() > 0.02f) backDist_ += 0.02f;
             else if (++strikes_ > cfg.maxStrikes) fail(Fault::StillOverEdge);
@@ -307,6 +312,37 @@ class Controller {
 
   uint8_t ahead4() const { return (uint8_t)(1 << (lroundf(lineTh_ / (kPi / 2)) & 3)); }  // which of the four sides the line leads to
   bool rolling() const { return rolls_ && fabsf(wrapPi(odo.pose.th - rollTh_)) < 0.15f; }
+  // ---- a far side where no edge has been seen: another table may stand there, and nothing would stop the robot.
+  bool hidden(int axis) const { return relocaliseEnabled && (!(seen_ & (1 << axis)) || (open_ & (1 << axis))); }
+  // The table as far as it is safe to turn or to drive along the side.
+  float usable(int axis) const { return (axis ? H_ : W_) - (hidden(axis) ? cfg.keepOff : 0); }
+  bool nearHidden(int axis, const Waypoint& w) const {
+    const float d = w.kind != Waypoint::Stroke ? 0 : w.len > 0 ? w.len : 9, from = axis ? w.y : w.x, to = from + d * (axis ? sinf(w.th) : cosf(w.th));
+    return hidden(axis) && fmaxf(from, to) > (axis ? H_ : W_) - 0.32f;
+  }
+  // Before it goes near such a side: touch the opposite edge if the count of the way has grown stale. Then
+  // look for the edge once, straight on, because a wrong heading hardly matters that way. Returns the heading to go, or 9.
+  float probe(int axis) const {
+    const float out = axis ? kPi / 2 : 0;
+    const bool known = open_ & (1 << axis);  // it keeps away from that side already, so there is more room for error
+    if (stray_[axis] > (known ? 0.055f : 0.03f) && !(open_ & (4 << axis))) return wrapPi(out + kPi);
+    return known ? 9 : out;
+  }
+  // Driving along it: stop while there is still room to turn.
+  bool strayed() const {
+    for (int a = 0; a < 2; ++a)
+      if (hidden(a) && fabsf(a ? cosf(odo.pose.th) : sinf(odo.pose.th)) > 0.7f && (a ? H_ - odo.pose.y : W_ - odo.pose.x) - kSpin < stray_[a]) return true;
+    return false;
+  }
+  // Turning on the spot swings a wheel 11 cm ahead. Past the place where an edge should have been, back up first.
+  void backUpToTurn(float turn) {
+    const float c = cosf(odo.pose.th), s = sinf(odo.pose.th);
+    const int a = fabsf(s) > fabsf(c);
+    if (fabsf(turn) < 0.15f || (a ? s : c) < 0.95f || !hidden(a)) return;
+    const float left = (a ? H_ - odo.pose.y : W_ - odo.pose.x);
+    if (left < kSpin + 0.015f && rearRoom() > 0.02f) { beginBackoff(cfg.safeMargin + cfg.keepOff - left, false); retrace_ = true; }
+  }
+
   void enter() {
     rolls_ = st_ == State::Drive || st_ == State::Think || st_ == State::Look; rollTh_ = odo.pose.th;
     st_ = State::Rotate; rotTrips_ = 0; segT_ = 0;
@@ -321,7 +357,9 @@ class Controller {
       // Look for the edge up to 65 mm past where it should be, depending on how
       // sure we are. Even if every sensor fails the wheels then stop on the table.
       const float c = cosf(wp_.th), s = sinf(wp_.th);
-      past_ = open_ & ahead4() ? 0 : fminf(0.03f + 0.5f * doubt(fabsf(c) > 0.5f ? 0 : 1), 0.065f);
+      // An edge that these sensors have seen in this run is there: look further for it.
+      const float unsure = doubt(fabsf(c) > 0.5f ? 0 : 1);
+      past_ = open_ & ahead4() ? 0 : seen_ & ahead4() ? fminf(0.03f + unsure, 0.15f) : fminf(0.03f + 0.5f * unsure, 0.065f);
       const float reach = kCliffPos[0].x - past_;
       goalX_ = fabsf(c) > 0.5f ? (c > 0 ? W_ - reach : reach) : wp_.x;
       goalY_ = fabsf(s) > 0.5f ? (s > 0 ? H_ - reach : reach) : wp_.y;
@@ -329,6 +367,7 @@ class Controller {
       goalX_ = wp_.x; goalY_ = wp_.y;
       lineTh_ = atGoal() ? wp_.th : bearing();
     }
+    backUpToTurn(wrapPi(lineTh_ - odo.pose.th));
   }
   void go(const Waypoint& w) { wp_ = w; tries_ = 0; enter(); }
   void think() { st_ = State::Think; dwell_ = 0; v_ = 0; segT_ = 0; qi_ = qn_ = 0; resume_ = false; }
@@ -343,7 +382,9 @@ class Controller {
     if (phase_ == 0) {  // boustrophedon rows
       while (row_ < 2 * rows_) {
         const int r = row_ / 2;
-        const float y = m + r * pitch_, th = r % 2 == 0 ? 0 : kPi;
+        // The first row, then the last and back towards the first: so the far edge is found early, and straight on.
+        const float y = fminf(m + (r ? rows_ - r : 0) * pitch_, fmaxf(usable(1) - m, m)), th = r % 2 == 0 ? 0 : kPi;
+        if (row_ % 2 == 0 && r > 0 && nearHidden(1, {0, y, 0, Waypoint::Line, 0}) && probe(1) < 9) return go({odo.pose.x, odo.pose.y, probe(1), Waypoint::Stroke, 0});
         if (row_++ % 2 == 0) { if (r > 0) return go({odo.pose.x, y, th, Waypoint::Hop, 0}); }
         else return go({0, y, th, Waypoint::Stroke, 0});
       }
@@ -367,12 +408,13 @@ class Controller {
     if (!cluttered() && wipe && plan()) {
       ++touch_; ++stale_; qi_ = 0; qn_ = 2;
       route_[0] = {pend_.x, pend_.y, pend_.th, Waypoint::Hop, 0}; route_[1] = pend_;
+      for (int a = 0; a < 2; ++a) if (nearHidden(a, pend_) && probe(a) < 9) { route_[0] = {odo.pose.x, odo.pose.y, probe(a), Waypoint::Stroke, 0}; qn_ = 1; break; }
       return next();
     }
     const CoverageMap* w = items.avoidWet ? &map : nullptr;
-    bool room = grid_.explore(odo.pose, items, W_, H_, cfg, rearReach(0), rearReach(1), false, w);
+    bool room = grid_.explore(odo.pose, items, usable(0), usable(1), cfg, rearReach(0), rearReach(1), false, w);
     if (!room && boxed_ < 4 && canBack(0.05f)) { ++boxed_; return beginBackoff(0.05f, true); }  // back off to get room to turn
-    if (!room && boxed_ < 8) { boxed_ += 4; room = grid_.explore(odo.pose, items, W_, H_, cfg, rearReach(0), rearReach(1), true, w); }
+    if (!room && boxed_ < 8) { boxed_ += 4; room = grid_.explore(odo.pose, items, usable(0), usable(1), cfg, rearReach(0), rearReach(1), true, w); }
     else if (room) boxed_ = 0;
     if (room && cluttered() && wipe && grid_.stroke(map, cfg)) { ++touch_; ++stale_; return follow(); }
     if (room && eyes_ && looks_ < cfg.maxLooks && stale_ < cfg.patience && grid_.look(map)) { ++looks_; return follow(); }
@@ -381,6 +423,14 @@ class Controller {
   void follow() {
     qi_ = 0; qn_ = grid_.length;
     for (int i = 0; i < qn_; ++i) route_[i] = grid_.route[i];
+    for (int a = 0; a < 2 && !homing_; ++a) {
+      bool near = false;
+      for (int i = 0; i < qn_; ++i) near |= nearHidden(a, route_[i]);
+      if (!near || probe(a) > 8 || !grid_.edge((int)lroundf(probe(a) / (kPi / 2)) & 3, dockEnabled ? pod_.y : -1)) continue;
+      qn_ = grid_.length;
+      for (int i = 0; i < qn_; ++i) route_[i] = grid_.route[i];
+      break;
+    }
     next();
   }
   void finish() {
@@ -401,7 +451,7 @@ class Controller {
     if (!released_ && !in.docked) {
       released_ = true;
       odo.pose.x = Body::kDockX;
-      doubt_[0] = 0.015f; seenAt_[0] = path_;
+      doubt_[0] = 0.015f; seenAt_[0] = path_; stray_[0] = 0;
       if (first_launch_) pod_ = {odo.pose.x - Body::kDockX * cosf(odo.pose.th), odo.pose.y - Body::kDockX * sinf(odo.pose.th), 0};
     }
     if (!released_ && odo.pose.x > backFrom_.x + 0.06f) return fail(Fault::NoClip);
@@ -430,9 +480,9 @@ class Controller {
     if (++detours_ > 12) return cluttered() ? callFromHere() : fail(Fault::NoDock);
     if (!cluttered()) { route_[0] = {kApproach, ay, odo.pose.th, Waypoint::Hop, 0}; qn_ = 1; return next(); }
     const CoverageMap* w = items.avoidWet ? &map : nullptr;
-    bool ok = grid_.explore(odo.pose, items, W_, H_, cfg, rearReach(0), rearReach(1), false, w) && grid_.to(kApproach, ay);
+    bool ok = grid_.explore(odo.pose, items, usable(0), usable(1), cfg, rearReach(0), rearReach(1), false, w) && grid_.to(kApproach, ay);
     if (!ok && boxed_ < 4 && canBack(0.05f)) { ++boxed_; return beginBackoff(0.05f, true); }
-    if (!ok) ok = grid_.explore(odo.pose, items, W_, H_, cfg, rearReach(0), rearReach(1), true, w) && grid_.to(kApproach, ay);
+    if (!ok) ok = grid_.explore(odo.pose, items, usable(0), usable(1), cfg, rearReach(0), rearReach(1), true, w) && grid_.to(kApproach, ay);
     if (!ok) return callFromHere();  // shut in by items
     if (grid_.length == 0) { route_[0] = {kApproach, ay, odo.pose.th, Waypoint::Hop, 0}; qn_ = 1; return next(); }
     follow();
@@ -453,7 +503,7 @@ class Controller {
       // on the edge, or we stand against the container with the wheels slipping.
       const bool edge = trip_ & kRearMask;
       odo.pose.x = edge ? -kCliffPos[kRear].x : Body::kDockX;
-      doubt_[0] = 0.015f; seenAt_[0] = path_;
+      doubt_[0] = 0.015f; seenAt_[0] = path_; stray_[0] = 0;
     }
     if (landings_ >= cfg.maxLandings) return fail(Fault::NoDock);
     dwell_ = 0; v_ = 0; squared_ = false;
@@ -598,7 +648,7 @@ class Controller {
     if (!resume_) saved_ = wp_;
     resume_ = true;
     const float m = cfg.safeMargin;
-    go({clampf(odo.pose.x, m, W_ - m), clampf(odo.pose.y, m, H_ - m), odo.pose.th, Waypoint::Hop, 0});
+    go({clampf(odo.pose.x, m, usable(0) - m), clampf(odo.pose.y, m, usable(1) - m), odo.pose.th, Waypoint::Hop, 0});
     if (items.any()) { resume_ = false; qi_ = qn_ = 0; }  // the planned route no longer starts here
   }
 
@@ -610,7 +660,7 @@ class Controller {
     float best = 0;
     for (int d = 0; d < 4; ++d) {
       const bool alongX = d % 2 == 0;
-      const float B = alongX ? H_ : W_;
+      const float B = usable(alongX);
       for (float b = m; b <= B - m + 1e-4f; b += CoverageMap::kCell) scan(d, b, best);
     }
     return best > 0;
@@ -631,7 +681,7 @@ class Controller {
         if (j >= 0 && j < nB && !(alongX ? map.settled(a, j) : map.settled(j, a))) gain += (alongX ? map.dirty(a, j) : map.dirty(j, a)) ? 5 : 1;
       const float u = k * cell - cfg.rollerX;  // axle position that puts the roller here
       if (u > axleEnd - 0.02f) continue;
-      if (u < m) break;
+      if (u < m + (pos ? 0 : L - usable(!alongX))) break;
       if (gain < 4) continue;
       const float w = pos ? u : L - u, x = alongX ? w : b, y = alongX ? b : w;
       const float hop = hypotf(x - odo.pose.x, y - odo.pose.y);
@@ -709,9 +759,10 @@ class Controller {
   bool due(float after) const { return selfTest && (!tested_ || t_ - testedAt_ > after); }
   float ahead() const { return fabsf(cosf(face_)) > 0.5f ? (cosf(face_) > 0 ? W_ - odo.pose.x : odo.pose.x) : sinf(face_) > 0 ? H_ - odo.pose.y : odo.pose.y; }
   bool facesEdge() {
-    const float th = odo.pose.th, x = odo.pose.x, y = odo.pose.y, clear = 0.16f;
+    const float th = odo.pose.th, x = odo.pose.x, y = odo.pose.y;
     face_ = wrapPi(roundf(th / (kPi / 2)) * (kPi / 2));
     const bool ends = fabsf(cosf(face_)) > 0.5f;  // a short side; the container hangs on the one at x = 0
+    const float clear = 0.16f + fminf(stray_[ends], 0.06f);  // to the corners, where a sensor would see the other edge
     if (fabsf(wrapPi(th - face_)) > 0.12f || ahead() < 0.07f || ahead() > 0.115f) return false;
     if (dockEnabled && ends && cosf(face_) < 0 && fabsf(y - pod_.y) < 0.25f) return false;
     return ends ? y > clear && y < H_ - clear : x > clear && x < W_ - clear;
@@ -775,7 +826,7 @@ class Controller {
         if (!again) return retest();
         const uint8_t must = (uint8_t)(L | R | kRearMask | (useSideCliffs ? kSideMask : 0));
         const float was = gain_;
-        gain_ = clampf(2 * kPi / (spun_ - mark_), 0.92f, 1.08f);
+        gain_ = clampf(2 * kPi / (spun_ - mark_), 0.85f, 1.15f);
         odo.pose.th = markTh_;  // the same sensor on the same edge: the same heading
         // A sensor leaves the table and comes back at equal angles on both sides of the
         // edge's normal. The middle of that arc says where the edge points, its width how far it is.
@@ -812,7 +863,7 @@ class Controller {
       odo.pose.x = -(px * ct + py * st);
       pod_ = {0, odo.pose.y - px * st + py * ct, 0};
     }
-    doubt_[1] = 0.015f; seenAt_[1] = path_;
+    doubt_[1] = 0.015f; seenAt_[1] = path_; stray_[1] = 0; seen_ |= 8;
     fixed_[1] = true; fixAt_[1] = odo.pose.x;
   }
   static float squared(float v) { return v * v; }
@@ -855,7 +906,7 @@ class Controller {
   void beginBackoff(float d, bool advance) {
     const float room = rearRoom();
     if (d > room) d = room > 0 ? room : 0;
-    backFrom_ = odo.pose; backDist_ = d; advance_ = advance; v_ = 0; rearHit_ = false; st_ = State::Backoff;
+    backFrom_ = odo.pose; backDist_ = d; advance_ = advance; v_ = 0; rearHit_ = retrace_ = false; st_ = State::Backoff;
   }
   // How near an edge behind it the axle may get: the caster, plus how far off the
   // pose may be on that axis. With a sensor behind the caster a little is enough.
@@ -876,7 +927,7 @@ class Controller {
   // faces, and "nearest" is relative to how unsure we are along each axis.
   // Returns the size of the correction.
   float relocalise() {
-    int s = -1;
+    int s = -1, side = 0;
     float bestD = 1e9f, bestS = 1e9f, corr = 0;
     bool axisX = true;
     const float c = cosf(odo.pose.th), sn = sinf(odo.pose.th);
@@ -890,7 +941,7 @@ class Controller {
       const float toward[4] = {ox, -ox, oy, -oy};
       for (int k = 0; k < 4; ++k) {
         const float score = fabsf(e[k]) / (0.02f + doubt(k / 2));
-        if (toward[k] > 0.35f && score < bestS) { bestS = score; bestD = fabsf(e[k]); corr = e[k]; axisX = k < 2; s = i; }
+        if (toward[k] > 0.35f && score < bestS) { bestS = score; bestD = fabsf(e[k]); corr = e[k]; axisX = k < 2; s = i; side = k == 1 ? 2 : k == 2 ? 1 : k; }
       }
     }
     if (s >= 0 && bestD <= 0.12f) {
@@ -904,6 +955,7 @@ class Controller {
       if (!fixed_[a] || fabsf(run) > 0.40f) { fixed_[a] = true; fixAt_[a] = other; }
       doubt_[axisX ? 0 : 1] = 0.015f;
       seenAt_[axisX ? 0 : 1] = path_;
+      stray_[axisX ? 0 : 1] = 0; seen_ |= (uint8_t)(1 << side);
     }
     return bestD;
   }
@@ -914,6 +966,8 @@ class Controller {
   float gain_ = 1, spun_ = 0, mark_ = 0, markTh_ = 0;  // gyro scale, and what the self-test turn measures
   uint8_t saw_ = 0, clear_ = 0;
   uint8_t open_ = 0;  // sides where no edge was found: another table may stand there
+  uint8_t seen_ = 0;  // sides where one was found in this run; both count like ahead4()
+  float stray_[2] = {0, 0};  // how far it may be off its count of the way since the last edge on that axis (m)
   bool tested_ = false, inRun_ = false, after_ = false;  // after_: go on to the next waypoint when the test is done
   float closer_ = 0, face_ = -kPi / 2, testedAt_ = 0, near_ = 0;
   uint8_t reacted_ = 0;  // edge sensors that have reported an edge since squaring up began
@@ -955,7 +1009,7 @@ class Controller {
   Pose pod_;                     // where the container is clamped
   bool homing_ = false, squared_ = false, stowed_ = false, low_ = false, released_ = false, first_launch_ = false;
   int home_ = 0, landings_ = 0, detours_ = 0;
-  bool advance_ = false, rearHit_ = false;
+  bool advance_ = false, rearHit_ = false, retrace_ = false;  // retrace_: back over its own track, so the sides are safe
 
 };
 }  // namespace atss

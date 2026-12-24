@@ -255,6 +255,9 @@ int main(int argc, char** argv) {
   check("4 cups, and a route search of 0.1 s per pass", 12, 2, [](Trouble& t) { t.cups = 4; t.search = 100; }, finished);
   check("5 false edge readings per second: cleans all the same", 14, 2, [](Trouble& t) { t.glitch = 5; }, [](const Result& o) { return o.cover > .8; });  // it may miss the container
   check("container 40 cm from the corner: says so and stops", 16, 3, [](Trouble& t) { t.place = .40; }, fault(Fault::LostEdge));
+  check("another table against the far side", 33, 2, [](Trouble& t) { t.beside = 2; }, finished);
+  check("another table against the far end", 35, 2, [](Trouble& t) { t.beside = 1; }, finished);
+  check("other tables against the far side and the far end", 37, 2, [](Trouble& t) { t.beside = 3; }, finished);
   check("another table against the near side: says so and stops", 18, 2, [](Trouble& t) { t.beside = 4; t.place = .12; }, fault(Fault::LostEdge));
   check("dirt on a side sensor: found before the first row", 19, 2, [](Trouble& t) { t.dirty = 1 << 4; }, fault(Fault::DeadSensor));
   check("dirt on the rear sensor: found before the first row", 21, 2, [](Trouble& t) { t.dirty = kRearMask; }, fault(Fault::DeadSensor));

@@ -73,6 +73,7 @@ struct Config {
   int maxLooks = 8;
   float sprayEvery = 0.4f;       // m of the first pass per squirt of water; the pump would empty the tank in seconds
   float sprayFor = 0.1f;         // s per squirt: measure what comes out (docs/TEST_PLAN.md) and tune this
+  float keepOff = 0.05f;         // m: this much further away from a side where no edge has been seen
   float recheck = 60;            // seconds after which the edge sensors are tested again, at the next good place
   int maxStrikes = 10;           // unexplained edges before FAULT
   int maxBumps = 12;

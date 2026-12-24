@@ -4,7 +4,7 @@ A box that hangs below the edge of the table. You push it onto the edge and it s
 
 | Step | What happens | How the robot knows |
 |---|---|---|
-| 1. Place | Leave a hand's width to other tables. Push the container onto a short edge near a corner until it snaps. Wipe the six edge sensors under the robot, set it on the container, tail in the cradle, and press start. | The latch switch says the robot sits on its container. |
+| 1. Place | Push the container onto a short edge near a corner until it snaps. No other table may touch that short edge or the long edge beside it: the robot lines up on both. Wipe the six edge sensors under the robot, set it on the container, tail in the cradle, and press start. | The latch switch says the robot sits on its container. |
 | 2. Set off | The robot drives forward out of the cradle. | The latch switch opens. The axle is now 118 mm from the edge. |
 | 3. Square up | It creeps to the long edge and swings right and left, so that three sensors each cross the edge. | A line through the three crossings gives heading and distance. |
 | 4. Clean | Rows, gaps, and routes around cups. Crumbs collect in the tray inside the robot. | |

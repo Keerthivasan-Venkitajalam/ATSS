@@ -147,6 +147,20 @@ class Planner {
     return true;
   }
 
+  // Shortest way to the table's edge in direction h, straight on from the last pose. Keeps away from the container, which hangs on x = 0 at y = pod.
+  bool edge(int h, float pod) {
+    int best = kFar, bi = 0, bj = 0;
+    for (int b = 0; b < (h % 2 ? nx_ : ny_); ++b) {
+      const int i = h % 2 ? b : h ? 0 : nx_ - 1, j = h % 2 ? (h == 1 ? ny_ - 1 : 0) : b;
+      if (h == 2 && pod >= 0 && fabsf(py(j) - pod) < 0.25f) continue;
+      if (hasBit(free_, h, i, j) && cost_[h][j][i] < best) { best = cost_[h][j][i]; bi = i; bj = j; }
+    }
+    if (best == kFar) return false;
+    trace(h, bi, bj);
+    route[length++] = {px(bi), py(bj), angle(h), Waypoint::Stroke, 0};
+    return true;
+  }
+
   // Route to a point, whichever way the robot ends up facing.
   bool to(float x, float y) {
     const int ti = clampi(dx_ > 0 ? (int)((x - m_) / dx_ + 0.5f) : 0, nx_), tj = clampi(dy_ > 0 ? (int)((y - m_) / dy_ + 0.5f) : 0, ny_);

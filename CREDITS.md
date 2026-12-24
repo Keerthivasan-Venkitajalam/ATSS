@@ -10,5 +10,3 @@ The "bump and turn" baseline in `sim/` is our own few lines of code: drive until
 | [Inter](https://rsms.me/inter/) and Inter Tight | text on devices without San Francisco; in `sim/fonts` with the licence | OFL-1.1, © The Inter Project Authors |
 | [Poly Haven](https://polyhaven.com) surface photographs | training views; downloaded by `ml/get_assets.py`, not stored here | CC0 |
 | 212 photographs from [Wikimedia Commons](https://commons.wikimedia.org) and [Flickr](https://www.flickr.com) (chosen from the [Open Images](https://storage.googleapis.com/openimages/web/index.html) list) | 97 as food and paper textures in the training views, 37 as textures in the drawn tests, 78 as a test of their own; downloaded by `ml/real/get_photos.py`, not stored here. Author, title, licence and page of each: [`ml/real/photos.json`](ml/real/photos.json) | CC0, public domain, CC BY 2.0 to 4.0, CC BY-SA 2.0 to 4.0 |
-
-AI assistance: the code, tests and documentation in this repository were written with Claude Code in December 2026, from the ATSS design documents and CAD.
