@@ -7,8 +7,8 @@
 
 It wipes or vacuums a table, stops at the edges, drives around cups and plates, and parks on its own crumb container.
 
-[![version](https://img.shields.io/badge/version-1.2.0-blue?style=for-the-badge)](CHANGELOG.md)
-[![license](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
+[![version](https://img.shields.io/badge/version-1.3.0-blue?style=for-the-badge)](CHANGELOG.md)
+[![licence](https://img.shields.io/badge/licence-use%20it,%20credit%20the%20author-green?style=for-the-badge)](LICENSES/README.md)
 [![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](core/src/atss)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](sim)
 [![ESP32](https://img.shields.io/badge/ESP32-Arduino%20core-E7352C?style=for-the-badge&logo=espressif&logoColor=white)](firmware/atss_robot)
@@ -16,13 +16,13 @@ It wipes or vacuums a table, stops at the edges, drives around cups and plates, 
 [![KiCad](https://img.shields.io/badge/KiCad-10-314CB0?style=for-the-badge&logo=kicad&logoColor=white)](hardware/electronics/BOARD.md)
 [<img src="https://github.com/Keerthivasan-Venkitajalam/ATSS/actions/workflows/ci.yml/badge.svg?branch=main" height="28" alt="CI">](https://github.com/Keerthivasan-Venkitajalam/ATSS/actions/workflows/ci.yml)
 
-**[Website](https://keerthivasan-venkitajalam.github.io/ATSS/)** • [Results](#results-in-the-simulator) • [Verified](#what-is-verified) • [Limits](#what-this-is-not-yet) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
+**[Website](https://keerthivasan-venkitajalam.github.io/ATSS/)** • [Results](#results-in-the-simulator) • [Verified](#what-is-verified) • [Good to know](#good-to-know) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
 
 </div>
 
 ---
 
-> **Status: designed and simulated, not built.** Nobody has printed the parts, ordered the circuit board or run the code on a robot yet. A computer has checked [what it can check](#what-is-verified). If you build one, expect to adjust things, and please [report what you find](https://github.com/Keerthivasan-Venkitajalam/ATSS/issues/new/choose).
+> **Status: complete design, tested in simulation.** [What was checked, and how](#what-is-verified). If you build one, follow the [test plan](docs/TEST_PLAN.md) step by step, and please [report what you measure](https://github.com/Keerthivasan-Venkitajalam/ATSS/issues/new/choose).
 
 <p align="center"><img src="docs/img/robot.png" width="560" alt="The robot with its lid off, parked on its crumb container"></p>
 
@@ -43,7 +43,7 @@ Watch it: [`sim/replay.html`](sim/replay.html) shows it cleaning a table in 3D, 
 | Tool | water and a soft roller | rubber roller and a small blower |
 | Takes | crumbs and spills | crumbs |
 | A spill | is wiped until the camera no longer sees it | is driven around and reported |
-| Cost of all parts, with full spools of filament | about ₹24,200 | about ₹24,400 |
+| May cost, with filament, delivery and a reserve | ₹20,000 to ₹53,500 in India, $380 to $1,060 elsewhere | ₹20,000 to ₹55,000 in India, $390 to $1,090 elsewhere |
 
 Everything else is shared. The vacuum is the same code compiled with `-DATSS_VACUUM`. It also feels puddles with ten steel strips under its front, in case the camera misses one.
 
@@ -85,10 +85,10 @@ All of this was checked by a computer, and you can [run it yourself](#check-it-y
 | Wiring | every pin in the firmware is wired once, boot pins and voltages are right, no supply is overloaded | `hardware/electronics/wiring.py` |
 | Circuit board | agrees with the wiring, passes the electrical and manufacturing rules in KiCad | `hardware/electronics/board.py` |
 
-## What this is not yet
+## Good to know
 
-- **Not a working robot.** Print tolerances, motor noise, heat, WiFi and the grip of the clamp show only on hardware. The [test plan](docs/TEST_PLAN.md) says what to measure first.
-- **Not measured cleaning.** The simulator assumes that one pass of the roller lifts 90% of crumbs, 60% of a fresh spill and 30% of a dried one, and one pass of the vacuum 97% of crumbs. It assumes that a map arrives 300 ms after its picture, and that the container catches the robot within 12 mm and 6°.
+- **The numbers come from the simulator.** Print tolerances, motor noise, heat, WiFi and the grip of the clamp show only on hardware. The [test plan](docs/TEST_PLAN.md) says what to measure first.
+- **Cleaning is an assumption.** The simulator assumes that one pass of the roller lifts 90% of crumbs, 60% of a fresh spill and 30% of a dried one, and one pass of the vacuum 97% of crumbs. It assumes that a map arrives 300 ms after its picture, and that the container catches the robot within 12 mm and 6°.
 - **Not trained on real messy tables.** The network learned from drawn tables, some with food and paper cut from photographs. On 95 views from real photographs of tables, which it never trained on, it saw 44% of the mess as dirt and took 1% of the clean cells for dirt. In drawn tests it sees 97% of pickle oil and 96% of papad and dosa shards, but only 33% of sugar and salt and 47% of mustard seeds and curry leaves. See the [results per food](ml/README.md#indian-food).
 - **It sees things that are not there:** 1.1 per table. The robot drives around them, and a person has to look once more.
 - **The vacuum is not safe from liquid.** It drives through 5% of the spilled area, and through 2% if the camera makes no mistakes.
@@ -112,11 +112,11 @@ Nothing is in here without a reason: [why each part is there, and what fails wit
 <table>
 <tr>
 <td width="50%"><img src="docs/img/exploded.png" alt="The robot taken apart"></td>
-<td width="50%"><img src="docs/img/board_top.png" alt="The circuit board, 75 by 50 mm, seen from above"></td>
+<td width="50%"><img src="docs/img/board_front.webp" alt="The circuit board, 75 by 50 mm, seen from above"></td>
 </tr>
 </table>
 
-1. [Parts, tools and printing materials](docs/PARTS.md), with links and prices. Also as a [spreadsheet](docs/ATSS_parts.xlsx).
+1. [Parts, tools and printing materials](docs/PARTS.md), with pictures, shops and price ranges. Also as an [Excel sheet](docs/ATSS_parts.xlsx) and on the [website](https://keerthivasan-venkitajalam.github.io/ATSS/parts.html).
 2. [Print and assemble](docs/ASSEMBLY.md). STL files lie the way they print, STEP files are there to change things.
 3. [Order the circuit board](hardware/electronics/BOARD.md) and [wire it up](hardware/electronics/WIRING.md).
 4. [Flash the ESP32 and set up the Raspberry Pi](docs/BUILD.md).
@@ -159,4 +159,4 @@ python hardware/electronics/board.py      # with the Python of KiCad 10
 
 ## Credits and licence
 
-ATSS was designed for a canteen table-cleaning challenge in July 2026. The round robot, its CAD and all code here were made in December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). [MIT licence](LICENSE).
+ATSS was designed for a canteen table-cleaning challenge in July 2026. The round robot, its CAD and all code here were made in December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). You may use, change, build and sell ATSS if you name its author: `Based on ATSS by Keerthivasan S V, https://github.com/Keerthivasan-Venkitajalam/ATSS`. Code is under [Apache 2.0](LICENSE), hardware under [CERN-OHL-P 2.0](hardware/LICENSE), documents and pictures under CC BY 4.0. [What that means for you](LICENSES/README.md).

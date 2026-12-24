@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // ATSS main controller: ESP32-WROOM-32, Arduino-ESP32 core 3.x.
 // Decisions live in core/src/atss/controller.hpp, which the simulator also runs.
 // This file only moves data between that code and the pins.

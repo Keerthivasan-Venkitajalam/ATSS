@@ -5,7 +5,7 @@ labels: [build report]
 body:
   - type: markdown
     attributes:
-      value: This design has only been checked by computer, so your report is the first real test of the part. Things that did not work help the most.
+      value: Your measurements help everyone who builds one after you. Things that did not work help the most.
   - type: input
     id: part
     attributes:

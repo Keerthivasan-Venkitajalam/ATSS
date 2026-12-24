@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """How the int8 network copes with bad pictures, with each kind of food, with white
 liquid next to paper, and with tables that are clean.
 

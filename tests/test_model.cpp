@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // The C++ engine must reproduce the Python integer reference bit for bit.
 #include <chrono>
 #include <cstdio>

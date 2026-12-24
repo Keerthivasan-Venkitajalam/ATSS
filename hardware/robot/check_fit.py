@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """Does it go together, and does it move? Moves the parts of build.py the way hands and motors would and looks for collisions.
 
     python hardware/robot/check_fit.py            all checks, about a minute on four cores

@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // On-board map of the table: what has been wiped, and where the camera has seen
 // dirt. 25 mm cells, 14 kB.
 #pragma once

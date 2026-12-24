@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Integer-only inference for the network exported by ml/train.py.
 // 96x96 RGB in, a 12x12 map of classes out. No heap, no libraries.
 #pragma once

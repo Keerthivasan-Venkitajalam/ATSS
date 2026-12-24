@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """The int8 network on real photographs, which it never trained on.
 
     python ml/real/get_photos.py    # once

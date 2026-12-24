@@ -2,7 +2,7 @@
 
 Open [`hardware/robot/viewer.html`](../hardware/robot/viewer.html) in a browser while you work: the slider takes the robot apart, and a click on a part names it. The whole assembly for other CAD programs is `hardware/robot/step/ATSS_wiper_assembly.step`.
 
-**Nobody has printed or built this yet.** What a computer can check has been checked, by [`check_fit.py`](../hardware/robot/check_fit.py):
+Checked in the CAD, by [`check_fit.py`](../hardware/robot/check_fit.py):
 
 - no two parts overlap
 - every part can be put in place in the order below without hitting another

@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Build sim/replay.html: both versions of ATSS and bump-and-turn on the same painted table.
 
     python ml/worlds.py 300 && python sim/replay.py [table number]

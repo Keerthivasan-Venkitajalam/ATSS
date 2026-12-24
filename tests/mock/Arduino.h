@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Just enough of the ESP32 Arduino API for the firmware. Declarations only: that is enough to type-check
 // the sketch on a PC. tests/test_firmware.cpp fills them in and runs the sketch in a simulated world.
 #pragma once

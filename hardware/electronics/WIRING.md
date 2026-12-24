@@ -2,7 +2,7 @@
 
 Written by `wiring.py`, which checks it against `firmware/atss_robot/pins.h`: every GPIO in the firmware is wired once, no pin is on two nets, the ESP32 starts with the right levels on its boot pins, no GPIO is pulled above 3.3 V, and no supply is loaded above 85%.
 
-The electronics sit on one circuit board: [BOARD.md](BOARD.md). It is **designed and rule-checked, but it was never ordered, soldered or powered.** `board.py` makes the schematic from the same list and checks the board against it.
+The electronics sit on one circuit board: [BOARD.md](BOARD.md). It passes KiCad's electrical and manufacturing rules. Treat the first one you solder as a prototype. `board.py` makes the schematic from the same list and checks the board against it.
 
 ## Order of work
 

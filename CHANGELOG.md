@@ -1,8 +1,21 @@
 # Changelog
 
-What changed in the design, newest first. Nothing here has been built or run on a robot. The older versions are kept in [`older_versions/`](older_versions).
+What changed in the design, newest first. Results are from the simulator. The older versions are kept in [`older_versions/`](older_versions).
 
-## 1.2.0 (24 December 2026, unreleased)
+## 1.3.0 (25 December 2026)
+
+### Added
+- [Every part with a picture](docs/PARTS.md), its purpose, a price range for India and one for elsewhere, and shops. On the website, in the Excel sheet and in the documents.
+- The Excel sheet adds up a low and a high total, shows where each price was seen, what was checked, and what a design company quoted for a design of its own.
+- The website shows the circuit board from both sides, and the simulation and the 3D robot have the same navigation as every other page.
+- In the 3D robot, two fingers zoom on a phone, and a bought part links to its price and shops.
+
+### Changed
+- **New licences.** You may still use, change and sell everything, but the author has to be named, also to people who receive a robot: Apache 2.0 for code, CERN-OHL-P 2.0 for hardware, CC BY 4.0 for documents and pictures. [What that means](LICENSES/README.md). Versions up to 1.2.0 stay under the MIT licence.
+- One total for the parts gave false precision. It is now a range with delivery and a reserve for mistakes.
+- The back of the circuit board names its author and licence. The tracks are the same.
+
+## 1.2.0 (24 December 2026)
 
 ### Added
 - The robot cleans tables that stand against others. It looks for a hidden edge once, driving straight at it. If there is none, it keeps 5 cm further from that side. Only the container's side and the long side next to it must be free.

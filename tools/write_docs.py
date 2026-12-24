@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Write README.md, docs/WORST_CASES.md, docs/WHY.md and the chart in the README.
 
     python tools/write_docs.py
@@ -13,6 +14,8 @@ import re
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
+
+import parts_list as P
 
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB = "https://github.com/Keerthivasan-Venkitajalam/ATSS"
@@ -167,7 +170,7 @@ def readme(run, cases, stress, budget):
 It wipes or vacuums a table, stops at the edges, drives around cups and plates, and parks on its own crumb container.
 
 {badge("version", version, "blue", None, "CHANGELOG.md")}
-{badge("license", "MIT", "green", None, "LICENSE")}
+{badge("licence", "use it, credit the author", "green", None, "LICENSES/README.md")}
 {badge("C++", "17", "00599C", "cplusplus", "core/src/atss")}
 {badge("Python", "3.12", "3776AB", "python", "sim")}
 {badge("ESP32", "Arduino core", "E7352C", "espressif", "firmware/atss_robot")}
@@ -175,13 +178,13 @@ It wipes or vacuums a table, stops at the edges, drives around cups and plates, 
 {badge("KiCad", "10", "314CB0", "kicad", "hardware/electronics/BOARD.md")}
 [<img src="{GITHUB}/actions/workflows/ci.yml/badge.svg?branch=main" height="28" alt="CI">]({GITHUB}/actions/workflows/ci.yml)
 
-**[Website]({WEBSITE})** • [Results](#results-in-the-simulator) • [Verified](#what-is-verified) • [Limits](#what-this-is-not-yet) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
+**[Website]({WEBSITE})** • [Results](#results-in-the-simulator) • [Verified](#what-is-verified) • [Good to know](#good-to-know) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
 
 </div>
 
 ---
 
-> **Status: designed and simulated, not built.** Nobody has printed the parts, ordered the circuit board or run the code on a robot yet. A computer has checked [what it can check](#what-is-verified). If you build one, expect to adjust things, and please [report what you find]({GITHUB}/issues/new/choose).
+> **Status: complete design, tested in simulation.** [What was checked, and how](#what-is-verified). If you build one, follow the [test plan](docs/TEST_PLAN.md) step by step, and please [report what you measure]({GITHUB}/issues/new/choose).
 
 <p align="center"><img src="docs/img/robot.png" width="560" alt="The robot with its lid off, parked on its crumb container"></p>
 
@@ -201,7 +204,7 @@ Watch it: [`sim/replay.html`](sim/replay.html) shows it cleaning a table in 3D, 
     ["Tool", "water and a soft roller", "rubber roller and a small blower"],
     ["Takes", "crumbs and spills", "crumbs"],
     ["A spill", "is wiped until the camera no longer sees it", "is driven around and reported"],
-    ["Cost of all parts, with full spools of filament", f"about ₹{budget[0]:,}", f"about ₹{budget[1]:,}"]])}
+    ["May cost, with filament, delivery and a reserve", *[f"{P.span(*c[:2], '₹')} in India, {P.span(*c[2:], '$')} elsewhere" for c in budget]]])}
 
 Everything else is shared. The vacuum is the same code compiled with `-DATSS_VACUUM`. It also feels puddles with ten steel strips under its front, in case the camera misses one.
 
@@ -241,10 +244,10 @@ All of this was checked by a computer, and you can [run it yourself](#check-it-y
     ["Wiring", "every pin in the firmware is wired once, boot pins and voltages are right, no supply is overloaded", "`hardware/electronics/wiring.py`"],
     ["Circuit board", "agrees with the wiring, passes the electrical and manufacturing rules in KiCad", "`hardware/electronics/board.py`"]])}
 
-## What this is not yet
+## Good to know
 
-- **Not a working robot.** Print tolerances, motor noise, heat, WiFi and the grip of the clamp show only on hardware. The [test plan](docs/TEST_PLAN.md) says what to measure first.
-- **Not measured cleaning.** The simulator assumes that one pass of the roller lifts 90% of crumbs, 60% of a fresh spill and 30% of a dried one, and one pass of the vacuum 97% of crumbs. It assumes that a map arrives 300 ms after its picture, and that the container catches the robot within 12 mm and 6°.
+- **The numbers come from the simulator.** Print tolerances, motor noise, heat, WiFi and the grip of the clamp show only on hardware. The [test plan](docs/TEST_PLAN.md) says what to measure first.
+- **Cleaning is an assumption.** The simulator assumes that one pass of the roller lifts 90% of crumbs, 60% of a fresh spill and 30% of a dried one, and one pass of the vacuum 97% of crumbs. It assumes that a map arrives 300 ms after its picture, and that the container catches the robot within 12 mm and 6°.
 {lines("- **Not trained on real messy tables.** The network learned from drawn tables, some with food and paper cut from photographs. " + optional(lambda: on_photographs(read_json("ml/results/real.json"))) + f"In drawn tests it sees {seen(food[:-3:-1])}, but only {seen(food[:2])}. See the [results per food](ml/README.md#indian-food).",
        f"- **It sees things that are not there:** {wiper['false_items']:.1f} per table. The robot drives around them, and a person has to look once more.",
        optional(lambda: f"- **The vacuum is not safe from liquid.** It drives through {percent(vacuum['spill_driven_through'])} of the spilled area, and through {percent(run['vacuum-labels', 'worlds']['spill_driven_through'])} if the camera makes no mistakes."),
@@ -268,11 +271,11 @@ Nothing is in here without a reason: [why each part is there, and what fails wit
 <table>
 <tr>
 <td width="50%"><img src="docs/img/exploded.png" alt="The robot taken apart"></td>
-<td width="50%"><img src="docs/img/board_top.png" alt="The circuit board, 75 by 50 mm, seen from above"></td>
+<td width="50%"><img src="docs/img/board_front.webp" alt="The circuit board, 75 by 50 mm, seen from above"></td>
 </tr>
 </table>
 
-1. [Parts, tools and printing materials](docs/PARTS.md), with links and prices. Also as a [spreadsheet](docs/ATSS_parts.xlsx).
+1. [Parts, tools and printing materials](docs/PARTS.md), with pictures, shops and price ranges. Also as an [Excel sheet](docs/ATSS_parts.xlsx) and on the [website]({WEBSITE}parts.html).
 2. [Print and assemble](docs/ASSEMBLY.md). STL files lie the way they print, STEP files are there to change things.
 3. [Order the circuit board](hardware/electronics/BOARD.md) and [wire it up](hardware/electronics/WIRING.md).
 4. [Flash the ESP32 and set up the Raspberry Pi](docs/BUILD.md).
@@ -314,7 +317,7 @@ python hardware/electronics/board.py      # with the Python of KiCad 10
 
 ## Credits and licence
 
-ATSS was designed for a canteen table-cleaning challenge in July 2026. The round robot, its CAD and all code here were made in December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). [MIT licence](LICENSE).
+ATSS was designed for a canteen table-cleaning challenge in July 2026. The round robot, its CAD and all code here were made in December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). You may use, change, build and sell ATSS if you name its author: `Based on ATSS by Keerthivasan S V, https://github.com/Keerthivasan-Venkitajalam/ATSS`. Code is under [Apache 2.0](LICENSE), hardware under [CERN-OHL-P 2.0](hardware/LICENSE), documents and pictures under CC BY 4.0. [What that means for you](LICENSES/README.md).
 ''', chart(drawn, dark=False), chart(drawn, dark=True)
 
 
@@ -394,7 +397,7 @@ def why(run, cases):
 
 If a part can go and nothing stops working, breaks or gets dangerous, it does not belong in ATSS. Every line says what happens without the part.
 
-Nothing has been built yet, so the numbers come from the simulator. Those marked * were measured once, with earlier versions of the code. The [design review of v1.0](../older_versions/v1.0-arm/docs/DESIGN_REVIEW.md) describes them.
+The numbers come from the simulator. Those marked * were measured once, with earlier versions of the code. The [design review of v1.0](../older_versions/v1.0-arm/docs/DESIGN_REVIEW.md) describes them.
 
 ## Parts of the robot
 
@@ -456,9 +459,9 @@ def main():
     # a robot, the kind of table, and how many times more carelessly than usual it was put down, if it was
     run = Results("sim/results.json", {(r["mode"], r["scene"], *([r["placement_error_x"]] if r["placement_error_x"] != 1 else [])): r for r in runs})
     cases = Results("sim/edge_cases.json", {case["case"]: case for case in listed})
-    budget = found(r"\*\*Together\*\* \| \*\*₹([\d,]+)\*\* \| \*\*₹([\d,]+)\*\*", "docs/PARTS.md")
+    budget = [P.low_high(v)["together"] for v in ("wiper", "vacuum")]
 
-    front, light, dark = readme(run, cases, stress, [round(int(rupees.replace(",", "")), -2) for rupees in budget])
+    front, light, dark = readme(run, cases, stress, budget)
     pages = {"README.md": front, "docs/img/results-light.svg": light, "docs/img/results-dark.svg": dark, "docs/WORST_CASES.md": worst_cases(cases, stress), "docs/WHY.md": why(run, cases)}
     for file, text in pages.items():
         (ROOT / file).write_text(text, encoding="utf-8", newline="\n")

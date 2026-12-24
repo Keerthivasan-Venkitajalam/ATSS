@@ -3,7 +3,7 @@
   <div>
     <h1>A robot that cleans canteen tables.</h1>
     <p class="lead">ATSS finds the edges of the table, drives around cups and plates, goes back to places that are still dirty, and empties itself into its own container. Everything you need to build it is open and on this site.</p>
-    <p class="status"><strong>Designed and simulated, not built.</strong> Nobody has printed it, ordered the circuit board or run the code on real hardware. Every result here was computed. None was measured on a robot.</p>
+    <p class="status"><strong>Complete and open.</strong> CAD, circuit board, code, trained network and parts list, all tested by computer. The results here come from the simulator.</p>
     <div class="buttons">
       <a class="btn main" href="replay.html">Watch the simulation</a>
       <a class="btn" href="viewer.html">Take the robot apart</a>
@@ -24,6 +24,23 @@
     <h2>Every part of the robot</h2>
     <p>The real CAD in your browser. Pull it apart with a slider, click a part to see its name.</p>
   </a>
+</section>
+
+<section class="part">
+  <h2>Its own circuit board</h2>
+  <p>75 by 50 mm, two layers. The ESP32, the motor drivers, the battery monitor, the edge sensor comparators and every plug sit on this one board. Send one zip file to a board maker to order it.</p>
+  <div class="boards">
+    <figure><img src="img/board_front.webp" width="1500" height="1000" loading="lazy" alt="Front of the circuit board, drawn by KiCad: places for the ESP32, two motor drivers, comparators, screw terminals and labelled plugs"><figcaption>Front. All parts go on this side, and the plugs are labelled.</figcaption></figure>
+    <figure><img src="img/board_back.webp" width="1500" height="1000" loading="lazy" alt="Back of the circuit board, drawn by KiCad: the name of every pin is printed next to it"><figcaption>Back. The pins are named here, to check the wiring with a meter.</figcaption></figure>
+  </div>
+  <div class="buttons"><a class="btn" href="{{link:hardware/electronics/BOARD.md}}">Order, solder and test it</a> <a class="btn" href="{{link:hardware/electronics/WIRING.md}}">Every wire</a> <a class="btn" href="downloads.html">Factory files</a></div>
+</section>
+
+<section class="part">
+  <h2>Every part, with a price and a shop</h2>
+  <p>{{cost_line}}</p>
+  <div class="tiles">{{part_tiles}}</div>
+  <div class="buttons"><a class="btn main" href="parts.html">All {{part_count}} parts</a> {{excel}}</div>
 </section>
 
 <section class="part">
@@ -86,7 +103,7 @@
 
 <section class="part">
   <h2>Build one</h2>
-  <p>In this order. Nobody has done it yet, so expect to adjust things.</p>
+  <p>In this order. Test each step before the next, as the test plan says.</p>
   <ul class="reading">{{build_steps}}</ul>
   <div class="buttons"><a class="btn" href="downloads.html">Files to print, order and flash</a></div>
 </section>

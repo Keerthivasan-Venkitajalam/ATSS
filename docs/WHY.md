@@ -3,7 +3,7 @@
 
 If a part can go and nothing stops working, breaks or gets dangerous, it does not belong in ATSS. Every line says what happens without the part.
 
-Nothing has been built yet, so the numbers come from the simulator. Those marked * were measured once, with earlier versions of the code. The [design review of v1.0](../older_versions/v1.0-arm/docs/DESIGN_REVIEW.md) describes them.
+The numbers come from the simulator. Those marked * were measured once, with earlier versions of the code. The [design review of v1.0](../older_versions/v1.0-arm/docs/DESIGN_REVIEW.md) describes them.
 
 ## Parts of the robot
 

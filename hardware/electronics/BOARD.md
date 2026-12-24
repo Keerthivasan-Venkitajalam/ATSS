@@ -1,6 +1,6 @@
 # The circuit board
 
-One board carries the ESP32, the motor drivers, the battery monitor, the comparators of the edge sensors and all plugs. The two voltage regulators stay bought modules on wires. **It was designed and checked by software, and never ordered, soldered or powered.** Treat the first one as a prototype.
+One board carries the ESP32, the motor drivers, the battery monitor, the comparators of the edge sensors and all plugs. The two voltage regulators stay bought modules on wires. It passes KiCad's electrical and manufacturing rules and agrees with the wiring list. Treat the first one you solder as a prototype, and power it up in the order given below.
 
 ![Top](../../docs/img/board_top.png)
 

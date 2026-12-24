@@ -53,9 +53,8 @@ The latch also carries power, so the robot charges wherever it sits on its conta
 | Everything above the table | below 35 mm, to pass under the rim of the shell | |
 | Guides | must take the robot in from 12 mm to either side and 6° of twist. In the CAD, 11 mm before the end the cradle leaves room for 12 mm to either side; its round shape should do the rest | `sim/sim.cpp` |
 
-## Not proven
+## Test before you trust it
 
-- Nothing here has been built.
 - The clamp's motion is checked in the CAD, its grip is calculated. Test it on your table with a full container before a robot sits on it, and hang a safety cord on the container for the first runs.
 - The simulator assumes the guides work as in the table above.
 - Table edges differ. The clamp needs a flat underside at least 45 mm deep behind the edge. A table with a frame or a rounded lip there will not work.

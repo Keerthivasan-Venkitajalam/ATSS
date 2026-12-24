@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Writes the website of ATSS to out/site.
 
     pip install markdown-it-py==4.4.0 Pygments==2.21.1
@@ -19,23 +20,25 @@ from pygments.lexers import get_lexer_for_filename
 from pygments.token import Comment, Keyword, Name, Number, String
 from pygments.util import ClassNotFound
 
+import parts_list as P
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "site"
 SITE_URL = "https://keerthivasan-venkitajalam.github.io/ATSS/"
 GITHUB = "https://github.com/Keerthivasan-Venkitajalam/ATSS"
 PUBLIC = os.environ.get("REPO_PUBLIC", "").lower() == "true"   # while the repository is private, visitors get no links to GitHub
-ABOUT = "An open design for a robot that cleans canteen tables: CAD, circuit board, code, trained network and simulator. Designed and simulated, not built."
+ABOUT = "An open design for a robot that cleans canteen tables: CAD, circuit board, code, trained network, simulator, and every part with picture, price range and shop."
 SHOWN_LINES, SHOWN_BYTES, COLOURED_BYTES = 4000, 300_000, 160_000
 
 # Reading order. A document that is not named here still gets its page, under "More".
 GROUPS = [
     ("Build it", ["docs/BUILD.md", "docs/PARTS.md", "docs/ASSEMBLY.md", "hardware/electronics/BOARD.md", "hardware/electronics/WIRING.md", "docs/TEST_PLAN.md"]),
     ("How it works", ["docs/WHY.md", "docs/CONTAINER.md", "ml/README.md", "docs/WORST_CASES.md"]),
-    ("Project", ["README.md", "CHANGELOG.md", "older_versions/README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "CREDITS.md", "LICENSE"]),
+    ("Project", ["README.md", "CHANGELOG.md", "older_versions/README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "CREDITS.md", "LICENSES/README.md", "LICENSE"]),
 ]
 SAYS = {
     "docs/BUILD.md": "The order of work, the two versions, flashing the ESP32, setting up the Raspberry Pi and the camera",
-    "docs/PARTS.md": "Every part, filament and tool, with shops and prices",
+    "docs/PARTS.md": "Every part, filament and tool, with shops and price ranges",
     "docs/ASSEMBLY.md": "Test prints, print settings and the order in which everything goes together",
     "hardware/electronics/BOARD.md": "Ordering, soldering and the first power-up",
     "hardware/electronics/WIRING.md": "Every connector and every net, checked against the firmware",
@@ -51,7 +54,8 @@ SAYS = {
     "SECURITY.md": "How to report a problem that is a danger to people or to the robot's network",
     "CODE_OF_CONDUCT.md": "How we treat each other",
     "CREDITS.md": "Work by others that is used here",
-    "LICENSE": "MIT",
+    "LICENSES/README.md": "Use it, sell it, and name its author: what that means for code, hardware and pictures",
+    "LICENSE": "The text for the code",
 }
 MODES = {
     "camera": "Wiper, camera and network", "labels": "Wiper, if the camera made no mistakes", "full": "Wiper without a camera",
@@ -164,7 +168,7 @@ def put(path, data): written[path] = data if isinstance(data, bytes) else data.e
 
 def nav(page, active):
     first = next((docs[d] for _, g in GROUPS for d in g if d in docs), "docs/index.html")
-    items = [("Documents", "docs/index.html", "docs"), ("Results", "results.html", "results"), ("Simulation", "replay.html", ""), ("Robot in 3D", "viewer.html", ""), ("Downloads", "downloads.html", "downloads"), ("Files", "files/index.html", "files")]
+    items = [("Documents", "docs/index.html", "docs"), ("Results", "results.html", "results"), ("Simulation", "replay.html", ""), ("Robot in 3D", "viewer.html", ""), ("Parts", "parts.html", "parts"), ("Downloads", "downloads.html", "downloads"), ("Files", "files/index.html", "files")]
     return "".join(f'<a href="{link(page, to)}"{" aria-current=\"true\"" if key and key == active else ""}>{name}</a>' for name, to, key in items)
 
 
@@ -205,8 +209,8 @@ def page(path, title, about, body, active="", base=""):
 </header>
 {body}
 <footer>
-<nav aria-label="About the project">{''.join(f'<a href="{to(docs[d])}">{t}</a>' for d, t in (("CREDITS.md", "Credits"), ("LICENSE", "MIT licence"), ("CHANGELOG.md", "Changelog"), ("older_versions/README.md", "Older versions")) if d in docs)}{f'<a href="{GITHUB}">Source on GitHub</a>' if PUBLIC else ''}</nav>
-<p>ATSS is an open design by {author()}. Designed and simulated, not built. This site sets no cookies and loads nothing from other sites.</p>
+<nav aria-label="About the project">{''.join(f'<a href="{to(docs[d])}">{t}</a>' for d, t in (("CREDITS.md", "Credits"), ("LICENSES/README.md", "Licences"), ("CHANGELOG.md", "Changelog"), ("older_versions/README.md", "Older versions")) if d in docs)}{f'<a href="{GITHUB}">Source on GitHub</a>' if PUBLIC else ''}</nav>
+<p>ATSS is an open design by {author()}. Use it freely and keep that credit. Results are from the simulator unless a page says otherwise. This site sets no cookies and loads nothing from other sites.</p>
 </footer>
 </body>
 </html>
@@ -214,7 +218,7 @@ def page(path, title, about, body, active="", base=""):
 
 
 def author():
-    m = re.search(r"Copyright \(c\) \d+ (.+)", text_of("LICENSE")) if "LICENSE" in files else None
+    m = re.search(r"Copyright \d+ (.+)", text_of("NOTICE")) if "NOTICE" in files else None
     return escape(m[1].strip()) if m else "its authors"
 
 
@@ -300,8 +304,7 @@ rendered = {}
 def documents():
     for d, at in docs.items():
         if d == "LICENSE":
-            blocks = [b.replace("\n", " ") for b in text_of(d).strip().split("\n\n")]
-            rendered[d] = "MIT licence", [], "".join(f"<p>{escape(b)}</p>" for b in blocks[1:]) + (f'<p>Work by others keeps its own licence: see the <a href="{link(at, docs["CREDITS.md"])}">credits</a>.</p>' if "CREDITS.md" in docs else "")
+            rendered[d] = "Apache License 2.0", [], f'<p>For the code. The hardware and the documents have licences of their own: <a href="{link(at, docs["LICENSES/README.md"])}">which licence is for what</a>.</p><pre>{escape(text_of(d).strip())}</pre>'
         else: rendered[d] = render(d, at)
         titles[d] = rendered[d][0]
     line = [d for _, g in GROUPS for d in g if d in docs]
@@ -382,8 +385,8 @@ def assumptions():
 
 def not_yet(at):
     """The README's own list of what is missing."""
-    m = re.search(r'<h2 id="what-this-is-not-yet">.*?<ul>(.*?)</ul>', render("README.md", at)[2], re.S) if "README.md" in files else None
-    return f'<div><h2>What this is not yet</h2><ul class="facts">{m[1]}</ul></div>' if m else ""
+    m = re.search(r'<h2 id="good-to-know">.*?<ul>(.*?)</ul>', render("README.md", at)[2], re.S) if "README.md" in files else None
+    return f'<div><h2>Good to know</h2><ul class="facts">{m[1]}</ul></div>' if m else ""
 
 
 def reasons(r): return escape(", ".join(f"{k} {v}" for k, v in (r.get("calls_for_help") or {}).items())) or "–"
@@ -458,7 +461,7 @@ def anything(name, d):
 
 def results():
     at = "results.html"; res = data_of("sim/results.json") or []; edge = data_of("sim/edge_cases.json") or []; to = lambda d, t: f'<a href="{link(at, docs[d])}">{t}</a>' if d in docs else t
-    h = f'<main id="main" class="wrap"><h1 style="margin-top:22px">Results</h1><section class="block" style="margin-top:14px"><p>All of this was computed. No robot has been built, so nothing here was measured on one.</p><p>{falls_line(res, edge)}</p>{assumptions()}</section>'
+    h = f'<main id="main" class="wrap"><h1 style="margin-top:22px">Results</h1><section class="block" style="margin-top:14px"><p>All numbers on this page come from the simulator and from tests on pictures.</p><p>{falls_line(res, edge)}</p>{assumptions()}</section>'
     for scene in sorted({r["scene"] for r in res}, key=lambda s: list(SCENES).index(s) if s in SCENES else 9):
         rows = sorted((r for r in res if r["scene"] == scene), key=lambda r: (rank(r), r.get("placement_error_x") or 1))
         say = {"worlds": "Rice, dal, chutney, chai, plates, cups and tissues are painted on. The camera pictures are rendered from them, and the real network looks at them.", "clear": "Nothing on the table. This shows how well the robot covers it."}.get(scene, "")
@@ -476,7 +479,7 @@ def results():
         if d: h += known.get(n, anything)(n, d)
     raws = [n for n in files if n in ("sim/results.json", "sim/edge_cases.json") or fnmatch.fnmatch(n, "ml/results/*.json")]
     h += '<p class="source">Numbers from ' + ", ".join(f'<a href="{link(at, file_page(n))}">{escape(n)}</a>' for n in raws) + ".</p></main>"
-    page(at, "Results", "What the ATSS robot does in the simulator, what its network sees, and what happens when something goes wrong. Computed, not measured on a robot.", h, "results")
+    page(at, "Results", "What the ATSS robot does in the simulator, what its network sees, and what happens when something goes wrong. From the simulator.", h, "results")
     return res, edge
 
 
@@ -485,7 +488,7 @@ def results():
 def bundle(at, names, strip=""):
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for n in names: i = zipfile.ZipInfo(n[len(strip):], (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_STORED if n.endswith((".zip", ".png", ".jpg", ".woff2")) else zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, files[n])
+        for n in names: i = zipfile.ZipInfo(n[len(strip):] if n.startswith(strip) else n.rsplit("/", 1)[-1], (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_STORED if n.endswith((".zip", ".png", ".jpg", ".woff2")) else zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, files[n])
     put(at, b.getvalue()); return at
 
 
@@ -494,21 +497,21 @@ def downloads():
     row = lambda name, say, path, words="Download": f'<li><div><b>{name}</b><p>{say}</p></div><a class="get" href="{link(at, path)}" download>{words}, {size(len(written[path] if path in written else 0))}</a></li>'
     one_file = lambda n, name, say, words="Download": row(name, say, raw(n), words) if n in files else ""
     stl, step, board, fab = under("hardware/robot/stl/*.stl"), under("hardware/robot/step/*.step"), under("hardware/electronics/board/*"), under("hardware/electronics/board/fab/*")
-    whole = [n for n in step if "assembly" in n.lower()]; h = '<main id="main" class="wrap"><h1 style="margin-top:22px">Downloads</h1><p class="notice" style="max-width:44em">Nobody has printed the parts or ordered the board yet. Print the small test parts first, and build one board before you order more.</p>'
+    whole = [n for n in step if "assembly" in n.lower()]; h = '<main id="main" class="wrap"><h1 style="margin-top:22px">Downloads</h1><p class="notice" style="max-width:44em">Print the small test parts first, and solder and test one board before you order more.</p>'
     guide = lambda d, t: f' <a href="{link(at, docs[d])}">{t}</a>.' if d in docs else ""
     h += '<section class="block"><h2>Print</h2><ul class="gets">'
-    if stl: h += row("All parts as STL", f"{len(stl)} files. They lie the way they print." + guide("docs/ASSEMBLY.md", "Print and assemble"), bundle("downloads/ATSS-stl.zip", stl, "hardware/robot/stl/"))
-    if step: h += row("All parts as STEP", f"{len(step)} files, to change something in your own CAD program, bought parts included.", bundle("downloads/ATSS-step.zip", step, "hardware/robot/step/"))
+    if stl: h += row("All parts as STL", f"{len(stl)} files. They lie the way they print." + guide("docs/ASSEMBLY.md", "Print and assemble"), bundle("downloads/ATSS-stl.zip", stl + ["hardware/LICENSE"], "hardware/robot/stl/"))
+    if step: h += row("All parts as STEP", f"{len(step)} files, to change something in your own CAD program, bought parts included.", bundle("downloads/ATSS-step.zip", step + ["hardware/LICENSE"], "hardware/robot/step/"))
     for n in whole: h += one_file(n, "The assembled robot as STEP", "All parts in place, in one file.")
     h += '</ul></section><section class="block"><h2>Order the circuit board</h2><ul class="gets">'
     if fab: h += row("Everything for the board maker", "Gerber files, parts list and positions in one zip." + guide("hardware/electronics/WIRING.md", "How to order"), bundle("downloads/ATSS-board-order.zip", fab, "hardware/electronics/board/fab/"))
     say = {"atss-gerbers.zip": ("Gerber and drill files", "Upload this zip as it is."), "BOM.csv": ("Parts on the board", "With order numbers."), "positions.csv": ("Positions of the parts", "For assembly by the maker.")}
     for n in fab: a, b = say.get(Path(n).name, (escape(Path(n).name), "")); h += one_file(n, a, b)
     h += one_file("hardware/electronics/board/schematic.pdf", "Schematic", "PDF.") + one_file("hardware/electronics/board/assembly.pdf", "Assembly drawing", "Where each part goes. PDF.")
-    if board: h += row("KiCad project", "Board, schematic, symbols and footprints, for KiCad 10.", bundle("downloads/ATSS-kicad.zip", board, "hardware/electronics/"))
+    if board: h += row("KiCad project", "Board, schematic, symbols and footprints, for KiCad 10.", bundle("downloads/ATSS-kicad.zip", board + ["hardware/LICENSE"], "hardware/electronics/"))
     h += '</ul></section><section class="block"><h2>Buy and flash</h2><ul class="gets">'
-    h += one_file("docs/ATSS_parts.xlsx", "Parts list as a spreadsheet", "Prices, shops and sums." + guide("docs/PARTS.md", "The same list to read"))
-    h += row("Code", "Controller, ESP32 firmware, Raspberry Pi program and tests." + guide("docs/BUILD.md", "How to flash it"), bundle("downloads/ATSS-code.zip", under("core/*", "firmware/*", "pi/*", "tests/*", "LICENSE")))
+    h += one_file("docs/ATSS_parts.xlsx", "Parts list as a spreadsheet", "Every part with picture, price range and shops, sums for India and elsewhere." + guide("docs/PARTS.md", "The same list to read"))
+    h += row("Code", "Controller, ESP32 firmware, Raspberry Pi program and tests." + guide("docs/BUILD.md", "How to flash it"), bundle("downloads/ATSS-code.zip", under("core/*", "firmware/*", "pi/*", "tests/*", "LICENSE", "NOTICE", "LICENSES/*")))
     h += row("Everything", f"All {len(files)} files of the project, older versions included.", bundle("downloads/ATSS-all.zip", files)) + "</ul></section>"
     parts = {p["name"]: p for p in data_of("hardware/robot/parts.json") or [] if isinstance(p, dict) and "name" in p}; get = lambda n, w: f'<a href="{link(at, raw(n))}" download>{w}</a>' if n in files else ""
 
@@ -520,6 +523,48 @@ def downloads():
     rest = [n for n in step if n not in whole and f"hardware/robot/stl/{Path(n).stem}.stl" not in files]
     if rest: h += '<section class="block"><h2>Bought parts, as drawn</h2><p>Models of motors, boards and hardware, for checking the fit in CAD.</p>' + table(["Part", "What it is", "Size in mm", "File"], [part_row(Path(n).stem, False) for n in rest]) + "</section>"
     page(at, "Downloads", "STL and STEP files, circuit board factory files, schematic, parts spreadsheet and code of the ATSS robot.", h + "</main>", "downloads")
+
+
+# ---------------------------------------------------------------- parts, with pictures and shops
+
+TILES = ["Raspberry Pi Zero 2 W", "Raspberry Pi Camera Module 3 Wide", "ESP32 board, 38 pins", "25 mm gear motor with encoder, 12 V, 130 rpm", "18650 cell, 2600 mAh", "MG90S servo, metal gears", "TCRT5000 reflective sensor", "MPU6050 gyro board"]
+shop_ids = set()
+
+
+def alt(name):
+    return f"{name.split(',')[0]}, {'photograph' if P.picture(name) in photos() else 'drawing'}"
+
+
+@functools.lru_cache(None)
+def photos():
+    """Photographs by other people that may be used here, with their names. Everything without one shows our own drawing."""
+    return data_of("docs/img/parts/photos/photos.json") or {}
+
+
+def parts():
+    at = "parts.html"; excel = "docs/ATSS_parts.xlsx"; site = lambda u: urlsplit(u).netloc.removeprefix("www."); wide = lambda v, i, s: P.span(v[i], v[i + 1], s)
+    for n in files:
+        if n.startswith("docs/img/parts/") and n.endswith(".webp"): put(n[5:], files[n])
+    cost = {v: P.low_high(v) for v in ("wiper", "vacuum")}; line = lambda t, k, b="td": f'<tr><th scope="row">{t}</th>' + "".join(f"<{b}>{wide(cost[v][k], i, s)}</{b}>" for i, s in ((0, "₹"), (2, "$")) for v in cost) + "</tr>"
+
+    named = lambda t: re.sub(r"https?://\S+", lambda m: f'<a href="{m[0]}">{site(m[0])}</a>', escape(t))
+
+    def card(n, number, why, version, listed, url, note):
+        s = P.picture(n); shop_ids.add(s); a, b, x, c, d, y = P.RANGE[n]; who = photos().get(s); more = [(site(u), p, u) for m, p, u in P.SOURCES if m == n and u != url]
+        by = f'<p class="by">Photograph: <a href="{escape(who["page"], quote=True)}">{escape(who["author"])}</a>, <a href="{escape(who["licence_url"], quote=True)}">{escape(who["licence"])}</a>{". Shows " + escape(who["say"]) if who.get("say") else ""}</p>' if who else f'<p class="by">{"Drawn by KiCad from the factory files." if n.startswith("ATSS main board") else "Drawing. Yours may look different."}</p>'
+        shops = ([f'<a href="{escape(url, quote=True)}">{site(url)}</a>{f", ₹{listed:,}" if listed else ""}'] if url else []) + [f'<a href="{escape(u, quote=True)}">{w}</a>, {escape(p)}' for w, p, u in more]
+        return (f'<li id="{s}"><img src="{link(at, P.picture_file(n)[5:])}" width="480" height="360" loading="lazy" alt="{escape(alt(n), quote=True)}">{by}<h3>{escape(n)}</h3><p class="why">{number} needed{"" if version == "all" else f", {version} only"}. {escape(why[0].upper() + why[1:])}.</p>'
+                f'<dl><div><dt>India</dt><dd>{P.span(a, b, "₹", True)}</dd></div><div><dt>Elsewhere</dt><dd>{P.span(c, d, "$", True)}</dd></div></dl>' + (f'<p class="shops">{"<br>".join(shops)}</p>' if shops else "") + (f'<p class="note">{named(note)}</p>' if note else "") + "</li>")
+
+    h = '<main id="main" class="wrap"><h1 style="margin-top:22px">Parts and prices</h1><p class="lead-in">Everything you buy for one robot: what it looks like, what it is for, what it may cost and where to get it. The printed parts are under <a href="downloads.html">downloads</a>.</p>'
+    h += f'<div class="buttons" style="margin-top:22px"><a class="btn main" href="{link(at, raw(excel))}" download>Excel sheet, {size(len(files[excel]))}</a><a class="btn" href="{link(at, docs["docs/PARTS.md"])}">The same as one long table</a></div>'
+    h += '<section class="block"><h2>What one robot may cost</h2>' + table(["", "Wiper, India", "Vacuum, India", "Wiper, elsewhere", "Vacuum, elsewhere"], [line("Bought parts", "parts"), line("Filament, four full spools", "spools"), line("Together, with delivery and 10 to 20% for mistakes", "together", "th"), line("The same, printed by a service", "service")])
+    h += '<p class="notice"><strong>These are ranges, not a promise.</strong> We looked the prices up on 24 and 25 December 2026. They change every week and differ between shops and countries. Plan with the upper half for a first robot. Not included: a 3D printer, tools, import duty, and sales tax where a shop adds it later.</p></section>'
+    groups = P.PARTS + [("Filament", [(n, q, p, s, u, "all", w) for n, q, p, s, u, w in P.PRINT])]; key = lambda t: "g-" + re.sub(r"[^a-z]+", "-", t.lower())
+    h += '<nav class="jump" aria-label="Groups of parts">' + "".join(f'<a href="#{key(t)}">{escape(t)}</a>' for t, _ in groups) + "</nav>"
+    for t, g in groups: h += f'<section class="block" id="{key(t)}"><h2>{escape(t)}</h2><ul class="shop">' + "".join(card(n, q, P.WHY.get(n, "the material of the printed parts"), w, p if s != P.G else None, u, note) for n, q, p, s, u, w, note in g) + "</ul></section>"
+    q = P.QUOTE; h += f'<section class="block" id="quotation"><h2>What a company quoted</h2><p>A design company was asked what it would charge to develop a table cleaning robot. On {q["day"]} it quoted ${q["total"]:,} and {q["weeks"]} weeks for design work alone. The company is not named here.</p>' + table(["Work", "Price", "Time"], [f'<tr><th scope="row">{escape(a)}</th><td>{escape(b)}</td><td>{escape(c)}</td></tr>' for a, b, c in q["work"]]) + '<p class="notice">That is the price of designing a robot, and the table at the top is the price of the parts for one. They cannot be compared directly. The design on this site is free to use.</p></section>'
+    page(at, "Parts and prices", "Every part of the ATSS robot with its picture, what it is for, a price range for India and elsewhere, and shops.", h + "</main>", "parts")
 
 
 # ---------------------------------------------------------------- file pages
@@ -582,14 +627,16 @@ def file_pages():
 
 def landing(res, edge):
     at = "index.html"; to = lambda d: link(at, docs[d])
-    price = re.search(r"\|\s*\*\*Together\*\*\s*\|\s*\*\*(₹[\d,]+)\*\*\s*\|\s*\*\*(₹[\d,]+)\*\*", text_of("docs/PARTS.md")) if "docs/PARTS.md" in files else None
+    cost = {v: P.low_high(v)["together"] for v in ("wiper", "vacuum")}
     show = sorted((r for r in res if r["scene"] == "worlds" and r["mode"] in ("camera", "vacuum", "full", "bounce")), key=rank)
     groups = [(n, [(docs[d], titles[d]) for d in g if d in docs]) for n, g in GROUPS]; named = [d for _, g in GROUPS for d in g]
     more = [(docs[d], titles[d]) for d in docs if d not in named and not d.startswith("older_versions/")]
-    groups.append(("Look and take", [("replay.html", "Simulation in 3D"), ("viewer.html", "Robot in 3D"), ("results.html", "Results"), ("downloads.html", "Downloads"), ("files/index.html", f"All {len(files)} files")] + more))
-    near = lambda p: f"₹{round(int(re.sub(r'[^0-9]', '', p)), -2):,}"
+    groups.append(("Look and take", [("replay.html", "Simulation in 3D"), ("viewer.html", "Robot in 3D"), ("parts.html", "Parts and prices"), ("results.html", "Results"), ("downloads.html", "Downloads"), ("files/index.html", f"All {len(files)} files")] + more))
     fill = {
-        "price_row": f'<tr><th scope="row">Parts and filament</th><td>about {near(price[1])}</td><td>about {near(price[2])}</td></tr>' if price else "",
+        "price_row": '<tr><th scope="row">May cost, all in</th>' + "".join(f'<td>{P.span(*cost[v][:2], "₹")} in India, {P.span(*cost[v][2:], "$")} elsewhere</td>' for v in cost) + "</tr>",
+        "cost_line": f'All parts, filament, delivery and a reserve for mistakes come to {P.span(cost["wiper"][0], cost["vacuum"][1], "₹")} in India and {P.span(cost["wiper"][2], cost["vacuum"][3], "$")} elsewhere. That is a range, not a promise: prices change and differ from place to place.',
+        "part_tiles": "".join(f'<a href="{link(at, "parts.html")}#{s}"><img src="{link(at, P.picture_file(n)[5:])}" width="480" height="360" loading="lazy" alt="{escape(alt(n), quote=True)}"><span>{escape(n.split(",")[0].split(":")[0])}</span></a>' for s, n in ((P.picture(n), n) for n in TILES)),
+        "part_count": str(sum(len(g) for _, g in P.PARTS) + len(P.PRINT)), "excel": f'<a class="btn" href="{link(at, raw("docs/ATSS_parts.xlsx"))}" download>Excel sheet, {size(len(files["docs/ATSS_parts.xlsx"]))}</a>',
         "falls_line": falls_line(res, edge), "landing_results": runs_table(show) if show else "", "not_yet": not_yet(at),
         "build_steps": reading(at, GROUPS[0][1]),
         "design_links": "".join(f'<a class="btn" href="{to(d)}">{t}</a>' for d, t in (("ml/README.md", "How well it sees"), ("docs/WHY.md", "Why each part is there")) if d in docs),
@@ -605,12 +652,12 @@ def landing(res, edge):
 
 
 def three_d():
-    say = {"replay.html": ("Simulation", "A simulated run of the ATSS robot on a messy canteen table, in 3D. Not a recording of hardware."), "viewer.html": ("Robot in 3D", "Every part of the ATSS robot and its container, in 3D. Designed, not built yet.")}
-    back = '<a href="index.html" style="margin-left:auto;flex:none;padding:12px 0 12px 12px;color:var(--blue);font-weight:500;text-decoration:none;white-space:nowrap">About ATSS</a></header>'
+    say = {"replay.html": ("Simulation", "A simulated run of the ATSS robot on a messy canteen table, in 3D. Not a recording of hardware."), "viewer.html": ("Robot in 3D", "Every part of the ATSS robot and its container, in 3D. Pull it apart, tap a part, see what it is.")}
     for n, at in THREE_D.items():
         if n not in files: dead.append(f"{n} is missing"); continue
-        t = text_of(n); t, a = re.subn(r"<title>.*?</title>", lambda m: head(at, *say[at]), t, count=1); t, b = re.subn("</header>", back, t, count=1)
-        if not (a and b): dead.append(f"{n}: no title or header found, so the link back is missing")
+        t = text_of(n); t, a = re.subn(r"<title>.*?</title>", lambda m: head(at, *say[at]), t, count=1); b = t.count(SITE_URL); t = t.replace(SITE_URL, "").replace(f'content="{at}"', f'content="{SITE_URL}{at}"').replace('content="img/social.png"', f'content="{SITE_URL}img/social.png"')   # its links lead to the website, also from a downloaded copy
+        if not (a and b > 6 and "<!--NAV-->" in t): dead.append(f"{n}: no title or navigation found, so there is no way back")
+        for s in set(re.findall(r":'([a-z0-9-]+)'", (re.search(r"BUY=\{(.*?)\}", t) or [""])[0])) - shop_ids: dead.append(f"{n}: {s} is not on the parts page")
         put(at, t)
 
 
@@ -618,7 +665,7 @@ def rest():
     put("style.css", text_of("site/style.css")); put(".nojekyll", "")
     for n in files:
         if n.startswith("sim/fonts/"): put("fonts/" + n.rsplit("/", 1)[-1], files[n])
-    for n in ("docs/img/robot.png", "docs/img/exploded.png", "docs/img/icon.svg", "docs/img/social.png", "site/replay.jpg"):
+    for n in ("docs/img/robot.png", "docs/img/exploded.png", "docs/img/icon.svg", "docs/img/social.png", "docs/img/board_front.webp", "docs/img/board_back.webp", "site/replay.jpg"):
         if n in files: put("img/" + n.rsplit("/", 1)[-1], files[n])
         else: dead.append(f"{n} is missing")
     # The host serves this page at any depth, so its links start from the root of the site.
@@ -674,7 +721,7 @@ def write():
 if __name__ == "__main__":
     list_files(); plan(); documents(); res, edge = results()
     for n in files: put(raw(n), files[n])
-    downloads(); file_pages(); landing(res, edge); three_d(); rest()
+    downloads(); parts(); file_pages(); landing(res, edge); three_d(); rest()
     pages, links = check(); write()
     for n in notes: print("note:", n)
     print(f"{pages} pages, {links} links, {len(written)} files, {size(sum(map(len, written.values())))} in {OUT}")

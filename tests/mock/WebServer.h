@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 #include "Arduino.h"
 #include <functional>
 enum HTTPMethod { HTTP_GET, HTTP_POST };

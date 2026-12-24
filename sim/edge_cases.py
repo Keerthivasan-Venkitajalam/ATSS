@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """One thing goes wrong per row, and it stays wrong for the whole run.
 
     python ml/worlds.py 300 && python sim/edge_cases.py      # writes sim/edge_cases.json

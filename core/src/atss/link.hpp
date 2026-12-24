@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Camera -> controller serial link, 115200 baud.
 //   "$C,<4 digits>*<xor>\n"   the shutter fired that many milliseconds ago: remember where the robot was
 //   "$M,<144 digits>*<xor>\n"  the class map of that picture, row 0 farthest

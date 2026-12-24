@@ -1,0 +1,167 @@
+{
+ "raspberry-pi-zero-2-w": {
+  "author": "Laserlicht",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "Raspberry Pi Zero 2 W.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W.jpg"
+ },
+ "pin-header-2-x-5": {
+  "author": "SparkFun Electronics",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "title": "Header - 2x5 Pin (Male, 1.27mm) (48021150953).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Header_-_2x5_Pin_(Male,_1.27mm)_(48021150953).jpg",
+  "say": "the smaller 1.27 mm version"
+ },
+ "raspberry-pi-camera-module-3-wide": {
+  "author": "Raspberry Pi Foundation",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "Raspberry Pi Camera Module v2 with ribbon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Camera_Module_v2_with_ribbon.jpg",
+  "say": "version 2. The Wide has a bigger lens"
+ },
+ "pi-zero-camera-cable": {
+  "author": "SparkFun Electronics",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "title": "Raspberry Pi Zero Camera Cable",
+  "page": "https://www.flickr.com/photos/41898857@N04/35531955970"
+ },
+ "microsd-card": {
+  "author": "Paowee",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "SanDisk Ultra microSDHC card, 32GB.png",
+  "page": "https://commons.wikimedia.org/wiki/File:SanDisk_Ultra_microSDHC_card,_32GB.png"
+ },
+ "esp32-board": {
+  "author": "Edwiyanto",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "ESP32.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ESP32.jpg",
+  "say": "a version with fewer pins"
+ },
+ "mg90s-servo": {
+  "author": "Luiz Augusto Souza de Mesquita",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "title": "Micro Servo Motor TowerPro MG90S e Acessórios.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Micro_Servo_Motor_TowerPro_MG90S_e_Acess%C3%B3rios.png"
+ },
+ "624zz-ball-bearing": {
+  "author": "R. Henrik Nilsson",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "title": "1990s deep groove ball bearing with metal shields G007-2Z by Slovakian company ZVL.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:1990s_deep_groove_ball_bearing_with_metal_shields_G007-2Z_by_Slovakian_company_ZVL.jpg",
+  "say": "a larger bearing with the same metal shields"
+ },
+ "steel-ball": {
+  "author": "Lucasbosch",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Stainless steel 1.4034 X46Cr13 bearing ball 60mm G100.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stainless_steel_1.4034_X46Cr13_bearing_ball_60mm_G100.jpg",
+  "say": "a larger ball"
+ },
+ "mpu6050-gyro-board": {
+  "author": "Nevit Dilmen",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "GY-521 MPU-6050 Module 3 Axis Gyroscope + Accelerometer 0487.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:GY-521_MPU-6050_Module_3_Axis_Gyroscope_%2B_Accelerometer_0487.jpg"
+ },
+ "micro-switch": {
+  "author": "SparkFun Electronics",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "title": "Mini Microswitch - SPDT (Standard) (12782320714).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mini_Microswitch_-_SPDT_(Standard)_(12782320714).jpg"
+ },
+ "18650-cell": {
+  "author": "Lead holder",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "LiIon-18650-match.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LiIon-18650-match.jpg",
+  "say": "another make"
+ },
+ "xl4005-regulator": {
+  "author": "Matthew Berardi",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "LM2596 buck converter module, MP1584 buck converter module, and SDB628 boost converter module.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LM2596_buck_converter_module,_MP1584_buck_converter_module,_and_SDB628_boost_converter_module.jpg",
+  "say": "a similar module with an LM2596"
+ },
+ "fuse-holder": {
+  "author": "Suyash Dwivedi",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "Panel Mount Fuse Case.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Panel_Mount_Fuse_Case.jpg"
+ },
+ "rocker-switch-kcd1": {
+  "author": "Pradeep717",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "SwitchDPSTFront.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SwitchDPSTFront.jpg",
+  "say": "the version with four contacts"
+ },
+ "socket-on-a-cable-for-the-charger-s-plug": {
+  "author": "SparkFun Electronics",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "title": "DC Barrel Jack Plug - Female (15584438461).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:DC_Barrel_Jack_Plug_-_Female_(15584438461).jpg",
+  "say": "the socket without its cable"
+ },
+ "tension-spring": {
+  "author": "Jean-Jacques MILAN",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Ressort de traction à spires jointives.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ressort_de_traction_%C3%A0_spires_jointives.jpg",
+  "say": "another size"
+ },
+ "spring-of-a-ballpoint-pen": {
+  "author": "Santeri Viinamäki",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "Pen coil spring 20180405.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pen_coil_spring_20180405.jpg"
+ },
+ "steel-wire": {
+  "author": "Rasbak",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "IJzerdraad verzinkt 1,2 mm dik.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:IJzerdraad_verzinkt_1,2_mm_dik.jpg",
+  "say": "another thickness"
+ },
+ "double-sided-foam-tape": {
+  "author": "Hoangchungtien",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "Băng dính xốp xanh 2 mặt.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:B%C4%83ng_d%C3%ADnh_x%E1%BB%91p_xanh_2_m%E1%BA%B7t.jpg"
+ },
+ "petg": {
+  "author": "Suit",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "title": "1 kg petg filament in packaging.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:1_kg_petg_filament_in_packaging.jpg"
+ },
+ "feeler-gauge-set-with-a-0-10-mm-leaf": {
+  "author": "Erik Baas",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Voelermaat.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Voelermaat.jpg"
+ }
+}

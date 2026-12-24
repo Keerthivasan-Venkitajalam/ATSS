@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Fetch the third-party files this project uses. Nothing here is committed.
 
 - Photographed surface textures from Poly Haven, CC0

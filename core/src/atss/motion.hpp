@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Differential-drive kinematics, odometry, heading fusion, PID, quadrature.
 #pragma once
 #include <math.h>

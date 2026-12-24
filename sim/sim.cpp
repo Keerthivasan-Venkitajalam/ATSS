@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Monte Carlo table simulator. Links the same Controller and the same int8
 // network that the firmware runs.
 //

@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Paint whole tables for the closed-loop simulator, one file per table.
 
     python ml/worlds.py 200        # writes ml/data/worlds/<n>.bin

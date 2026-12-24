@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // ESP32-WROOM-32 pin map. GPIO16/17 are not available on WROVER modules.
 #pragma once
 #include <stdint.h>

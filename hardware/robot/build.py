@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """ATSS mechanical model: every printed part, the bought parts as envelopes, and the container.
 
     pip install cadquery==2.8.0

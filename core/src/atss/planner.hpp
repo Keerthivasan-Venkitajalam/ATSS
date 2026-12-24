@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Route planning around items on the table.
 //
 // The planner searches position x 4 headings, checks the body's real outline for

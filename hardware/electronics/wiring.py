@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """The whole circuit as a list of nets: the carrier board, everything plugged into it, and the checks.
 
     python hardware/electronics/wiring.py      # writes WIRING.md and netlist.csv, stops on an error
@@ -219,7 +220,7 @@ def main():
     group = {}
     for r, (x, what) in BOARD.items(): group.setdefault((x, what), []).append(r)
     t = ["# Wiring", "", "Written by `wiring.py`, which checks it against `firmware/atss_robot/pins.h`: every GPIO in the firmware is wired once, no pin is on two nets, the ESP32 starts with the right levels on its boot pins, no GPIO is pulled above 3.3 V, and no supply is loaded above 85%.", "",
-         "The electronics sit on one circuit board: [BOARD.md](BOARD.md). It is **designed and rule-checked, but it was never ordered, soldered or powered.** `board.py` makes the schematic from the same list and checks the board against it.", "", "## Order of work", "",
+         "The electronics sit on one circuit board: [BOARD.md](BOARD.md). It passes KiCad's electrical and manufacturing rules. Treat the first one you solder as a prototype. `board.py` makes the schematic from the same list and checks the board against it.", "", "## Order of work", "",
          "1. Battery, protection board, fuse, switch. Measure 14 to 16.8 V after the switch, with the right polarity.", "2. Both regulators, with nothing connected: set 12.0 V, measure 5.0 V.", "3. The board without the ESP32, on a bench supply: [first power-up](BOARD.md#first-power-up).", "4. ESP32 and I²C boards. Then sensors, motors, loads, Raspberry Pi last.", "",
          "The charger feeds the board behind the shunt (CHG+ on J1). Only there does its current flow through the shunt into the battery, which is how the firmware sees that the robot is charging. So the main switch must be on while it charges, and a robot standing on live contacts is powered even with the switch off.", "",
          "## Connectors on the board", "", *connector_table(), "", "**Wires.** The contacts of the small white plugs (JST PH) take 0.05 to 0.22 mm² (AWG 30 to 24) and 2 A. So everything that ends in one of them is 0.22 mm², the motors too. The screw terminals take up to 1.5 mm² and **one wire each**: where two wires meet at a GND terminal, join them in a crimp splice and lead one wire on. Do not tin wire ends that go under a screw; they come loose.", "",

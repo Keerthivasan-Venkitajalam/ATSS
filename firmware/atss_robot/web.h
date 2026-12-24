@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // The phone app, served by the robot itself.
 #pragma once
 static const char kPage[] = R"HTML(<!doctype html><html lang="en"><meta charset="utf-8">
@@ -23,7 +24,7 @@ footer{position:fixed;inset:auto 0 0;padding:12px 16px max(14px,env(safe-area-in
 <div id="mapbox" class="group" hidden><canvas id="m" width="760" height="0"></canvas><div class="key"><span><i style="background:#8fd3a3"></i>cleaned</span><span><i style="background:#ff9f0a"></i>still dirty</span><span><i style="background:#ff453a"></i>in the way</span></div></div>
 <div id="setup"><h2>Table</h2><div class="seg" role="group" aria-label="Table size"><button data-s="120,75">4 seats</button><button data-s="160,80">6 seats</button><button data-s="">Custom</button></div>
 <div class="group"><div class="row"><label for="w">Length</label><input id="w" type="number" inputmode="numeric" min="50" max="250" value="120"><small>cm</small></div><div class="row"><label for="h">Width</label><input id="h" type="number" inputmode="numeric" min="50" max="150" value="75"><small>cm</small></div></div>
-<p class="note">Push the container onto a short edge until it snaps, with its middle about 14 cm from the long edge. Set the robot on it, facing along the table, and press start. Keep other tables away from that short edge and that long edge.</p></div></main>
+<p class="note">Push the container onto a short edge until it snaps, with its middle about 14 cm from the long edge. Set the robot on it, facing along the table, and press start. Keep other tables away from that short edge and that long edge.</p><p class="note">ATSS by Keerthivasan S V<br>github.com/Keerthivasan-Venkitajalam/ATSS</p></div></main>
 <footer><div><button id="go" class="go" hidden>Start cleaning</button><button id="stop" class="go">Stop</button></div></footer><script>
 const $=i=>document.getElementById(i),seg=[...document.querySelectorAll('[data-s]')],css=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
 function pick(k){seg.forEach((b,i)=>b.setAttribute('aria-pressed',i==k));seg[0].parentNode.style.setProperty('--i',k);const v=seg[k].dataset.s.split(',');if(v[1]){$('w').value=v[0];$('h').value=v[1]}}

@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Run the simulator over many tables in parallel and merge the results.
 
     python ml/worlds.py 300           paint the tables for the camera runs

@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """The carrier board: schematic, board, checks and manufacturing files, all from the lists in wiring.py.
 
 Run it with the Python that comes with KiCad 10 (<KiCad>/bin/python):
@@ -202,7 +203,7 @@ def schematic():
         items.append(f'(rectangle (start {x * G:.2f} {y * G:.2f}) (end {(x + w) * G:.2f} {(y + h) * G:.2f}) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid {q(uid("box", t))}))')
         items.append(f'(text {q(t)} (exclude_from_sim no) (at {(x + 1) * G:.2f} {(y + 2) * G:.2f} 0) (effects (font (size 2.2 2.2) (bold yes)) (justify left bottom)) (uuid {q(uid("title", t))}))')
     lib = "\n".join(dump(x, 2) for x in libs.values())
-    text = f'(kicad_sch (version 20250114) (generator "atss_board_py") (generator_version "9.0") (uuid {q(ROOT)}) (paper "A2") (title_block (title "ATSS carrier board") (date {q(DATE)}) (rev "1") (company "designed and rule-checked only") (comment 1 "Written by board.py from wiring.py")) (lib_symbols {lib}) ' + "\n".join(items) + ' (sheet_instances (path "/" (page "1"))) (embedded_fonts no))'
+    text = f'(kicad_sch (version 20250114) (generator "atss_board_py") (generator_version "9.0") (uuid {q(ROOT)}) (paper "A2") (title_block (title "ATSS carrier board") (date {q(DATE)}) (rev "1") (company "Keerthivasan S V, CERN-OHL-P v2") (comment 1 "Written by board.py from wiring.py")) (lib_symbols {lib}) ' + "\n".join(items) + ' (sheet_instances (path "/" (page "1"))) (embedded_fonts no))'
     D.mkdir(exist_ok=True); SCH.write_text(dump(parse(text)) + "\n", encoding="utf-8", newline="\n")
     (D / "atss.kicad_sym").write_text(dump([*S('(kicad_symbol_lib (version 20251024) (generator "atss_board_py") (generator_version "10.0"))'), *own_symbols()]) + "\n", encoding="utf-8", newline="\n")
     (D / "sym-lib-table").write_text('(sym_lib_table\n\t(version 7)\n\t(lib (name "atss")(type "KiCad")(uri "${KIPRJMOD}/atss.kicad_sym")(options "")(descr "ATSS parts"))\n)\n', encoding="utf-8", newline="\n")
@@ -527,7 +528,7 @@ def silk(b):
     for j, (label, *_) in W.CONN.items():
         upright = centre[j][3] > centre[j][2]
         any(put(t, *centre[j][:2], 6, (0, 90) if upright else (0,), 1, B) for t in (f"{j} {label}", label, j)) or missing.append(f"{j} (bottom)")
-    put("ATSS carrier board 1.0", 45, 26, 12, size=1.5, layer=B); put("designed and checked by software,", 45, 29, 12, size=1, layer=B); put("never powered: follow BOARD.md", 45, 31, 12, size=1, layer=B)
+    put("ATSS carrier board 1.0", 45, 26, 12, size=1.5, layer=B); put("first power-up: follow BOARD.md", 45, 29, 12, size=1, layer=B); put("Keerthivasan S V, CERN-OHL-P v2", 45, 31, 12, size=1, layer=B)
     print("no room on the silkscreen for:", " ".join(missing) or "nothing")
 
 
@@ -695,7 +696,7 @@ def fab():
     with open(FAB / "BOM.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f, lineterminator="\n").writerows(bom())
     cli("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--use-drill-file-origin", "-o", t / "p.csv", PCB); (FAB / "positions.csv").write_text((t / "p.csv").read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     cli("sch", "export", "pdf", "-o", D / "schematic.pdf", SCH); cli("pcb", "export", "pdf", "--mode-single", "--scale", 0, "--ev", "-l", "F.Fab,F.Mask,Edge.Cuts", "-o", D / "assembly.pdf", PCB)
-    for side in ("top", "bottom"): cli("pcb", "render", "--side", side, "--quality", "basic", "--background", "opaque", "-w", 1600, "-h", 1100, "--zoom", 1, "-o", IMG / f"board_{side}.png", PCB)
+    for side in ("top", "bottom"): cli("pcb", "render", "--side", side, "--quality", "high", "--background", "transparent", "-w", 1600, "-h", 1100, "--zoom", 1.4, "-o", IMG / f"board_{side}.png", PCB)
     shutil.rmtree(t); print("fab files:", ", ".join(sorted(f.name for f in FAB.iterdir())))
 
 

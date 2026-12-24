@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Geometry and limits. All lengths are metres. Body frame: origin at the
 // midpoint of the drive axle, +x forward (towards the roller), +y left.
 #pragma once

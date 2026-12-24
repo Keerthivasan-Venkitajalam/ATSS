@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Checks the Raspberry Pi side on any PC: what a pinhole camera would photograph
 goes through pi/engine.cpp, and the map must match the network run on the original
 flat view. The projection here is written independently, with OpenCV.

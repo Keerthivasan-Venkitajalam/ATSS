@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 [Unit]
 Description=ATSS camera and table mapper
 [Service]

@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """ATSS eye: Raspberry Pi Zero 2 W with a Camera Module 3 Wide.
 
 Takes a picture, flattens it to a 40 cm square of table, maps it with the network

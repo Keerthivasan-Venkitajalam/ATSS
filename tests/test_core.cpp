@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Host tests for everything the ESP32 runs apart from pin access.
 #include <cmath>
 #include <cstdio>

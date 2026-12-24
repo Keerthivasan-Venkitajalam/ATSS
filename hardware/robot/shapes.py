@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """Small helpers for the CadQuery model. Millimetres, robot frame."""
 import math
 import cadquery as cq

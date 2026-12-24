@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: CERN-OHL-P-2.0
 """The clamp that holds the crumb container on the table.
 
 A spiral cam sits under the table, cocked against two springs. Push the container onto the table: the edge presses the

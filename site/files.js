@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // The search field on the Files page. The list of files is loaded when the field is used.
 (() => {
   const box = document.querySelector('.finder'), field = box.querySelector('input'), found = document.querySelector('#found'), folder = document.querySelector('#folder');

@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Runs the real firmware, from setup() on, in virtual time. Its four tasks take turns as on the
 // ESP32, and everything around them is simulated: table, container, motors with friction, encoders,
 // gyro, edge sensors with flashing LEDs, the camera's serial line, and a phone on the WiFi.

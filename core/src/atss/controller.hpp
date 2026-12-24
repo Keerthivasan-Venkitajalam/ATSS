@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // ATSS mission controller: sweep, edge safety, re-localisation, touch-up,
 // routes around items, a second look at every mess it wiped, and the trip out
 // from and back onto the crumb container.

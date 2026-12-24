@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Download the photographs listed in ml/real/photos.json into ml/real/photos.
 
     python ml/real/get_photos.py

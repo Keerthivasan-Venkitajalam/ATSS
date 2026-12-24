@@ -1,3 +1,4 @@
+// Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 // Turns the camera's 12 x 12 class map into things on the table.
 // Dirt goes into the CoverageMap; cups, plates and tissues become Items.
 #pragma once

@@ -23,7 +23,7 @@ The commands and what they need are in the README under [Check it yourself](READ
 | parts or prices | `python tools/parts_list.py` |
 | any result, or the text of README, WHY or WORST_CASES | `python tools/write_docs.py`. Change the text there, not in the pages |
 
-**Publish results that get worse, too.** Seeds from 300000, and painted tables from 300, are for the final benchmark. Do not tune on them.
+**Publish results that get worse, too.** Seeds from 300000, and painted tables 100 to 299, are for the final benchmark. Do not tune on them.
 
 ## Pull requests
 
@@ -31,6 +31,6 @@ The commands and what they need are in the README under [Check it yourself](READ
 - Say in plain words what changed and why.
 - Say what you measured on hardware, what you simulated and what you assumed. Never mix the three.
 - Add a line to [CHANGELOG.md](CHANGELOG.md) if someone who builds the robot would notice the change.
-- Sign off every commit (`git commit -s`). By signing off you certify the [Developer Certificate of Origin](https://developercertificate.org/): you wrote the change or have the right to submit it under this project's licence.
+- Sign off every commit (`git commit -s`). By signing off you certify the [Developer Certificate of Origin](https://developercertificate.org/): you wrote the change or have the right to submit it under this project's [licences](LICENSES/README.md): Apache 2.0 for code, CERN-OHL-P 2.0 for hardware, CC BY 4.0 for documents and pictures.
 
 For security problems, do **not** open an issue: see [SECURITY.md](SECURITY.md). This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).

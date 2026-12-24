@@ -1,3 +1,4 @@
+# Copyright 2026 Keerthivasan S V. SPDX-License-Identifier: Apache-2.0
 """Compose training views of a table: photographed surfaces, drawn items.
 
 A view is a 0.40 x 0.40 m patch ahead of the robot, flattened to look straight
