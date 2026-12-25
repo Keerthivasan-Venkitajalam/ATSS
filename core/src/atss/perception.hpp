@@ -30,8 +30,11 @@ struct Item {
   float x = 0, y = 0, r = 0.04f;  // table frame, m
   int8_t score = 0;               // evidence; confirmed from 2 up
   uint8_t asObject = 0, asTissue = 0, asWet = 0;
+  uint8_t views = 0, hits = 0;    // pictures with its middle in plain view, and how many of them showed something there
   bool touched = false, known = false;  // known: has been confirmed at least once
-  bool confirmed() const { return score >= 2; }
+  // A cup is there in nearly every picture of the spot. A pattern, a table edge or a stain that is taken for one is not.
+  bool doubtful() const { return !touched && views >= 6 && hits < 0.4f * views; }
+  bool confirmed() const { return score >= 2 && !doubtful(); }
   int kind() const { return asWet > asObject && asWet > asTissue ? 2 : asTissue > asObject ? 1 : 0; }  // 0 cup or plate, 1 tissue, 2 spill (vacuum version)
 };
 
@@ -165,6 +168,18 @@ class ItemList {
       hit[k] = true;
       item[k].known |= item[k].confirmed();
       changed |= item[k].confirmed() != before;
+    }
+    // How often is something there when its middle is in view?
+    for (int i = 0; i < n; ++i) {
+      const float dx = item[i].x - p.x, dy = item[i].y - p.y, bx = dx * ct + dy * st, by = -dx * st + dy * ct;
+      if (bx < ViewGeometry::kNear + 0.03f || bx > ViewGeometry::kNear + ViewGeometry::kSize - 0.03f || fabsf(by) > ViewGeometry::kSize * 0.5f - 0.03f) continue;
+      const Seen q = ViewGeometry::at(v, bx, by);
+      const bool before = item[i].confirmed();
+      if (item[i].views == 200) { item[i].views /= 2; item[i].hits /= 2; }
+      ++item[i].views; item[i].hits += q == Seen::Object || q == Seen::Tissue || (avoidWet && q == Seen::Spill);
+      if (item[i].confirmed() == before) continue;
+      changed = true;
+      if (before) gone(item[i].x, item[i].y, item[i].r);
     }
     // Something that should be in plain view and is not: count against it.
     for (int i = n - 1; i >= 0; --i) {

@@ -19,7 +19,7 @@ CHECK = "--check" in sys.argv
 CASES = [("full", "clear", 1, 800), ("rows", "clear", 1, 800), ("bounce", "clear", 1, 800),
          ("full", "clear", 3, 800), ("noside", "clear", 3, 800),
          ("full", "cup", 1, 800), ("labels", "cup", 1, 800), ("bounce", "cup", 1, 800),
-         ("labels", "mess", 3, 800), ("vacuum-labels", "mess", 1, 800),
+         ("labels", "mess", 3, 4000), ("vacuum-labels", "mess", 1, 4000),
          ("full", "worlds", 1, 200), ("camera", "worlds", 1, 200), ("labels", "worlds", 1, 200), ("vacuum", "worlds", 1, 200), ("vacuum-labels", "worlds", 1, 200), ("bounce", "worlds", 1, 200)]
 if CHECK: CASES = [c[:3] + (100,) for c in CASES if c[1] != "worlds" and c[0] in ("full", "labels", "vacuum-labels")]
 STEP = 10

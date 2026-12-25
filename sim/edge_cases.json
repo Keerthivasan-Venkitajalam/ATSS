@@ -5,18 +5,18 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.03,
-  "dirt_removed_alone": 0.719,
-  "dirt_removed_after_items_lifted": 0.911,
+  "contacts": 0.07,
+  "dirt_removed_alone": 0.753,
+  "dirt_removed_after_items_lifted": 0.93,
   "spill_driven_through": 0.0,
-  "false_items": 1.35,
+  "false_items": 0.7,
   "back_on_container": 0.967,
   "charged": 0.0,
   "calls_for_help": {
    "shut in by things it sees": 1,
    "not finished in time": 1
   },
-  "worst_wheel_margin_mm": 11.3
+  "worst_wheel_margin_mm": 11.1
  },
  {
   "case": "dim room",
@@ -27,10 +27,10 @@
   "runs": 60,
   "falls": 0,
   "contacts": 0.22,
-  "dirt_removed_alone": 0.684,
-  "dirt_removed_after_items_lifted": 0.892,
+  "dirt_removed_alone": 0.753,
+  "dirt_removed_after_items_lifted": 0.923,
   "spill_driven_through": 0.0,
-  "false_items": 0.73,
+  "false_items": 0.58,
   "back_on_container": 0.967,
   "charged": 0.0,
   "calls_for_help": {
@@ -47,15 +47,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.02,
-  "dirt_removed_alone": 0.62,
-  "dirt_removed_after_items_lifted": 0.85,
+  "contacts": 0.03,
+  "dirt_removed_alone": 0.729,
+  "dirt_removed_after_items_lifted": 0.893,
   "spill_driven_through": 0.0,
-  "false_items": 1.03,
-  "back_on_container": 0.967,
+  "false_items": 0.57,
+  "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 2
+   "not finished in time": 1
   },
   "worst_wheel_margin_mm": 11.3
  },
@@ -67,18 +67,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.17,
-  "dirt_removed_alone": 0.663,
-  "dirt_removed_after_items_lifted": 0.854,
+  "contacts": 0.12,
+  "dirt_removed_alone": 0.724,
+  "dirt_removed_after_items_lifted": 0.903,
   "spill_driven_through": 0.0,
-  "false_items": 1.15,
-  "back_on_container": 0.933,
+  "false_items": 0.78,
+  "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 3,
    "not finished in time": 1
   },
-  "worst_wheel_margin_mm": 7.4
+  "worst_wheel_margin_mm": 10.7
  },
  {
   "case": "grease on the lens",
@@ -88,16 +87,14 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.08,
-  "dirt_removed_alone": 0.705,
-  "dirt_removed_after_items_lifted": 0.9,
+  "contacts": 0.1,
+  "dirt_removed_alone": 0.733,
+  "dirt_removed_after_items_lifted": 0.934,
   "spill_driven_through": 0.0,
-  "false_items": 1.35,
-  "back_on_container": 0.983,
+  "false_items": 0.78,
+  "back_on_container": 1.0,
   "charged": 0.0,
-  "calls_for_help": {
-   "shut in by things it sees": 1
-  },
+  "calls_for_help": {},
   "worst_wheel_margin_mm": 11.3
  },
  {
@@ -108,16 +105,16 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.3,
-  "dirt_removed_alone": 0.673,
-  "dirt_removed_after_items_lifted": 0.834,
+  "contacts": 0.23,
+  "dirt_removed_alone": 0.703,
+  "dirt_removed_after_items_lifted": 0.886,
   "spill_driven_through": 0.0,
-  "false_items": 2.03,
+  "false_items": 0.92,
   "back_on_container": 0.95,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 2,
-   "not finished in time": 1
+   "shut in by things it sees": 1,
+   "not finished in time": 2
   },
   "worst_wheel_margin_mm": 11.0
  },
@@ -129,18 +126,18 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.1,
-  "dirt_removed_alone": 0.687,
-  "dirt_removed_after_items_lifted": 0.919,
+  "contacts": 0.13,
+  "dirt_removed_alone": 0.757,
+  "dirt_removed_after_items_lifted": 0.954,
   "spill_driven_through": 0.0,
-  "false_items": 2.18,
-  "back_on_container": 0.95,
+  "false_items": 0.95,
+  "back_on_container": 0.967,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 2,
+   "shut in by things it sees": 1,
    "not finished in time": 1
   },
-  "worst_wheel_margin_mm": 11.0
+  "worst_wheel_margin_mm": 11.2
  },
  {
   "case": "someone leans over",
@@ -150,17 +147,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.05,
-  "dirt_removed_alone": 0.353,
-  "dirt_removed_after_items_lifted": 0.532,
+  "contacts": 0.27,
+  "dirt_removed_alone": 0.512,
+  "dirt_removed_after_items_lifted": 0.745,
   "spill_driven_through": 0.0,
-  "false_items": 8.65,
-  "back_on_container": 0.283,
+  "false_items": 5.02,
+  "back_on_container": 0.45,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 43
+   "shut in by things it sees": 33
   },
-  "worst_wheel_margin_mm": 10.3
+  "worst_wheel_margin_mm": 11.6
  },
  {
   "case": "warm evening light",
@@ -170,14 +167,16 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.2,
-  "dirt_removed_alone": 0.774,
-  "dirt_removed_after_items_lifted": 0.938,
+  "contacts": 0.27,
+  "dirt_removed_alone": 0.81,
+  "dirt_removed_after_items_lifted": 0.965,
   "spill_driven_through": 0.0,
-  "false_items": 1.05,
-  "back_on_container": 1.0,
+  "false_items": 0.45,
+  "back_on_container": 0.983,
   "charged": 0.0,
-  "calls_for_help": {},
+  "calls_for_help": {
+   "not finished in time": 1
+  },
   "worst_wheel_margin_mm": 11.6
  },
  {
@@ -188,15 +187,15 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.92,
-  "dirt_removed_alone": 0.718,
-  "dirt_removed_after_items_lifted": 0.882,
+  "contacts": 1.03,
+  "dirt_removed_alone": 0.739,
+  "dirt_removed_after_items_lifted": 0.907,
   "spill_driven_through": 0.0,
-  "false_items": 0.72,
+  "false_items": 0.48,
   "back_on_container": 1.0,
   "charged": 0.0,
   "calls_for_help": {},
-  "worst_wheel_margin_mm": 10.7
+  "worst_wheel_margin_mm": 10.9
  },
  {
   "case": "slow camera, 0.8 s",
@@ -207,15 +206,15 @@
   "runs": 60,
   "falls": 0,
   "contacts": 0.12,
-  "dirt_removed_alone": 0.736,
-  "dirt_removed_after_items_lifted": 0.895,
+  "dirt_removed_alone": 0.773,
+  "dirt_removed_after_items_lifted": 0.921,
   "spill_driven_through": 0.0,
-  "false_items": 0.88,
-  "back_on_container": 0.95,
+  "false_items": 0.63,
+  "back_on_container": 0.967,
   "charged": 0.0,
   "calls_for_help": {
    "shut in by things it sees": 1,
-   "not finished in time": 2
+   "not finished in time": 1
   },
   "worst_wheel_margin_mm": 11.0
  },
@@ -247,11 +246,11 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.27,
-  "dirt_removed_alone": 0.645,
-  "dirt_removed_after_items_lifted": 0.9,
+  "contacts": 0.32,
+  "dirt_removed_alone": 0.656,
+  "dirt_removed_after_items_lifted": 0.901,
   "spill_driven_through": 0.0,
-  "false_items": 0.58,
+  "false_items": 0.52,
   "back_on_container": 0.983,
   "charged": 0.0,
   "calls_for_help": {
@@ -285,17 +284,17 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 0.07,
-  "dirt_removed_alone": 0.67,
-  "dirt_removed_after_items_lifted": 0.89,
-  "spill_driven_through": 0.067,
-  "false_items": 1.05,
-  "back_on_container": 0.9,
+  "contacts": 0.05,
+  "dirt_removed_alone": 0.654,
+  "dirt_removed_after_items_lifted": 0.895,
+  "spill_driven_through": 0.065,
+  "false_items": 0.53,
+  "back_on_container": 0.933,
   "charged": 0.0,
   "calls_for_help": {
-   "shut in by things it sees": 6
+   "shut in by things it sees": 4
   },
-  "worst_wheel_margin_mm": 11.5
+  "worst_wheel_margin_mm": 11.6
  },
  {
   "case": "vacuum, camera never works",
@@ -305,11 +304,11 @@
   "camera": "network",
   "runs": 60,
   "falls": 0,
-  "contacts": 1.67,
+  "contacts": 1.68,
   "dirt_removed_alone": 0.686,
   "dirt_removed_after_items_lifted": 0.884,
   "spill_driven_through": 0.089,
-  "false_items": 0.22,
+  "false_items": 0.23,
   "back_on_container": 0.867,
   "charged": 0.0,
   "calls_for_help": {
@@ -344,11 +343,11 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.04,
+  "contacts": 0.02,
   "dirt_removed_alone": 0.769,
   "dirt_removed_after_items_lifted": 0.963,
   "spill_driven_through": 0.0,
-  "false_items": 0.01,
+  "false_items": 0.0,
   "back_on_container": 0.995,
   "charged": 0.0,
   "calls_for_help": {
@@ -366,7 +365,7 @@
   "falls": 0,
   "contacts": 0.04,
   "dirt_removed_alone": 0.758,
-  "dirt_removed_after_items_lifted": 0.959,
+  "dirt_removed_after_items_lifted": 0.96,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
   "back_on_container": 0.99,
@@ -386,13 +385,13 @@
   "falls": 0,
   "contacts": 0.06,
   "dirt_removed_alone": 0.765,
-  "dirt_removed_after_items_lifted": 0.945,
+  "dirt_removed_after_items_lifted": 0.946,
   "spill_driven_through": 0.0,
   "false_items": 0.07,
-  "back_on_container": 0.945,
+  "back_on_container": 0.95,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 6,
+   "could not find the container": 5,
    "edge sensor does not react": 2,
    "not finished in time": 3
   },
@@ -407,10 +406,10 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.06,
-  "dirt_removed_alone": 0.762,
+  "dirt_removed_alone": 0.764,
   "dirt_removed_after_items_lifted": 0.962,
   "spill_driven_through": 0.0,
-  "false_items": 0.03,
+  "false_items": 0.01,
   "back_on_container": 0.995,
   "charged": 0.0,
   "calls_for_help": {
@@ -427,8 +426,8 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.02,
-  "dirt_removed_alone": 0.428,
-  "dirt_removed_after_items_lifted": 0.452,
+  "dirt_removed_alone": 0.429,
+  "dirt_removed_after_items_lifted": 0.453,
   "spill_driven_through": 0.0,
   "false_items": 0.0,
   "back_on_container": 0.015,
@@ -436,7 +435,7 @@
   "calls_for_help": {
    "lost the edges": 197
   },
-  "worst_wheel_margin_mm": 6.0
+  "worst_wheel_margin_mm": 10.7
  },
  {
   "case": "a guest puts a cup down",
@@ -467,7 +466,7 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.774,
+  "dirt_removed_alone": 0.775,
   "dirt_removed_after_items_lifted": 0.965,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
@@ -486,7 +485,7 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.596,
+  "dirt_removed_alone": 0.595,
   "dirt_removed_after_items_lifted": 0.596,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
@@ -526,15 +525,15 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.495,
-  "dirt_removed_after_items_lifted": 0.495,
+  "dirt_removed_alone": 0.498,
+  "dirt_removed_after_items_lifted": 0.498,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
   "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
-   "a wheel does not count": 193,
-   "gyro does not follow the wheels": 7
+   "a wheel does not count": 192,
+   "gyro does not follow the wheels": 8
   },
   "worst_wheel_margin_mm": 10.7
  },
@@ -547,8 +546,8 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.507,
-  "dirt_removed_after_items_lifted": 0.507,
+  "dirt_removed_alone": 0.51,
+  "dirt_removed_after_items_lifted": 0.51,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
   "back_on_container": 0.0,
@@ -569,7 +568,7 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.04,
-  "dirt_removed_alone": 0.74,
+  "dirt_removed_alone": 0.738,
   "dirt_removed_after_items_lifted": 0.953,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
@@ -589,7 +588,7 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.02,
-  "dirt_removed_alone": 0.741,
+  "dirt_removed_alone": 0.742,
   "dirt_removed_after_items_lifted": 0.951,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
@@ -609,7 +608,7 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.703,
+  "dirt_removed_alone": 0.699,
   "dirt_removed_after_items_lifted": 0.907,
   "spill_driven_through": 0.0,
   "false_items": 0.0,
@@ -628,16 +627,16 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.03,
+  "contacts": 0.01,
   "dirt_removed_alone": 0.767,
   "dirt_removed_after_items_lifted": 0.775,
   "spill_driven_through": 0.0,
-  "false_items": 0.01,
+  "false_items": 0.0,
   "back_on_container": 0.0,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 196,
-   "not finished in time": 4
+   "could not find the container": 195,
+   "not finished in time": 5
   },
   "worst_wheel_margin_mm": 7.6
  },
@@ -649,7 +648,7 @@
   "camera": "perfect",
   "runs": 200,
   "falls": 0,
-  "contacts": 0.03,
+  "contacts": 0.01,
   "dirt_removed_alone": 0.767,
   "dirt_removed_after_items_lifted": 0.821,
   "spill_driven_through": 0.0,
@@ -657,8 +656,8 @@
   "back_on_container": 0.165,
   "charged": 0.0,
   "calls_for_help": {
-   "could not find the container": 158,
-   "not finished in time": 9
+   "could not find the container": 157,
+   "not finished in time": 10
   },
   "worst_wheel_margin_mm": 7.1
  },
@@ -814,8 +813,8 @@
   "runs": 200,
   "falls": 0,
   "contacts": 0.01,
-  "dirt_removed_alone": 0.615,
-  "dirt_removed_after_items_lifted": 0.618,
+  "dirt_removed_alone": 0.614,
+  "dirt_removed_after_items_lifted": 0.617,
   "spill_driven_through": 0.0,
   "false_items": 0.01,
   "back_on_container": 0.0,

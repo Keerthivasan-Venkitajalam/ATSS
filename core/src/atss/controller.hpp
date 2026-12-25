@@ -335,13 +335,14 @@ class Controller {
       if (hidden(a) && fabsf(a ? cosf(odo.pose.th) : sinf(odo.pose.th)) > 0.7f && (a ? H_ - odo.pose.y : W_ - odo.pose.x) - kSpin < stray_[a]) return true;
     return false;
   }
-  // Turning on the spot swings a wheel 11 cm ahead. Past the place where an edge should have been, back up first.
+  // Turning on the spot swings a wheel towards what is ahead. Past the place where an edge should have been, or
+  // still at an edge because a side sensor met another one in the corner, back up first, along its own track.
   void backUpToTurn(float turn) {
     const float c = cosf(odo.pose.th), s = sinf(odo.pose.th);
     const int a = fabsf(s) > fabsf(c);
-    if (fabsf(turn) < 0.15f || (a ? s : c) < 0.95f || !hidden(a)) return;
-    const float left = (a ? H_ - odo.pose.y : W_ - odo.pose.x);
-    if (left < kSpin + 0.015f && rearRoom() > 0.02f) { beginBackoff(cfg.safeMargin + cfg.keepOff - left, false); retrace_ = true; }
+    const float to = a ? s : c, at = a ? odo.pose.y : odo.pose.x, left = to > 0 ? (a ? H_ : W_) - at : at;
+    if (fabsf(turn) < 0.15f || fabsf(to) < 0.95f || left > kSpin + 0.015f || rearRoom() < 0.02f) return;
+    beginBackoff(cfg.safeMargin + cfg.keepOff - left, false); retrace_ = true;
   }
 
   void enter() {
@@ -626,6 +627,9 @@ class Controller {
     const float c = cosf(odo.pose.th), s = sinf(odo.pose.th);
     for (int k = 0; k < kFeelers; ++k)
       if (f >> k & 1) map.soakDisc(odo.pose.x + kFeelerPos[k].x * c - kFeelerPos[k].y * s, odo.pose.y + kFeelerPos[k].x * s + kFeelerPos[k].y * c, 0.025f);
+    if (st_ == State::Square && inRun_) {  // in the middle of a run: no verdict on the sensors, test them again at another place
+      inRun_ = false; testedAt_ = t_ - cfg.recheck + 15; st_ = State::Rotate;
+    }
     if (st_ == State::Launch || st_ == State::Square) {  // it was put down in front of a puddle: too near for the camera
       if (items.n < ItemList::kMax) { Item& it = items.item[items.n++]; it = Item(); it.x = odo.pose.x + 0.11f * c; it.y = odo.pose.y + 0.11f * s; it.score = 6; it.asWet = 3; it.known = true; }
       if (!homing_) paused_ = st_;

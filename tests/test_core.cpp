@@ -54,6 +54,12 @@ int main() {
   { ItemList l; for (int i = 0; i < 3; ++i) l.look(view({65, 66, 77}, Seen::Object), {1.1f, .4f, 0}, 1.2f, .8f, none); CHECK(l.n == 0); }  // off the table
   { ItemList l; l.look(view({5, 6, 17, 18, 29, 30, 41, 42, 53, 54}, Seen::Object), at, 1.2f, .8f, none); CHECK(l.n == 1 && l.item[0].x > at.x + ViewGeometry::x(4) && l.item[0].x < at.x + ViewGeometry::x(2)); }  // tall cup: its foot is the near end
   { ItemList l; for (int i = 0; i < 3; ++i) l.look(view({65, 66, 77}, Seen::Tissue), at, 1.2f, .8f, none); CHECK(l.any() && l.item[0].kind() == 1); }
+  // What shows up in few of its pictures is not a cup: the robot stops driving around it. A cup that is always there stays, and so does what the bumper felt.
+  for (int kind = 0; kind < 3; ++kind) { ItemList l; int gone = 0; if (kind == 2) l.touch(at.x + ViewGeometry::x(5) - .01f, .4f);
+    for (int i = 0; i < 3; ++i) l.look(view({65, 66, 77, 78}, Seen::Object), at, 1.2f, .8f, none);
+    CHECK(l.any());
+    for (int i = 0; i < 12; ++i) l.look(kind == 1 || i % 6 == 5 ? view({65, 66, 77, 78}, Seen::Object) : view({52, 53, 54, 64, 76, 88, 67, 79, 89, 90, 91}, Seen::Unknown), at, 1.2f, .8f, [&](float, float, float) { ++gone; });  // unsure cells around it, so its score stays up
+    CHECK(l.any() == (kind > 0)); CHECK((gone > 0) == (kind == 0)); }
   { CoverageMap m; m.reset(1.2f, .8f); Config c; const float ahead = at.x + ViewGeometry::x(5) - .01f; const int i = (int)(ahead / .025f), j = 16;  // straight ahead of `at`
     m.look(view({65, 66, 77, 78}, Seen::Spill), at); CHECK(!m.dirty(i, j)); m.look(view({65, 66, 77, 78}, Seen::Spill), at); CHECK(m.dirty(i, j) && !m.settled(i, j));
     const Pose over{ahead - c.rollerX, .41f, 0}; m.markRoller(over, c); CHECK(m.settled(i, j) && m.unchecked(i, j));                // wiped, now wants a second look
@@ -190,6 +196,29 @@ int main() {
     { Controller c; c.start(1.2f, .8f); Inputs in; in.docked = true; in.dLeft = in.dRight = .0005f; for (int i = 0; i < 400; ++i) CHECK(!c.step(in, .01f).push); }  // the blade stays in front while driving
     { Controller c; c.start(1.2f, .8f); Inputs in; in.docked = true; in.battery = .1f; for (int i = 0; i < 200; ++i) c.step(in, .01f); CHECK(c.fault() == Fault::LowBattery); }  // will not set off empty
     int n = 0; bool was = false; for (int i = 0; i < 2000; ++i) { const bool b = Controller::beepBeep(i * .01f); n += b && !was; was = b; } CHECK(n == 6); }  // beep beep, three times
+  // Into a corner a little crooked: front and side sensors meet their edges at nearly the same time. It backs up along its own track before it turns, so no wheel swings close to an edge.
+  { double least = 1; for (double th0 = -.0275; th0 < -.0250; th0 += .00002) { Controller c; c.dockEnabled = c.squareUp = false; c.start(1.2f, .8f); Inputs in; double x = c.cfg.safeMargin, y = c.cfg.safeMargin, th = th0; bool corner = false; int after = 0;
+      for (int i = 0; i < 4000 && after < 400 && c.state() != State::Fault; ++i) { in.cliff = 0; after += corner;
+        for (int k = 0; k < kCliffs; ++k) { const double px = x + kCliffPos[k].x * cos(th) - kCliffPos[k].y * sin(th), py = y + kCliffPos[k].x * sin(th) + kCliffPos[k].y * cos(th); if (px < 0 || py < 0 || px > 1.2 || py > .8) in.cliff |= 1 << k; }
+        corner |= (in.cliff & kFrontMask) != 0; const Outputs o = c.step(in, .01f); const double l = o.brake ? 0 : o.wheels.l * .01, r = o.brake ? 0 : o.wheels.r * .01;
+        for (int side : {-1, 1}) { const double wx = x - side * Body::kWheelY * sin(th), wy = y + side * Body::kWheelY * cos(th); for (double m : {wx, wy, 1.2 - wx, .8 - wy}) if (m < least) least = m; }
+        x += (l + r) / 2 * cos(th); y += (l + r) / 2 * sin(th); th += (r - l) / c.cfg.track; in.dLeft = (float)l; in.dRight = (float)r; in.gyroZ = (float)((r - l) / c.cfg.track / .01); }
+      CHECK(corner && c.state() != State::Fault); }
+    if (getenv("SHOW")) printf("corner: closest wheel %.1f mm\n", least * 1000);
+    CHECK(least > .012); }
+  // A feeler gets wet while the edge sensors are being tested in the middle of a run: it gives up the test, not its place on the table, and never drives over an edge.
+  if (kTool == Tool::Vacuum) for (int late : {5, 60, 150, 250, 350, 450}) { Controller c; c.start(1.2f, .8f); Inputs in; double x = Body::kDockX, y = .147, th = .03, least = 1; int in_test = 0, calls = 0; bool ran = false, met = false;
+    for (int i = 0; i < 60000 && c.state() != State::Fault; ++i) {
+      const double nose = x + Body::kDockX * cos(th + 3.14159265358979); in.docked = nose < .001 && fabs(sin(th)) < .2 && cos(th) > 0; in.cliff = 0;
+      for (int k = 0; k < kCliffs; ++k) { const double px = x + kCliffPos[k].x * cos(th) - kCliffPos[k].y * sin(th), py = y + kCliffPos[k].x * sin(th) + kCliffPos[k].y * cos(th); if (px < 0 || py < 0 || px > 1.2 || py > .8) in.cliff |= 1 << k; }
+      ran |= i > 6000 && c.state() == State::Drive; in_test = ran && !met && c.state() == State::Square ? in_test + 1 : 0; in.wet = in_test == late ? 1 << 3 : 0;
+      const bool now = in.wet; met |= now; const Outputs o = c.step(in, .01f); double l = o.brake ? 0 : o.wheels.l * .01, r = o.brake ? 0 : o.wheels.r * .01;
+      if (now) CHECK(c.state() != State::Done && c.state() != State::Square);
+      if (c.state() == State::Done) { ++calls; if (!c.itemsRemoved()) break; }
+      if (nose < 0 && l + r < 0 && in.docked) l = r = 0;
+      for (int side : {-1, 1}) { const double wx = x - side * Body::kWheelY * sin(th), wy = y + side * Body::kWheelY * cos(th); for (double m : {wx, wy, 1.2 - wx, .8 - wy}) if (m < least) least = m; }
+      x += (l + r) / 2 * cos(th); y += (l + r) / 2 * sin(th); th += (r - l) / c.cfg.track; in.dLeft = (float)l; in.dRight = (float)r; in.gyroZ = (float)((r - l) / c.cfg.track / .01); }
+    CHECK(met && calls > 0); CHECK(least > 0); }
   if (kTool == Tool::Vacuum) for (bool docked : {true, false}) {  // put down in a puddle: calls at once, and after wiping carries on where it was
     Controller c; c.dockEnabled = docked; c.start(1.2f, .8f); const State was = c.state(); Inputs in; in.docked = docked; c.step(in, .01f); in.wet = 1 << 3; c.step(in, .01f);
     CHECK(c.state() == State::Done && c.items.n == 1); CHECK(c.itemsRemoved() && c.state() == was && c.items.n == 0); }

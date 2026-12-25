@@ -9,6 +9,7 @@ namespace atss {
 class TinyCnn {
  public:
   static constexpr int kArena = 48 * 48 * 24;  // largest activation, per buffer
+  static constexpr int kPatch = 160 * 25;       // most channels x largest filter
   static constexpr int kCells = model::kGrid * model::kGrid;
   static constexpr uint8_t kUnsure = 7;
   int32_t logits[kCells * model::kClasses];
@@ -50,29 +51,35 @@ class TinyCnn {
     const int64_t v = ((int64_t)acc * m + ((int64_t)1 << (s - 1))) >> s;
     return (int8_t)(v < 0 ? 0 : v > 127 ? 127 : v);
   }
+  // Plain sums of products over neighbours in memory: compilers turn these into vector instructions.
+  static int32_t dot(const int16_t* a, const int8_t* b, int n) {
+    int32_t s = 0;
+    for (int i = 0; i < n; ++i) s += a[i] * (int16_t)b[i];
+    return s;
+  }
   // HWC activations; weights are OIHW as PyTorch stores them.
   static void layer(const model::Layer& L, const int8_t* in, int n, int8_t* out, int o) {
+    int16_t patch[kPatch];
+    if (L.k == 1 && L.stride == 1 && !L.dw) {  // most of the work: each output is one sum over the channels of its own cell
+      for (int q = 0; q < o * o; ++q, in += L.in, out += L.out) {
+        for (int i = 0; i < L.in; ++i) patch[i] = in[i];
+        for (int c = 0; c < L.out; ++c) out[c] = scale(L.b[c] + dot(patch, L.w + c * L.in, L.in), L.m[c], L.s[c]);
+      }
+      return;
+    }
     const int p = L.k / 2;
     for (int y = 0; y < o; ++y)
-      for (int x = 0; x < o; ++x) {
-        const int cy = y * L.stride - p, cx = x * L.stride - p;
-        for (int c = 0; c < L.out; ++c) {
-          int32_t acc = L.b[c];
-          const int8_t* w = L.w + c * (L.dw ? 1 : L.in) * L.k * L.k;
-          for (int ky = 0; ky < L.k; ++ky) {
-            const int iy = cy + ky;
-            if (iy < 0 || iy >= n) continue;
-            for (int kx = 0; kx < L.k; ++kx) {
-              const int ix = cx + kx;
-              if (ix < 0 || ix >= n) continue;
-              const int8_t* px = in + (iy * n + ix) * L.in;
-              const int8_t* wk = w + ky * L.k + kx;
-              if (L.dw) acc += px[c] * wk[0];
-              else for (int i = 0; i < L.in; ++i) acc += px[i] * wk[i * L.k * L.k];
-            }
+      for (int x = 0; x < o; ++x, out += L.out) {
+        const int cy = y * L.stride - p, cx = x * L.stride - p, kk = L.k * L.k;
+        // Collect what the filters look at, ordered like the weights; outside the picture is 0.
+        for (int ky = 0, e = 0; ky < L.k; ++ky)
+          for (int kx = 0; kx < L.k; ++kx, ++e) {
+            const int iy = cy + ky, ix = cx + kx;
+            const int8_t* px = iy < 0 || iy >= n || ix < 0 || ix >= n ? nullptr : in + (iy * n + ix) * L.in;
+            for (int i = 0; i < L.in; ++i) patch[i * kk + e] = px ? px[i] : 0;
           }
-          out[(y * o + x) * L.out + c] = scale(acc, L.m[c], L.s[c]);
-        }
+        for (int c = 0; c < L.out; ++c)
+          out[c] = scale(L.b[c] + (L.dw ? dot(patch + c * kk, L.w + c * kk, kk) : dot(patch, L.w + c * L.in * kk, L.in * kk)), L.m[c], L.s[c]);
       }
   }
   int8_t *a_, *b_;

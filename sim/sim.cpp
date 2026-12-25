@@ -66,13 +66,19 @@ struct Camera {
   Camera(const World& w_, const std::vector<uint8_t>& l, std::mt19937& g_) : w(w_), left(l), g(g_), a(TinyCnn::kArena), b(TinyCnn::kArena), net(a.data(), b.data()) {}
 
   // Item hit by the ray to table point (px, py), or -1. part: 0 side, 1 top.
+  struct Sight { double dx, dy, d, k, reach; }; std::vector<Sight> sight;  // each item as seen from the lens
+  void aim(double cx, double cy) {
+    sight.clear();
+    for (const Thing& t : w.things) { const double dx = t.x - cx, dy = t.y - cy, d = hypot(dx, dy), k = min(w.camH / max(w.camH - t.z, .001), 7.0); sight.push_back({dx, dy, d, k, t.r * 1.16 * k}); }
+  }
   int hit(double cx, double cy, double px, double py, int& part, double& across) const {
-    int best = -1; double nearest = 1e9;
+    int best = -1; double nearest = 1e9; const double ex = px - cx, ey = py - cy;
     for (size_t i = 0; i < w.things.size(); ++i) {
       const Thing& t = w.things[i]; if (t.kind == 2) continue;
-      const double dx = t.x - cx, dy = t.y - cy, d = hypot(dx, dy), k = min(w.camH / max(w.camH - t.z, .001), 7.0);
+      const double dx = sight[i].dx, dy = sight[i].dy, d = sight[i].d, k = sight[i].k;
       if (d > nearest) continue;
-      const double ex = px - cx, ey = py - cy, tx = ex - dx * k, ty = ey - dy * k; const double R = t.r * 1.15 * k;
+      const double off = ex * -dy + ey * dx, r = sight[i].reach; if (off * off > r * r * d * d || ex * dx + ey * dy < (d - r) * d) continue;  // passes well beside it, or ends before it
+      const double tx = ex - dx * k, ty = ey - dy * k; const double R = t.r * 1.15 * k;
       bool in = false, top = hypot(tx, ty) < R;
       const double at = (ex * dx + ey * dy) / (d * d);
       for (double m : {1., 1.03, 1.08}) { const double q = max(1., min(k, at * m)); in |= hypot(ex - dx * q, ey - dy * q) < t.r * q * (1 + .15 * (q - 1) / max(.01, k - 1)); }
@@ -89,7 +95,7 @@ struct Camera {
     return (h >> part & 7) != 7 && d < .34 ? C[(h / 7 + part * 3) & 7] : t.side;
   }
   void shoot(double x, double y, double th, bool labels) {
-    const double c = cos(th), s = sin(th), cx = x + ViewGeometry::kCameraX * c, cy = y + ViewGeometry::kCameraX * s;
+    const double c = cos(th), s = sin(th), cx = x + ViewGeometry::kCameraX * c, cy = y + ViewGeometry::kCameraX * s; aim(cx, cy);
     if (labels) { truth(x, y, c, s, cx, cy); return; }
     std::normal_distribution<float> N(0, 4);
     const double q = .40 / 96;

@@ -529,6 +529,7 @@ def silk(b):
         upright = centre[j][3] > centre[j][2]
         any(put(t, *centre[j][:2], 6, (0, 90) if upright else (0,), 1, B) for t in (f"{j} {label}", label, j)) or missing.append(f"{j} (bottom)")
     put("ATSS carrier board 1.0", 45, 26, 12, size=1.5, layer=B); put("first power-up: follow BOARD.md", 45, 29, 12, size=1, layer=B); put("Keerthivasan S V, CERN-OHL-P v2", 45, 31, 12, size=1, layer=B)
+    put("Not on fire? Do not douse.", 45, 34, 12, size=1, layer=B); put("Or it is off to city college.", 45, 36, 12, size=1, layer=B)  # keep it dry, and a nod to a certain clumsy robot arm
     print("no room on the silkscreen for:", " ".join(missing) or "nothing")
 
 

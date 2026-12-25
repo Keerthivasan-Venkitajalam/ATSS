@@ -44,6 +44,9 @@ The [parts list](PARTS.md) says the same for everything you buy, and [WIRING.md]
 | It stops if a wheel does not count | with an encoder wire off it fell in 22 to 100 of 100 runs, depending on the moment * |
 | It stops if the gyro does not follow the wheels | with a frozen gyro it spun for 40 seconds and once came within 0.4 mm of the edge * |
 | An edge in front still counts while it begins to turn | it rolled over the edge in one of 800 runs * |
+| In a corner it backs up along its own track before it turns | a wheel passed the edge at a distance of 1 mm * |
+| If the vacuum version meets liquid while it tests its sensors, it stops the test and goes on from there | it lined up again in the middle of the table and fell in 4 of 4,000 runs * |
+| What shows up in fewer than 4 of 10 pictures of its place is not a cup | it drives around patterns and stains, and leaves the dirt there * |
 | It measures the gyro's drift whenever it stands still | the direction error keeps growing |
 | It keeps 5 cm further from a side where it finds no edge, and looks for that edge only straight on | it trusts its count of the way beside another table: 3 falls in 200 runs at the long side * |
 | The pump squirts for a tenth of a second at a time | it empties the whole tank in about five seconds |

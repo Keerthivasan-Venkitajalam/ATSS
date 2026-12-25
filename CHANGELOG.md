@@ -2,6 +2,22 @@
 
 What changed in the design, newest first. Results are from the simulator. The older versions are kept in [`older_versions/`](older_versions).
 
+## 1.4.0 (25 December 2026)
+
+### Fixed
+- **The vacuum version could drive off the table.** If its feelers met liquid while it tested its edge sensors in the middle of a run, it later started that test as if it stood at its container, and drove along an edge without watching its sides. It fell in 4 of 4,000 runs. All versions from 1.1.0 to 1.3.0 have this fault. Their benchmarks say 0 falls, because 800 runs were too few to see it. The wiper version is not affected. If you use the vacuum version, update.
+- In a corner, both versions could turn with a wheel only 1 mm from the edge. Now they back up along their own track first.
+- Both faults have a test that fails with the old code.
+
+### Changed
+- **The wiper version removes more dirt.** On the 200 painted tables, with the camera: 81% by itself instead of 74%, and 95% instead of 90% after the cups are lifted. It touches cups as rarely as before.
+    - It counts how often something shows up in the pictures of its place. In fewer than 4 of 10, it is a pattern or a stain and not a cup. Things that are not there: 0.5 per table instead of 1.1.
+- The price: a run takes about 20 seconds longer, and its list has 94 of 100 cups and plates instead of 97.
+- The vacuum version cleans as much as before.
+- The network gives the same results in less time on a PC.
+- The two most important cases of the benchmark now have 4,000 runs instead of 800.
+- The back of the circuit board has one more warning about water. The tracks are the same.
+
 ## 1.3.0 (25 December 2026)
 
 ### Added
