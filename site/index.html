@@ -3,10 +3,10 @@
   <div>
     <h1>A robot that cleans canteen tables.</h1>
     <p class="lead">ATSS finds the edges of the table, drives around cups and plates, goes back to places that are still dirty, and empties itself into its own container. Everything you need to build it is open and on this site.</p>
-    <p class="status"><strong>Complete and open.</strong> CAD, circuit board, code, trained network and parts list, all tested by computer. The results here come from the simulator.</p>
+    <p class="status"><strong>Second place, Canteen Table Cleaning Robot Challenge, July 2026.</strong> This is ATSS redesigned from the wheels up: a printed body, its own circuit board, firmware, and a camera with a network trained for it.</p>
     <div class="buttons">
-      <a class="btn main" href="replay.html">Watch the simulation</a>
-      <a class="btn" href="viewer.html">Take the robot apart</a>
+      <a class="btn main" href="viewer.html">Take the robot apart</a>
+      <a class="btn" href="replay.html">Watch it clean a table</a>
     </div>
   </div>
   <div class="stage"><img src="img/robot.png" width="680" height="612" alt="Drawing of the robot from the CAD, lid off: a round body with two wheels, batteries, water tank, circuit board and a camera on a mast, parked on its crumb container"></div>
@@ -14,15 +14,15 @@
 
 <div class="wrap">
 <section class="part looks" aria-label="Two 3D pages">
-  <a href="replay.html">
-    <div class="stage"><img src="img/replay.jpg" width="1000" height="800" loading="lazy" alt="Still from the simulation: the robot on a messy canteen table with cups and plates"></div>
-    <h2>One table, from start to beep</h2>
-    <p>A simulated run in 3D. See the table, the camera picture and what the network makes of it. Switch between wiper and vacuum.</p>
-  </a>
   <a href="viewer.html">
     <div class="stage"><img class="whole" src="img/exploded.png" width="695" height="632" loading="lazy" alt="Drawing of the robot taken apart: lid, tank, boards, deck, motors, wheels, tub, roller and container"></div>
     <h2>Every part of the robot</h2>
     <p>The real CAD in your browser. Pull it apart with a slider, click a part to see its name.</p>
+  </a>
+  <a href="replay.html">
+    <div class="stage"><img src="img/replay.jpg" width="1000" height="800" loading="lazy" alt="Still from the simulation: the robot on a messy canteen table with cups and plates"></div>
+    <h2>One table, from start to beep</h2>
+    <p>A run in 3D, computed with the robot's own code. See the table, the camera picture and what the network makes of it. Switch between wiper and vacuum.</p>
   </a>
 </section>
 
@@ -74,7 +74,7 @@
 </section>
 
 <section class="part">
-  <h2>Results in the simulator</h2>
+  <h2>Results</h2>
   <p>{{falls_line}}</p>
   <div class="table-gap">{{landing_results}}</div>
   <div class="buttons"><a class="btn" href="results.html">All results</a> <a class="btn" href="{{link:docs/WORST_CASES.md}}">What happens when things go wrong</a></div>
@@ -110,12 +110,12 @@
 
 <section class="part split top-aligned">
   <div>
-    <h2>Checked by computer</h2>
+    <h2>Verified, part by part</h2>
     <ul class="facts">
       <li>No two parts of the robot overlap, and each can be put in place in the order of the guide.</li>
       <li>Gears, blade, bumper, clamp and container lid move without hitting anything.</li>
       <li>The circuit board passes the electrical and design rule checks and matches the pins in the firmware.</li>
-      <li>The controller and the network pass their tests on a PC, and the real firmware drives a simulated robot through 22 kinds of trouble.</li>
+      <li>The firmware compiles for the ESP32 and gets a simulated robot through 22 kinds of trouble, from sunny floors to a program that hangs.</li>
     </ul>
   </div>
   {{not_yet}}

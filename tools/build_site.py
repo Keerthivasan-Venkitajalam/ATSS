@@ -27,7 +27,7 @@ OUT = ROOT / "out" / "site"
 SITE_URL = "https://keerthivasan-venkitajalam.github.io/ATSS/"
 GITHUB = "https://github.com/Keerthivasan-Venkitajalam/ATSS"
 PUBLIC = os.environ.get("REPO_PUBLIC", "").lower() == "true"   # while the repository is private, visitors get no links to GitHub
-ABOUT = "An open design for a robot that cleans canteen tables: CAD, circuit board, code, trained network, simulator, and every part with picture, price range and shop."
+ABOUT = "An open robot that cleans canteen tables. Second place in the Canteen Table Cleaning Robot Challenge 2026. CAD, circuit board, firmware, trained network, and every part with picture, price range and shop."
 SHOWN_LINES, SHOWN_BYTES, COLOURED_BYTES = 4000, 300_000, 160_000
 
 # Reading order. A document that is not named here still gets its page, under "More".
@@ -210,7 +210,7 @@ def page(path, title, about, body, active="", base=""):
 {body}
 <footer>
 <nav aria-label="About the project">{''.join(f'<a href="{to(docs[d])}">{t}</a>' for d, t in (("CREDITS.md", "Credits"), ("LICENSES/README.md", "Licences"), ("CHANGELOG.md", "Changelog"), ("older_versions/README.md", "Older versions")) if d in docs)}{f'<a href="{GITHUB}">Source on GitHub</a>' if PUBLIC else ''}</nav>
-<p>ATSS is an open design by {author()}. Use it freely and keep that credit. Results are from the simulator unless a page says otherwise. This site sets no cookies and loads nothing from other sites.</p>
+<p>ATSS is an open design by {author()}. Use it freely and keep that credit. This site sets no cookies and loads nothing from other sites.</p>
 </footer>
 </body>
 </html>
@@ -371,7 +371,7 @@ def rank(r): return list(MODES).index(r["mode"]) if r["mode"] in MODES else 50
 def falls_line(res, edge):
     whole = [r for r in res if r["mode"] not in ("bounce", "noside", "noreloc")]; runs = sum(r["runs"] for r in whole); n = sum(r["falls"] for r in whole)
     if not runs: return ""
-    s = f"With all sensors working, the robot fell off the table {'in none' if not n else f'in {n:,}'} of {runs:,} runs."
+    s = f"With all sensors working, the robot fell off the table {'in none' if not n else f'in {n:,}'} of {runs:,} simulated runs."
     broken = [r for r in edge or [] if "nothing" not in r["case"]]; f = [r for r in broken if r["falls"]]
     if broken: s += f" With one thing broken or wrong, it fell in {sum(r['falls'] for r in f) or 'none'} of {sum(r['runs'] for r in broken):,}" + (f" ({'; '.join(r['case'] for r in f)})." if 0 < len(f) < 5 else ".")
     return escape(s)

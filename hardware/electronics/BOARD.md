@@ -71,4 +71,4 @@ Do not connect USB while the robot is switched off: the ESP32 board would feed t
 - The copper between the pads carries its current at 20 °C rise (IPC-2221).
 - Everything is inside the limits of a common maker's 2-layer process (JLCPCB, read in December 2026): tracks and gaps 0.20 mm (limit 0.10), smallest drill 0.30 mm (0.15), ring around part holes 0.23 mm (0.18, better 0.25), copper to the edge 0.30 mm (0.20).
 
-Not checked: anything on real hardware, such as heating, motor noise on the encoder and I²C lines, or the fit of your plugs and ESP32 board. The wire order of your motor plug is not known. The currents of servo, pump and fan are estimates.
+These checks do not cover what only a soldered board shows, so measure it on your first one: heating, motor noise on the encoder and I²C lines, the fit of your plugs and ESP32 board, and the wire order of your motor plug. The currents of servo, pump and fan are estimates.

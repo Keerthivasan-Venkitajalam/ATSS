@@ -165,7 +165,7 @@ def readme(run, cases, stress, budget):
 
 <img src="docs/img/logo.svg" width="320" alt="ATSS">
 
-### An open design for a robot that cleans canteen tables
+### An open robot that cleans canteen tables
 
 It wipes or vacuums a table, stops at the edges, drives around cups and plates, and parks on its own crumb container.
 
@@ -178,13 +178,13 @@ It wipes or vacuums a table, stops at the edges, drives around cups and plates, 
 {badge("KiCad", "10", "314CB0", "kicad", "hardware/electronics/BOARD.md")}
 [<img src="{GITHUB}/actions/workflows/ci.yml/badge.svg?branch=main" height="28" alt="CI">]({GITHUB}/actions/workflows/ci.yml)
 
-**[Website]({WEBSITE})** • [Results](#results-in-the-simulator) • [Verified](#what-is-verified) • [Good to know](#good-to-know) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
+**[Website]({WEBSITE})** • [Results](#results) • [Verified](#what-is-verified) • [Good to know](#good-to-know) • [Build it](#build-it-yourself) • [Why each part](docs/WHY.md) • [Worst cases](docs/WORST_CASES.md)
 
 </div>
 
 ---
 
-> **Status: complete design, tested in simulation.** [What was checked, and how](#what-is-verified). If you build one, follow the [test plan](docs/TEST_PLAN.md) step by step, and please [report what you measure]({GITHUB}/issues/new/choose).
+> **Second place, Canteen Table Cleaning Robot Challenge, July 2026.** This is ATSS redesigned from the wheels up, complete and open: a printed body, its own circuit board, firmware, a camera with a network trained for it, and a container that empties and charges it. [What was verified, and how](#what-is-verified). Building one? The [test plan](docs/TEST_PLAN.md) leads you through it.
 
 <p align="center"><img src="docs/img/robot.png" width="560" alt="The robot with its lid off, parked on its crumb container"></p>
 
@@ -198,6 +198,15 @@ It wipes or vacuums a table, stops at the edges, drives around cups and plates, 
 
 Watch it: [`sim/replay.html`](sim/replay.html) shows it cleaning a table in 3D, next to a robot that only bumps and turns. [`hardware/robot/viewer.html`](hardware/robot/viewer.html) takes the robot apart, part by part. GitHub shows both as text, so open them on the [website]({WEBSITE}) or from a downloaded copy.
 
+## What is in it
+
+{table(["", "", "Where"], [
+    ["Body", f"{len(list((ROOT / 'hardware/robot/stl').glob('*.stl')))} files to print and 38 screws, as STEP and STL", "[`hardware/robot/`](hardware/robot)"],
+    ["Circuit board", "75 by 50 mm, two layers, with factory files ready to order", "[BOARD.md](hardware/electronics/BOARD.md)"],
+    ["Firmware", "C++ on an ESP32. A task of its own brakes at an edge within milliseconds, and the robot tests its edge sensors before and during every run", "[`firmware/`](firmware/atss_robot)"],
+    ["Eyes", f"a camera, a Raspberry Pi Zero 2 W and a network of {read_json('ml/results/metrics.json')['parameters']:,} parameters, trained for this robot. No picture leaves it", "[`pi/`](pi), [`ml/`](ml)"],
+    ["Container", "clamps to the table edge, takes the crumbs and charges the robot", "[CONTAINER.md](docs/CONTAINER.md)"]])}
+
 ## Two versions
 
 {table(["", "Wiper", "Vacuum"], [
@@ -208,7 +217,9 @@ Watch it: [`sim/replay.html`](sim/replay.html) shows it cleaning a table in 3D, 
 
 Everything else is shared. The vacuum is the same code compiled with `-DATSS_VACUUM`. It also feels puddles with ten steel strips under its front, in case the camera misses one.
 
-## Results in the simulator
+## Results
+
+The robot's own control code and network, on simulated tables.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/results-dark.svg">
@@ -232,7 +243,7 @@ Tables from 90 × 70 to 160 × 100 cm with rice, dal, chutney, chai, plates, cup
 
 ## What is verified
 
-All of this was checked by a computer, and you can [run it yourself](#check-it-yourself).
+Each row is a check you can [run yourself](#check-it-yourself).
 
 {table(["Part", "Check", "How"], [
     ["Control code", "unit tests for both versions, on a PC", "`tests/test_core.cpp`"],
@@ -317,7 +328,7 @@ python hardware/electronics/board.py      # with the Python of KiCad 10
 
 ## Credits and licence
 
-ATSS was designed for a canteen table-cleaning challenge in July 2026. The round robot, its CAD and all code here were made in December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). You may use, change, build and sell ATSS if you name its author: `Based on ATSS by Keerthivasan S V, https://github.com/Keerthivasan-Venkitajalam/ATSS`. Code is under [Apache 2.0](LICENSE), hardware under [CERN-OHL-P 2.0](hardware/LICENSE), documents and pictures under CC BY 4.0. [What that means for you](LICENSES/README.md).
+ATSS took second place in the Canteen Table Cleaning Robot Challenge in July 2026. The round robot, its CAD and all code here are the redesign from December 2026. Third-party material and the use of AI are listed in [CREDITS.md](CREDITS.md). You may use, change, build and sell ATSS if you name its author: `Based on ATSS by Keerthivasan S V, https://github.com/Keerthivasan-Venkitajalam/ATSS`. Code is under [Apache 2.0](LICENSE), hardware under [CERN-OHL-P 2.0](hardware/LICENSE), documents and pictures under CC BY 4.0. [What that means for you](LICENSES/README.md).
 ''', chart(drawn, dark=False), chart(drawn, dark=True)
 
 
